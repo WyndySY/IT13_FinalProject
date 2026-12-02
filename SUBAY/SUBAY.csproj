@@ -54,6 +54,63 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
+    <Compile Include="frmMain.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmMain.Designer.cs">
+      <DependentUpon>frmMain.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms_Core\ucDashboard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Core\ucDashboard.Designer.cs">
+      <DependentUpon>ucDashboard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms_Core\ucInstructors.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Core\ucInstructors.Designer.cs">
+      <DependentUpon>ucInstructors.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms_Core\ucSections.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Core\ucSections.Designer.cs">
+      <DependentUpon>ucSections.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms_Core\ucStudents.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Core\ucStudents.Designer.cs">
+      <DependentUpon>ucStudents.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms_Core\ucSubjects.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Core\ucSubjects.Designer.cs">
+      <DependentUpon>ucSubjects.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms_Core\ucPrograms.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Core\ucPrograms.Designer.cs">
+      <DependentUpon>ucPrograms.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms_Core\ucPlaceholder.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Core\ucPlaceholder.Designer.cs">
+      <DependentUpon>ucPlaceholder.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmLogin.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmLogin.Designer.cs">
+      <DependentUpon>frmLogin.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Helpers\AppTheme.cs" />
+    <Compile Include="Helpers\CurrentUser.cs" />
+    <Compile Include="Helpers\SchoolYear.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
@@ -80,6 +137,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Database\SubayDB_Init.sql" />
+    <Content Include="Database\Fix_UniqueEmails.sql" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Forms_Core\" />
