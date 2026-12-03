@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using SUBAY.Forms_Core;
+using SUBAY.Forms_Transactions;
 using SUBAY.Helpers;
 
 namespace SUBAY
@@ -75,6 +76,8 @@ namespace SUBAY
                 ShowScreen(new ucSections());
             else if (clicked == btnStudents)
                 ShowScreen(new ucStudents());
+            else if (clicked == btnSchedules)
+                ShowScreen(new ucClassSchedules());
             else
                 ShowScreen(new ucPlaceholder(clicked.Text));
         }

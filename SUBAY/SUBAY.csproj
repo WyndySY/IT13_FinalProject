@@ -102,6 +102,12 @@
     <Compile Include="Forms_Core\ucPlaceholder.Designer.cs">
       <DependentUpon>ucPlaceholder.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms_Transactions\ucClassSchedules.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Transactions\ucClassSchedules.Designer.cs">
+      <DependentUpon>ucClassSchedules.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmLogin.cs">
       <SubType>Form</SubType>
     </Compile>
