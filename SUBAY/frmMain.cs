@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using SUBAY.Forms_Core;
+using SUBAY.Forms_Reports;
 using SUBAY.Forms_Transactions;
 using SUBAY.Helpers;
 
@@ -42,12 +43,35 @@ namespace SUBAY
         }
 
         /// <summary>
-        /// Hides menu items the logged-in role should not use.
-        /// For now: only Admins can manage User Accounts.
-        /// (More rules for Registrar / Instructor will be added later.)
+        /// Hides the menu items a role should not use.
+        ///
+        ///   Screen                         Admin  Registrar  Instructor
+        ///   -----------------------------  -----  ---------  ----------
+        ///   Dashboard, Reports               yes     yes        yes
+        ///   Students, Programs, Instructors,
+        ///   Subjects, Sections, Schedules,
+        ///   Enrollment                       yes     yes        no
+        ///   Attendance, Grades               yes     no         yes
+        ///   User Accounts                    yes     no         no
+        ///
+        /// To change who sees what, edit only this method.
         /// </summary>
         private void ApplyRolePermissions()
         {
+            bool records = CurrentUser.IsAdmin || CurrentUser.IsRegistrar;     // registrar work
+            bool classroom = CurrentUser.IsAdmin || CurrentUser.IsInstructor;  // teacher work
+
+            btnStudents.Visible = records;
+            btnPrograms.Visible = records;
+            btnInstructors.Visible = records;
+            btnSubjects.Visible = records;
+            btnSections.Visible = records;
+            btnSchedules.Visible = records;
+            btnEnrollment.Visible = records;
+
+            btnAttendance.Visible = classroom;
+            btnGrades.Visible = classroom;
+
             btnUsers.Visible = CurrentUser.IsAdmin;
         }
 
@@ -78,6 +102,16 @@ namespace SUBAY
                 ShowScreen(new ucStudents());
             else if (clicked == btnSchedules)
                 ShowScreen(new ucClassSchedules());
+            else if (clicked == btnEnrollment)
+                ShowScreen(new ucEnrollment());
+            else if (clicked == btnAttendance)
+                ShowScreen(new ucAttendance());
+            else if (clicked == btnGrades)
+                ShowScreen(new ucGrades());
+            else if (clicked == btnReports)
+                ShowScreen(new ucReports());
+            else if (clicked == btnUsers && CurrentUser.IsAdmin)
+                ShowScreen(new ucUsers());
             else
                 ShowScreen(new ucPlaceholder(clicked.Text));
         }

@@ -90,6 +90,18 @@
     <Compile Include="Forms_Core\ucSubjects.Designer.cs">
       <DependentUpon>ucSubjects.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms_Core\ucUsers.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Core\ucUsers.Designer.cs">
+      <DependentUpon>ucUsers.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms_Reports\ucReports.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Reports\ucReports.Designer.cs">
+      <DependentUpon>ucReports.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms_Core\ucPrograms.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -108,6 +120,24 @@
     <Compile Include="Forms_Transactions\ucClassSchedules.Designer.cs">
       <DependentUpon>ucClassSchedules.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms_Transactions\ucEnrollment.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Transactions\ucEnrollment.Designer.cs">
+      <DependentUpon>ucEnrollment.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms_Transactions\ucAttendance.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Transactions\ucAttendance.Designer.cs">
+      <DependentUpon>ucAttendance.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms_Transactions\ucGrades.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Transactions\ucGrades.Designer.cs">
+      <DependentUpon>ucGrades.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmLogin.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -116,6 +146,7 @@
     </Compile>
     <Compile Include="Helpers\AppTheme.cs" />
     <Compile Include="Helpers\CurrentUser.cs" />
+    <Compile Include="Helpers\ReportPrinter.cs" />
     <Compile Include="Helpers\SchoolYear.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
