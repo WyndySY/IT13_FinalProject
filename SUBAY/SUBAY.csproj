@@ -150,6 +150,18 @@
     <Compile Include="Helpers\SchoolYear.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="Forms_Core\ucPrograms.resx">
+      <DependentUpon>ucPrograms.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms_Transactions\ucClassSchedules.resx">
+      <DependentUpon>ucClassSchedules.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms_Transactions\ucEnrollment.resx">
+      <DependentUpon>ucEnrollment.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms_Transactions\ucGrades.resx">
+      <DependentUpon>ucGrades.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
@@ -176,10 +188,6 @@
     <Content Include="Database\SubayDB_Init.sql" />
     <Content Include="Database\Fix_UniqueEmails.sql" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Forms_Core\" />
-    <Folder Include="Forms_Reports\" />
-    <Folder Include="Forms_Transactions\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

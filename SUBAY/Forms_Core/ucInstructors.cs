@@ -8,17 +8,8 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Core
 {
-    /// <summary>
-    /// Instructors screen. Works with the "Instructors" table:
-    ///   InstructorID (auto), EmployeeNo (unique), FirstName, LastName,
-    ///   Department, Email (optional, unique), ContactNo (optional), Status
-    ///
-    /// Same pattern as ucPrograms:
-    ///   LoadData -> row click -> ValidateInput -> Add/Update/Delete -> ClearForm
-    /// </summary>
     public partial class ucInstructors : UserControl
     {
-        // 0 = "Add" mode; otherwise the InstructorID being edited.
         private int selectedInstructorId = 0;
 
         public ucInstructors()
@@ -34,15 +25,10 @@ namespace SUBAY.Forms_Core
             LoadInstructors();
         }
 
-        // =====================================================================
-        //  READ
-        // =====================================================================
         private void LoadInstructors()
         {
             string search = txtSearch.Text.Trim();
 
-            // FirstName and LastName are loaded separately (hidden) so a row click
-            // can fill the two boxes, plus a combined "Full Name" for display.
             string query =
                 "SELECT InstructorID, FirstName, LastName, " +
                 "       EmployeeNo AS [Employee No], " +
@@ -61,7 +47,6 @@ namespace SUBAY.Forms_Core
 
             dgvInstructors.DataSource = DatabaseHelper.ExecuteQuery(query, parameters);
 
-            // Hide the columns only the code needs.
             foreach (string col in new[] { "InstructorID", "FirstName", "LastName" })
                 if (dgvInstructors.Columns.Contains(col))
                     dgvInstructors.Columns[col].Visible = false;
@@ -79,10 +64,6 @@ namespace SUBAY.Forms_Core
             lblCount.Text = dgvInstructors.Rows.Count + " record(s)";
         }
 
-        /// <summary>
-        /// Fills the Department dropdown with departments already in the database.
-        /// The user can still TYPE a new department (DropDownStyle = DropDown).
-        /// </summary>
         private void LoadDepartments()
         {
             string typed = cboDepartment.Text;
@@ -107,9 +88,6 @@ namespace SUBAY.Forms_Core
             dgvInstructors.ClearSelection();
         }
 
-        // =====================================================================
-        //  Row click -> "Edit" mode
-        // =====================================================================
         private void dgvInstructors_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -128,9 +106,6 @@ namespace SUBAY.Forms_Core
             SetEditMode(true);
         }
 
-        // =====================================================================
-        //  CREATE
-        // =====================================================================
         private void btnAdd_Click(object sender, EventArgs e)
         {
             if (!ValidateInput()) return;
@@ -147,9 +122,6 @@ namespace SUBAY.Forms_Core
             }
         }
 
-        // =====================================================================
-        //  UPDATE
-        // =====================================================================
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedInstructorId == 0) return;
@@ -169,14 +141,10 @@ namespace SUBAY.Forms_Core
             }
         }
 
-        // =====================================================================
-        //  DELETE
-        // =====================================================================
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedInstructorId == 0) return;
 
-            // Instructors are linked to ClassSchedules (they teach classes).
             object usage = DatabaseHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM ClassSchedules WHERE InstructorID = @ID",
                 new[] { new SqlParameter("@ID", selectedInstructorId) });
@@ -211,16 +179,12 @@ namespace SUBAY.Forms_Core
             ClearForm();
         }
 
-        // =====================================================================
-        //  Validation (rules come from the Instructors table)
-        // =====================================================================
         private bool ValidateInput()
         {
             string employeeNo = txtEmployeeNo.Text.Trim();
             string email = txtEmail.Text.Trim();
             string contact = txtContactNo.Text.Trim();
 
-            // ---- Required fields (NOT NULL columns) ----
             if (employeeNo == "")
                 return Warn("Please enter the Employee No.", txtEmployeeNo);
             if (txtFirstName.Text.Trim() == "")
@@ -234,15 +198,12 @@ namespace SUBAY.Forms_Core
             if (cboStatus.SelectedIndex < 0)
                 return Warn("Please choose a Status.", cboStatus);
 
-            // ---- Format checks ----
             if (email != "" && !IsValidEmail(email))
                 return Warn("Please enter a valid email address (e.g. juan@school.edu).", txtEmail);
 
-            // Digits, spaces, +, -, ( ) only. Example: 0917-123-4567 or +63 917 123 4567
             if (contact != "" && !Regex.IsMatch(contact, @"^[0-9+\-\s()]+$"))
                 return Warn("Contact No may only contain numbers, spaces, +, - and ( ).", txtContactNo);
 
-            // ---- UNIQUE: Employee No ----
             object sameEmpNo = DatabaseHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM Instructors WHERE EmployeeNo = @EmployeeNo AND InstructorID <> @ID",
                 new[] { new SqlParameter("@EmployeeNo", employeeNo), new SqlParameter("@ID", selectedInstructorId) });
@@ -250,7 +211,6 @@ namespace SUBAY.Forms_Core
             if (Convert.ToInt32(sameEmpNo) > 0)
                 return Warn("The Employee No \"" + employeeNo + "\" already exists.", txtEmployeeNo);
 
-            // ---- UNIQUE: Email ----
             if (email != "")
             {
                 object sameEmail = DatabaseHelper.ExecuteScalar(
@@ -262,11 +222,6 @@ namespace SUBAY.Forms_Core
             }
             else if (!EmailFixApplied())
             {
-                // DATABASE LIMIT: the Email column is "NULL UNIQUE". In SQL Server this
-                // means only ONE instructor may have an empty email. The fix is in
-                // Database/Fix_UniqueEmails.sql. Until it's run, we warn here instead of
-                // letting SQL Server show a confusing error. Once the fix is run,
-                // EmailFixApplied() returns true and this check switches itself off.
                 object noEmail = DatabaseHelper.ExecuteScalar(
                     "SELECT COUNT(*) FROM Instructors WHERE Email IS NULL AND InstructorID <> @ID",
                     new[] { new SqlParameter("@ID", selectedInstructorId) });
@@ -280,10 +235,6 @@ namespace SUBAY.Forms_Core
             return true;
         }
 
-        /// <summary>
-        /// True if Database/Fix_UniqueEmails.sql has been run
-        /// (it creates an index named UX_Instructors_Email).
-        /// </summary>
         private static bool EmailFixApplied()
         {
             object found = DatabaseHelper.ExecuteScalar(
@@ -312,7 +263,6 @@ namespace SUBAY.Forms_Core
             return false;
         }
 
-        /// <summary>Optional boxes become NULL in the database when left empty.</summary>
         private static object NullIfEmpty(string value)
         {
             value = value.Trim();
@@ -334,11 +284,10 @@ namespace SUBAY.Forms_Core
             };
         }
 
-        /// <summary>After Add/Update/Delete: reset the form and refresh everything.</summary>
         private void AfterSave()
         {
             ClearForm();
-            LoadDepartments();   // a new department may have been typed
+            LoadDepartments();
             LoadInstructors();
         }
 

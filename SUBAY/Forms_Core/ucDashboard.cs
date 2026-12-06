@@ -5,10 +5,6 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Core
 {
-    /// <summary>
-    /// The Dashboard screen: 4 summary cards + a table of recent students.
-    /// For now it shows SAMPLE data so we can focus on the design first.
-    /// </summary>
     public partial class ucDashboard : UserControl
     {
         public ucDashboard()
@@ -23,23 +19,13 @@ namespace SUBAY.Forms_Core
             LoadSampleData();
         }
 
-        /// <summary>
-        /// Fills the cards and table with made-up numbers.
-        ///
-        /// LATER (when connecting to the database), replace the lines below with e.g.:
-        ///   lblStudentsValue.Text = DatabaseHelper.ExecuteScalar("SELECT COUNT(*) FROM Students").ToString();
-        ///   dgvRecent.DataSource  = DatabaseHelper.ExecuteQuery(
-        ///       "SELECT TOP 10 StudentNo, LastName + ', ' + FirstName AS [Full Name], ... ORDER BY DateRegistered DESC");
-        /// </summary>
         private void LoadSampleData()
         {
-            // ---- Summary cards (sample numbers) ----
             lblStudentsValue.Text = "248";
             lblInstructorsValue.Text = "32";
             lblProgramsValue.Text = "6";
             lblEnrolledValue.Text = "215";
 
-            // ---- Recent students table (sample rows) ----
             DataTable table = new DataTable();
             table.Columns.Add("Student No");
             table.Columns.Add("Full Name");

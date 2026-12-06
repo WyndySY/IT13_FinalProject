@@ -6,25 +6,6 @@ using System.Windows.Forms;
 
 namespace SUBAY.Helpers
 {
-    /// <summary>
-    /// Prints (or previews) a simple report on paper:
-    ///
-    ///   SUBAY Student Information System          &lt;- header (every page)
-    ///   CERTIFICATE OF REGISTRATION               &lt;- title
-    ///   Student No: ...   Name: ...               &lt;- info lines (first page)
-    ///   +------+---------+------+                 &lt;- the table = the visible
-    ///   | Code | Title   | Units|                    columns of a DataGridView
-    ///   +------+---------+------+
-    ///   Total units: 21                           &lt;- footer lines (last page)
-    ///   Printed by ... on ...          Page 1     &lt;- bottom of every page
-    ///
-    /// It uses only .NET's built-in printing (System.Drawing.Printing),
-    /// so nothing extra has to be installed.
-    ///
-    /// Usage:
-    ///   ReportPrinter printer = new ReportPrinter("Class List", infoLines, dgvReport, footerLines);
-    ///   printer.ShowPreview();   // or printer.Print();
-    /// </summary>
     public class ReportPrinter
     {
         private readonly string title;
@@ -33,14 +14,12 @@ namespace SUBAY.Helpers
         private readonly DataGridView grid;
         private readonly PrintDocument document = new PrintDocument();
 
-        // Fonts used on paper.
         private readonly Font schoolFont = new Font("Segoe UI", 14F, FontStyle.Bold);
         private readonly Font titleFont = new Font("Segoe UI", 12F, FontStyle.Bold);
         private readonly Font textFont = new Font("Segoe UI", 9F);
         private readonly Font boldFont = new Font("Segoe UI", 9F, FontStyle.Bold);
         private readonly Font smallFont = new Font("Segoe UI", 7.5F);
 
-        // Where we are while printing (reset before every print/preview).
         private int nextRow;
         private int pageNumber;
         private bool footerPrinted;
@@ -53,16 +32,14 @@ namespace SUBAY.Helpers
             this.grid = grid;
 
             document.DocumentName = "SUBAY - " + title;
-            document.DefaultPageSettings.Margins = new Margins(50, 50, 50, 50);   // 0.5 inch
+            document.DefaultPageSettings.Margins = new Margins(50, 50, 50, 50);
 
-            // Wide tables (many columns) are printed sideways.
             document.DefaultPageSettings.Landscape = VisibleColumns().Count > 6;
 
             document.BeginPrint += (s, e) => { nextRow = 0; pageNumber = 0; footerPrinted = false; };
             document.PrintPage += PrintPage;
         }
 
-        /// <summary>Opens the Print Preview window.</summary>
         public void ShowPreview()
         {
             try
@@ -81,7 +58,6 @@ namespace SUBAY.Helpers
             }
         }
 
-        /// <summary>Asks which printer to use, then prints.</summary>
         public void Print()
         {
             try
@@ -116,10 +92,6 @@ namespace SUBAY.Helpers
             return columns;
         }
 
-        // =====================================================================
-        //  Drawing ONE page. Windows calls this again and again while
-        //  e.HasMorePages is true.
-        // =====================================================================
         private void PrintPage(object sender, PrintPageEventArgs e)
         {
             Graphics g = e.Graphics;
@@ -127,7 +99,6 @@ namespace SUBAY.Helpers
             float y = area.Top;
             pageNumber++;
 
-            // ---- Header (every page) ----
             StringFormat center = new StringFormat { Alignment = StringAlignment.Center };
             g.DrawString("SUBAY Student Information System", schoolFont, Brushes.Black,
                 new RectangleF(area.Left, y, area.Width, 30), center);
@@ -138,7 +109,6 @@ namespace SUBAY.Helpers
             g.DrawLine(Pens.Black, area.Left, y, area.Right, y);
             y += 8;
 
-            // ---- Info lines (first page only) ----
             if (pageNumber == 1)
             {
                 foreach (string line in infoLines)
@@ -149,13 +119,11 @@ namespace SUBAY.Helpers
                 y += 8;
             }
 
-            // ---- Table ----
             List<DataGridViewColumn> columns = VisibleColumns();
-            float bottomLimit = area.Bottom - 24;   // leave room for the page footer
+            float bottomLimit = area.Bottom - 24;
 
             if (columns.Count > 0)
             {
-                // Column widths: same proportions as on screen, stretched to the paper width.
                 float totalWidth = 0;
                 foreach (DataGridViewColumn c in columns) totalWidth += c.Width;
                 float[] widths = new float[columns.Count];
@@ -170,7 +138,6 @@ namespace SUBAY.Helpers
                     LineAlignment = StringAlignment.Center
                 };
 
-                // Column header row (repeated on every page).
                 float x = area.Left;
                 g.FillRectangle(Brushes.Gainsboro, area.Left, y, area.Width, rowHeight);
                 for (int i = 0; i < columns.Count; i++)
@@ -182,13 +149,12 @@ namespace SUBAY.Helpers
                 }
                 y += rowHeight;
 
-                // Data rows, until the page is full.
                 while (nextRow < grid.Rows.Count)
                 {
                     if (y + rowHeight > bottomLimit)
                     {
                         DrawPageFooter(g, area);
-                        e.HasMorePages = true;   // -> PrintPage runs again for the next page
+                        e.HasMorePages = true;
                         return;
                     }
 
@@ -213,7 +179,6 @@ namespace SUBAY.Helpers
                 }
             }
 
-            // ---- Footer lines (after the last row) ----
             if (!footerPrinted)
             {
                 float needed = (footerLines.Count + 1) * (boldFont.GetHeight(g) + 2);
@@ -237,7 +202,6 @@ namespace SUBAY.Helpers
             e.HasMorePages = false;
         }
 
-        /// <summary>"Printed by ... on ..." on the left, "Page n" on the right.</summary>
         private void DrawPageFooter(Graphics g, Rectangle area)
         {
             float y = area.Bottom - smallFont.GetHeight(g);

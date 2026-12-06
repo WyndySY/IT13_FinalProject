@@ -2,15 +2,8 @@ namespace SUBAY.Forms_Transactions
 {
     partial class ucGrades
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace SUBAY.Forms_Transactions
 
         #region Component Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             this.pnlTop = new System.Windows.Forms.Panel();
@@ -44,9 +33,6 @@ namespace SUBAY.Forms_Transactions
             this.pnlSheet.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvGrades)).BeginInit();
             this.SuspendLayout();
-            //
-            // pnlTop
-            //
             this.pnlTop.BackColor = System.Drawing.Color.White;
             this.pnlTop.Controls.Add(this.lblFormula);
             this.pnlTop.Controls.Add(this.btnDelete);
@@ -59,9 +45,6 @@ namespace SUBAY.Forms_Transactions
             this.pnlTop.Name = "pnlTop";
             this.pnlTop.Size = new System.Drawing.Size(914, 146);
             this.pnlTop.TabIndex = 0;
-            //
-            // lblTitle
-            //
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -70,9 +53,6 @@ namespace SUBAY.Forms_Transactions
             this.lblTitle.Size = new System.Drawing.Size(97, 21);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Grade Sheet";
-            //
-            // lblClass
-            //
             this.lblClass.AutoSize = true;
             this.lblClass.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
             this.lblClass.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
@@ -81,9 +61,6 @@ namespace SUBAY.Forms_Transactions
             this.lblClass.Size = new System.Drawing.Size(124, 17);
             this.lblClass.TabIndex = 1;
             this.lblClass.Text = "Subject && Section *";
-            //
-            // cboClass
-            //
             this.cboClass.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboClass.DropDownWidth = 600;
             this.cboClass.Font = new System.Drawing.Font("Segoe UI", 11F);
@@ -93,9 +70,6 @@ namespace SUBAY.Forms_Transactions
             this.cboClass.Size = new System.Drawing.Size(560, 28);
             this.cboClass.TabIndex = 2;
             this.cboClass.SelectionChangeCommitted += new System.EventHandler(this.cboClass_SelectionChangeCommitted);
-            //
-            // btnSave
-            //
             this.btnSave.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
             this.btnSave.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnSave.FlatAppearance.BorderSize = 0;
@@ -109,9 +83,6 @@ namespace SUBAY.Forms_Transactions
             this.btnSave.Text = "Save Grades";
             this.btnSave.UseVisualStyleBackColor = false;
             this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
-            //
-            // btnDelete
-            //
             this.btnDelete.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(38)))), ((int)(((byte)(38)))));
             this.btnDelete.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnDelete.FlatAppearance.BorderSize = 0;
@@ -125,9 +96,6 @@ namespace SUBAY.Forms_Transactions
             this.btnDelete.Text = "Delete Grade";
             this.btnDelete.UseVisualStyleBackColor = false;
             this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
-            //
-            // lblFormula
-            //
             this.lblFormula.AutoSize = true;
             this.lblFormula.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblFormula.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -136,17 +104,11 @@ namespace SUBAY.Forms_Transactions
             this.lblFormula.Size = new System.Drawing.Size(300, 15);
             this.lblFormula.TabIndex = 5;
             this.lblFormula.Text = "Final Grade = ...";
-            //
-            // pnlGap
-            //
             this.pnlGap.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlGap.Location = new System.Drawing.Point(0, 146);
             this.pnlGap.Name = "pnlGap";
             this.pnlGap.Size = new System.Drawing.Size(914, 16);
             this.pnlGap.TabIndex = 1;
-            //
-            // pnlSheet
-            //
             this.pnlSheet.BackColor = System.Drawing.Color.White;
             this.pnlSheet.Controls.Add(this.dgvGrades);
             this.pnlSheet.Controls.Add(this.lblCounts);
@@ -157,9 +119,6 @@ namespace SUBAY.Forms_Transactions
             this.pnlSheet.Padding = new System.Windows.Forms.Padding(16, 12, 16, 8);
             this.pnlSheet.Size = new System.Drawing.Size(914, 419);
             this.pnlSheet.TabIndex = 2;
-            //
-            // lblSheetTitle
-            //
             this.lblSheetTitle.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblSheetTitle.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             this.lblSheetTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -168,9 +127,6 @@ namespace SUBAY.Forms_Transactions
             this.lblSheetTitle.Size = new System.Drawing.Size(882, 30);
             this.lblSheetTitle.TabIndex = 0;
             this.lblSheetTitle.Text = "Students  (type scores from 0 to 100; leave blank if not yet given)";
-            //
-            // lblCounts
-            //
             this.lblCounts.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lblCounts.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblCounts.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -180,9 +136,6 @@ namespace SUBAY.Forms_Transactions
             this.lblCounts.TabIndex = 2;
             this.lblCounts.Text = "0 student(s)";
             this.lblCounts.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
-            //
-            // dgvGrades
-            //
             this.dgvGrades.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvGrades.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvGrades.Location = new System.Drawing.Point(16, 42);
@@ -193,9 +146,6 @@ namespace SUBAY.Forms_Transactions
             this.dgvGrades.CellValidating += new System.Windows.Forms.DataGridViewCellValidatingEventHandler(this.dgvGrades_CellValidating);
             this.dgvGrades.CellValueChanged += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvGrades_CellValueChanged);
             this.dgvGrades.DataError += new System.Windows.Forms.DataGridViewDataErrorEventHandler(this.dgvGrades_DataError);
-            //
-            // ucGrades
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
@@ -210,7 +160,6 @@ namespace SUBAY.Forms_Transactions
             this.pnlSheet.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvGrades)).EndInit();
             this.ResumeLayout(false);
-
         }
 
         #endregion

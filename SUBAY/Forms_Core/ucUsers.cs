@@ -8,28 +8,10 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Core
 {
-    /// <summary>
-    /// User Accounts screen (ADMIN ONLY): who can log in to SUBAY, and as what.
-    /// Works with the "Users" table:
-    ///   UserID (auto), Username (UNIQUE), PasswordHash, FullName,
-    ///   Role ('Admin','Registrar','Instructor'), Status ('Active','Inactive'), CreatedAt
-    ///
-    /// What each role can open is decided in frmMain.ApplyRolePermissions().
-    ///
-    /// Safety rules on this screen:
-    ///   - you can't delete, deactivate, or remove Admin from YOUR OWN account
-    ///   - there must always be at least ONE active Admin left
-    ///   - when editing, a blank password means "keep the current password"
-    ///
-    /// NOTE: the team's database stores the password as plain text in
-    /// PasswordHash (the login screen compares it directly). Hashing can be
-    /// added later in ONE place (here + frmLogin).
-    /// </summary>
     public partial class ucUsers : UserControl
     {
         private const int MinPasswordLength = 6;
 
-        // 0 = "Add" mode; otherwise the UserID being edited.
         private int selectedUserId = 0;
 
         public ucUsers()
@@ -44,14 +26,10 @@ namespace SUBAY.Forms_Core
             LoadUsers();
         }
 
-        // =====================================================================
-        //  READ
-        // =====================================================================
         private void LoadUsers()
         {
             string search = txtSearch.Text.Trim();
 
-            // The password is NOT selected: it should never be shown in a table.
             string query =
                 "SELECT UserID, Username, FullName AS [Full Name], Role, Status, " +
                 "       CONVERT(VARCHAR(10), CreatedAt, 120) AS [Created] " +
@@ -88,9 +66,6 @@ namespace SUBAY.Forms_Core
             dgvUsers.ClearSelection();
         }
 
-        // =====================================================================
-        //  Row click -> "Edit" mode
-        // =====================================================================
         private void dgvUsers_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -107,9 +82,6 @@ namespace SUBAY.Forms_Core
             SetEditMode(true);
         }
 
-        // =====================================================================
-        //  CREATE
-        // =====================================================================
         private void btnAdd_Click(object sender, EventArgs e)
         {
             if (!ValidateInput()) return;
@@ -128,15 +100,11 @@ namespace SUBAY.Forms_Core
             }
         }
 
-        // =====================================================================
-        //  UPDATE
-        // =====================================================================
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedUserId == 0) return;
             if (!ValidateInput()) return;
 
-            // Only change the password if a new one was typed.
             bool changePassword = txtPassword.Text != "";
             string query =
                 "UPDATE Users SET Username = @Username, FullName = @FullName, Role = @Role, Status = @Status" +
@@ -146,7 +114,6 @@ namespace SUBAY.Forms_Core
             int rows = DatabaseHelper.ExecuteNonQuery(query, BuildParameters());
             if (rows > 0)
             {
-                // Editing your own account -> refresh the logged-in user's details.
                 if (selectedUserId == CurrentUser.UserID)
                     CurrentUser.SignIn(selectedUserId, txtUsername.Text.Trim(), txtFullName.Text.Trim(), cboRole.Text);
 
@@ -156,9 +123,6 @@ namespace SUBAY.Forms_Core
             }
         }
 
-        // =====================================================================
-        //  DELETE
-        // =====================================================================
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedUserId == 0) return;
@@ -203,9 +167,6 @@ namespace SUBAY.Forms_Core
             txtConfirm.UseSystemPasswordChar = !chkShowPassword.Checked;
         }
 
-        // =====================================================================
-        //  Validation
-        // =====================================================================
         private bool ValidateInput()
         {
             string username = txtUsername.Text.Trim();
@@ -226,7 +187,6 @@ namespace SUBAY.Forms_Core
             if (cboStatus.SelectedIndex < 0)
                 return Warn("Please choose a Status.", cboStatus);
 
-            // Password: required when adding; optional when editing (blank = keep).
             bool adding = selectedUserId == 0;
             if (adding || txtPassword.Text != "" || txtConfirm.Text != "")
             {
@@ -240,7 +200,6 @@ namespace SUBAY.Forms_Core
                     return Warn("Password and Confirm Password do not match.", txtConfirm);
             }
 
-            // Username must be unique (SQL Server compares without case: "Admin" = "admin").
             object count = DatabaseHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM Users WHERE Username = @Username AND UserID <> @ID",
                 new[] { new SqlParameter("@Username", username), new SqlParameter("@ID", selectedUserId) });
@@ -249,12 +208,10 @@ namespace SUBAY.Forms_Core
 
             bool staysActiveAdmin = cboRole.Text == "Admin" && cboStatus.Text == "Active";
 
-            // Protect your own account.
             if (selectedUserId == CurrentUser.UserID && !staysActiveAdmin)
                 return Warn("You can't remove Admin rights from, or deactivate, your own account.\n" +
                             "Ask another Admin to do it.", cboRole);
 
-            // Never leave the system without an active Admin.
             if (!adding && !staysActiveAdmin && IsActiveAdminInDatabase(selectedUserId) &&
                 OtherActiveAdmins(selectedUserId) == 0)
                 return Warn("This is the LAST active Admin account.\nIt must stay an active Admin.", cboRole);
@@ -262,9 +219,6 @@ namespace SUBAY.Forms_Core
             return true;
         }
 
-        // =====================================================================
-        //  Helpers
-        // =====================================================================
         private bool IsActiveAdminInDatabase(int userId)
         {
             object result = DatabaseHelper.ExecuteScalar(
@@ -312,8 +266,8 @@ namespace SUBAY.Forms_Core
             selectedUserId = 0;
             txtUsername.Clear();
             txtFullName.Clear();
-            cboRole.SelectedIndex = 1;     // Registrar (the most common new account)
-            cboStatus.SelectedIndex = 0;   // Active
+            cboRole.SelectedIndex = 1;
+            cboStatus.SelectedIndex = 0;
             txtPassword.Clear();
             txtConfirm.Clear();
             chkShowPassword.Checked = false;

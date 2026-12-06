@@ -7,26 +7,8 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Transactions
 {
-    /// <summary>
-    /// Class Schedules screen: which SUBJECT a SECTION takes, taught by which
-    /// INSTRUCTOR, on which DAY, at what TIME, in which ROOM.
-    /// Works with the "ClassSchedules" table:
-    ///   ScheduleID (auto), SectionID, SubjectID, InstructorID,
-    ///   DayOfWeek, TimeStart (TIME), TimeEnd (TIME), Room
-    ///   CHECK (TimeEnd > TimeStart)
-    ///
-    /// One row = one meeting. A subject that meets Mon AND Wed = 2 rows.
-    ///
-    /// NEW on this screen:
-    ///   - three dropdowns from three tables (Sections, Subjects, Instructors)
-    ///   - the Subject list CHANGES when you pick a Section
-    ///   - CONFLICT CHECKING: no overlapping times for the same section,
-    ///     the same instructor, or the same room (in the same term)
-    ///   - a dropdown FILTER above the list
-    /// </summary>
     public partial class ucClassSchedules : UserControl
     {
-        // 0 = "Add" mode; otherwise the ScheduleID being edited.
         private int selectedScheduleId = 0;
 
         public ucClassSchedules()
@@ -44,16 +26,6 @@ namespace SUBAY.Forms_Transactions
             LoadSchedules();
         }
 
-        // =====================================================================
-        //  Dropdowns
-        // =====================================================================
-
-        /// <summary>
-        /// Fills BOTH section dropdowns: the one in the form, and the filter
-        /// above the list (which also has an "All Sections" choice).
-        /// SchoolYear and Semester are kept in the table because the conflict
-        /// check needs them.
-        /// </summary>
         private void LoadSectionDropdowns()
         {
             DataTable sections = DatabaseHelper.ExecuteQuery(
@@ -68,7 +40,6 @@ namespace SUBAY.Forms_Transactions
             cboSection.ValueMember = "SectionID";
             cboSection.SelectedIndex = -1;
 
-            // Filter dropdown = a COPY of the same rows + "All Sections" on top.
             DataTable filter = sections.Copy();
             DataRow all = filter.NewRow();
             all["SectionID"] = 0;
@@ -81,12 +52,6 @@ namespace SUBAY.Forms_Transactions
             cboFilterSection.SelectedIndex = 0;
         }
 
-        /// <summary>
-        /// Shows only subjects that belong to the chosen section's PROGRAM and
-        /// SEMESTER (a BSIT 1st-semester section can't take a BSCS subject).
-        /// keepSubjectId: when editing, also include the schedule's current
-        /// subject so it can still be displayed.
-        /// </summary>
         private void LoadSubjectDropdown(int keepSubjectId)
         {
             DataRowView section = cboSection.SelectedItem as DataRowView;
@@ -130,7 +95,6 @@ namespace SUBAY.Forms_Transactions
             cboInstructor.SelectedIndex = -1;
         }
 
-        /// <summary>Rooms already used, as suggestions. A new room can be typed.</summary>
         private void LoadRoomDropdown()
         {
             string typed = cboRoom.Text;
@@ -145,22 +109,15 @@ namespace SUBAY.Forms_Transactions
 
         private void cboSection_SelectionChangeCommitted(object sender, EventArgs e)
         {
-            // A different section may have a different program/semester,
-            // so the subject list must be refreshed.
             LoadSubjectDropdown(0);
         }
 
-        // =====================================================================
-        //  READ
-        // =====================================================================
         private void LoadSchedules()
         {
             string search = txtSearch.Text.Trim();
             int filterSectionId = cboFilterSection.SelectedValue == null
                 ? 0 : Convert.ToInt32(cboFilterSection.SelectedValue);
 
-            // FORMAT(... 'hh:mm tt') turns 07:30:00 into "07:30 AM".
-            // The CASE in ORDER BY sorts days Monday -> Saturday instead of A -> Z.
             string query =
                 "SELECT cs.ScheduleID, cs.SectionID, cs.SubjectID, cs.InstructorID, cs.TimeStart, cs.TimeEnd, " +
                 "       p.ProgramCode + ' ' + sec.SectionName AS [Section], " +
@@ -225,9 +182,6 @@ namespace SUBAY.Forms_Transactions
             dgvSchedules.ClearSelection();
         }
 
-        // =====================================================================
-        //  Row click -> "Edit" mode
-        // =====================================================================
         private void dgvSchedules_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -237,8 +191,6 @@ namespace SUBAY.Forms_Transactions
             selectedScheduleId = Convert.ToInt32(row.Cells["ScheduleID"].Value);
             int subjectId = Convert.ToInt32(row.Cells["SubjectID"].Value);
 
-            // Order matters: pick the section FIRST, then load its subjects,
-            // THEN pick the subject.
             cboSection.SelectedValue = Convert.ToInt32(row.Cells["SectionID"].Value);
             LoadSubjectDropdown(subjectId);
             cboSubject.SelectedValue = subjectId;
@@ -247,16 +199,12 @@ namespace SUBAY.Forms_Transactions
             cboDay.SelectedItem = row.Cells["Day"].Value.ToString();
             cboRoom.Text = row.Cells["Room"].Value.ToString();
 
-            // TIME columns come back as TimeSpan; the pickers need a DateTime.
             dtpTimeStart.Value = DateTime.Today.Add((TimeSpan)row.Cells["TimeStart"].Value);
             dtpTimeEnd.Value = DateTime.Today.Add((TimeSpan)row.Cells["TimeEnd"].Value);
 
             SetEditMode(true);
         }
 
-        // =====================================================================
-        //  CREATE
-        // =====================================================================
         private void btnAdd_Click(object sender, EventArgs e)
         {
             if (!ValidateInput()) return;
@@ -273,9 +221,6 @@ namespace SUBAY.Forms_Transactions
             }
         }
 
-        // =====================================================================
-        //  UPDATE
-        // =====================================================================
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedScheduleId == 0) return;
@@ -295,14 +240,10 @@ namespace SUBAY.Forms_Transactions
             }
         }
 
-        // =====================================================================
-        //  DELETE
-        // =====================================================================
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedScheduleId == 0) return;
 
-            // Schedules are linked to EnrollmentDetails (students enrolled in this class).
             object usage = DatabaseHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM EnrollmentDetails WHERE ScheduleID = @ID",
                 new[] { new SqlParameter("@ID", selectedScheduleId) });
@@ -335,9 +276,6 @@ namespace SUBAY.Forms_Transactions
             ClearForm();
         }
 
-        // =====================================================================
-        //  Validation
-        // =====================================================================
         private bool ValidateInput()
         {
             if (cboSection.Items.Count == 0)
@@ -347,7 +285,6 @@ namespace SUBAY.Forms_Transactions
                 return false;
             }
 
-            // ---- Required fields ----
             if (cboSection.SelectedIndex < 0)
                 return Warn("Please choose a Section.", cboSection);
 
@@ -371,7 +308,6 @@ namespace SUBAY.Forms_Transactions
             if (RoomText().Length > 30)
                 return Warn("Room must be 30 characters or less.", cboRoom);
 
-            // ---- Time range: CHECK (TimeEnd > TimeStart) ----
             TimeSpan start = StartTime();
             TimeSpan end = EndTime();
             if (end <= start)
@@ -379,7 +315,6 @@ namespace SUBAY.Forms_Transactions
             if ((end - start).TotalMinutes < 30)
                 return Warn("A class must be at least 30 minutes long.", dtpTimeEnd);
 
-            // ---- Conflicts (no overlapping times) ----
             string conflict =
                 FindConflict("cs.SectionID = @SectionID", "section") ??
                 FindConflict("cs.InstructorID = @InstructorID", "instructor") ??
@@ -395,17 +330,6 @@ namespace SUBAY.Forms_Transactions
             return true;
         }
 
-        /// <summary>
-        /// Looks for an existing schedule that OVERLAPS the one in the form.
-        ///
-        /// Two time ranges overlap when:   existingStart < newEnd  AND  existingEnd > newStart
-        ///   e.g. 8:00-9:30 and 9:00-10:00 overlap  (8:00 < 10:00 and 9:30 > 9:00)
-        ///        8:00-9:00 and 9:00-10:00 do NOT    (9:00 > 9:00 is false) -> back-to-back is OK
-        ///
-        /// Only schedules on the SAME DAY and in the SAME school year + semester count.
-        /// "extraCondition" says WHAT must be shared: the section, the instructor, or the room.
-        /// Returns a message describing the conflict, or null if there is none.
-        /// </summary>
         private string FindConflict(string extraCondition, string kind)
         {
             DataRowView section = (DataRowView)cboSection.SelectedItem;
@@ -420,9 +344,9 @@ namespace SUBAY.Forms_Transactions
                 "INNER JOIN Programs p    ON sec.ProgramID = p.ProgramID " +
                 "INNER JOIN Subjects sub  ON cs.SubjectID = sub.SubjectID " +
                 "INNER JOIN Instructors i ON cs.InstructorID = i.InstructorID " +
-                "WHERE cs.ScheduleID <> @ID " +                       // ignore the row being edited
+                "WHERE cs.ScheduleID <> @ID " +
                 "  AND cs.DayOfWeek = @Day " +
-                "  AND cs.TimeStart < @End AND cs.TimeEnd > @Start " +  // the overlap rule
+                "  AND cs.TimeStart < @End AND cs.TimeEnd > @Start " +
                 "  AND sec.SchoolYear = @SchoolYear AND sec.Semester = @Semester " +
                 "  AND " + extraCondition;
 
@@ -461,16 +385,13 @@ namespace SUBAY.Forms_Transactions
             return false;
         }
 
-        // Rooms are saved in CAPITALS so "rm 101" and "RM 101" count as the same room.
         private string RoomText() { return cboRoom.Text.Trim().ToUpper(); }
 
-        // Only hours and minutes matter (seconds are dropped).
         private TimeSpan StartTime() { return new TimeSpan(dtpTimeStart.Value.Hour, dtpTimeStart.Value.Minute, 0); }
         private TimeSpan EndTime()   { return new TimeSpan(dtpTimeEnd.Value.Hour, dtpTimeEnd.Value.Minute, 0); }
 
         private SqlParameter[] BuildParameters()
         {
-            // TIME columns need SqlDbType.Time and a TimeSpan value.
             SqlParameter start = new SqlParameter("@Start", SqlDbType.Time) { Value = StartTime() };
             SqlParameter end = new SqlParameter("@End", SqlDbType.Time) { Value = EndTime() };
 
@@ -487,7 +408,6 @@ namespace SUBAY.Forms_Transactions
             };
         }
 
-        /// <summary>Short text of what's in the form, for the delete question.</summary>
         private string DescribeForm()
         {
             return cboSubject.Text + "\n" + cboSection.Text + "\n" +
@@ -497,7 +417,7 @@ namespace SUBAY.Forms_Transactions
         private void AfterSave()
         {
             ClearForm();
-            LoadRoomDropdown();   // a new room may have been typed
+            LoadRoomDropdown();
             LoadSchedules();
         }
 
@@ -505,12 +425,12 @@ namespace SUBAY.Forms_Transactions
         {
             selectedScheduleId = 0;
             cboSection.SelectedIndex = -1;
-            LoadSubjectDropdown(0);   // empties the subject list until a section is chosen
+            LoadSubjectDropdown(0);
             cboInstructor.SelectedIndex = -1;
-            cboDay.SelectedIndex = 0;   // Monday
+            cboDay.SelectedIndex = 0;
             cboRoom.Text = "";
-            dtpTimeStart.Value = DateTime.Today.AddHours(7).AddMinutes(30);   // 07:30 AM
-            dtpTimeEnd.Value = DateTime.Today.AddHours(9);                    // 09:00 AM
+            dtpTimeStart.Value = DateTime.Today.AddHours(7).AddMinutes(30);
+            dtpTimeEnd.Value = DateTime.Today.AddHours(9);
             dgvSchedules.ClearSelection();
             SetEditMode(false);
             cboSection.Focus();

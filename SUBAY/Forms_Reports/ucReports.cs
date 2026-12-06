@@ -8,22 +8,6 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Reports
 {
-    /// <summary>
-    /// Reports screen: choose a report, choose what it is for, click Show Report,
-    /// then Print Preview / Print.
-    ///
-    ///   Report                          Needs           Data comes from
-    ///   ------------------------------  --------------  ---------------------------
-    ///   Certificate of Registration     an enrollment   vw_StudentCOR (team's view)
-    ///   Student Grade Report            an enrollment   Grades + EnrollmentDetails
-    ///   Class List (Section Roster)     a section       Enrollments + Students
-    ///   Section Class Schedule          a section       vw_ClassSchedules (team's view)
-    ///   Enrollment Summary              a term          Sections + Enrollments (GROUP BY)
-    ///
-    /// Every report fills the SAME 4 things, so printing works the same way:
-    ///   reportTitle, infoLines (top), dgvReport (the table), footerLines (bottom)
-    /// Printing is done by Helpers/ReportPrinter.cs (built-in .NET printing).
-    /// </summary>
     public partial class ucReports : UserControl
     {
         private string reportTitle = "";
@@ -42,12 +26,8 @@ namespace SUBAY.Forms_Reports
             ClearReport();
         }
 
-        // =====================================================================
-        //  Step 1 + 2: report type -> what the second dropdown lists
-        // =====================================================================
         private void ReportType_CheckedChanged(object sender, EventArgs e)
         {
-            // CheckedChanged fires for the button turned OFF too; react only to the one turned ON.
             if (!((RadioButton)sender).Checked) return;
             LoadParamChoices();
             ClearReport();
@@ -79,7 +59,6 @@ namespace SUBAY.Forms_Reports
             else
             {
                 lblParam.Text = "2. Choose a term";
-                // ID looks like "2026-2027|1st Semester" and is split again later.
                 choices = DatabaseHelper.ExecuteQuery(
                     "SELECT SchoolYear + '|' + Semester AS ID, SchoolYear + ', ' + Semester AS Display " +
                     "FROM Sections GROUP BY SchoolYear, Semester " +
@@ -92,9 +71,6 @@ namespace SUBAY.Forms_Reports
             cboParam.SelectedIndex = choices.Rows.Count > 0 ? 0 : -1;
         }
 
-        // =====================================================================
-        //  Step 3: build the chosen report
-        // =====================================================================
         private void btnGenerate_Click(object sender, EventArgs e)
         {
             if (cboParam.SelectedValue == null)
@@ -119,22 +95,17 @@ namespace SUBAY.Forms_Reports
                 BuildSummary(term[0], term[1]);
             }
 
-            // Show the same report on screen.
             lblReportTitle.Text = reportTitle;
             lblReportInfo.Text = string.Join("\n", infoLines);
             lblFooter.Text = string.Join("\n", footerLines);
             SetPrintButtons(true);
         }
 
-        // ---------------------------------------------------------------------
-        //  1) Certificate of Registration (COR)
-        // ---------------------------------------------------------------------
         private void BuildCOR(int enrollmentId)
         {
             reportTitle = "Certificate of Registration";
             AddEnrollmentInfo(enrollmentId);
 
-            // The team's view vw_StudentCOR already joins the 8 tables a COR needs.
             ShowTable(
                 "SELECT SubjectCode AS [Code], SubjectTitle AS [Subject Title], Units, DayOfWeek AS [Day], " +
                 "       FORMAT(CAST(TimeStart AS DATETIME), 'hh:mm tt') + ' - ' + " +
@@ -150,7 +121,6 @@ namespace SUBAY.Forms_Reports
                 { "Time", 120 }, { "Room", 55 }, { "Instructor", 110 }
             });
 
-            // Totals: a subject meeting twice a week is counted once.
             DataTable totals = DatabaseHelper.ExecuteQuery(
                 "SELECT COUNT(*) AS Subjects, ISNULL(SUM(Units), 0) AS Units " +
                 "FROM (SELECT DISTINCT SubjectCode, Units FROM vw_StudentCOR WHERE EnrollmentID = @ID) x",
@@ -161,16 +131,11 @@ namespace SUBAY.Forms_Reports
             footerLines.Add("Registrar's Signature: ______________________________");
         }
 
-        // ---------------------------------------------------------------------
-        //  2) Student Grade Report (with GWA)
-        // ---------------------------------------------------------------------
         private void BuildGradeReport(int enrollmentId)
         {
             reportTitle = "Student Grade Report";
             AddEnrollmentInfo(enrollmentId);
 
-            // One row per SUBJECT the student takes (even if not graded yet).
-            // OUTER APPLY = "for each subject, find its grade (if any)".
             DataTable grades = ShowTable(
                 "WITH subj AS ( " +
                 "  SELECT DISTINCT cs.SubjectID FROM EnrollmentDetails d " +
@@ -196,7 +161,6 @@ namespace SUBAY.Forms_Reports
                 { "Finals", 55 }, { "Final Grade", 65 }, { "Remarks", 80 }
             });
 
-            // GWA = (sum of FinalGrade x Units) / (sum of Units), graded subjects only.
             decimal weighted = 0, gradedUnits = 0, earnedUnits = 0, totalUnits = 0;
             foreach (DataRow row in grades.Rows)
             {
@@ -215,15 +179,11 @@ namespace SUBAY.Forms_Reports
                             "      Units earned: " + earnedUnits.ToString("0.0") + " of " + totalUnits.ToString("0.0"));
         }
 
-        // ---------------------------------------------------------------------
-        //  3) Class List / Section Roster
-        // ---------------------------------------------------------------------
         private void BuildRoster(int sectionId)
         {
             reportTitle = "Class List";
             AddSectionInfo(sectionId);
 
-            // ROW_NUMBER() gives 1, 2, 3 ... in the "No." column.
             DataTable roster = ShowTable(
                 "SELECT ROW_NUMBER() OVER (ORDER BY s.LastName, s.FirstName) AS [No.], " +
                 "       s.StudentNo AS [Student No], " +
@@ -251,17 +211,12 @@ namespace SUBAY.Forms_Reports
                             ")      Currently enrolled: " + enrolled);
         }
 
-        // ---------------------------------------------------------------------
-        //  4) Section Class Schedule
-        // ---------------------------------------------------------------------
         private void BuildSchedule(int sectionId)
         {
             reportTitle = "Section Class Schedule";
             DataRow section = AddSectionInfo(sectionId);
             if (section == null) return;
 
-            // The team's view vw_ClassSchedules has no SectionID, so we match the
-            // section by its name + program + term (that combination is UNIQUE).
             ShowTable(
                 "SELECT DayOfWeek AS [Day], " +
                 "       FORMAT(CAST(TimeStart AS DATETIME), 'hh:mm tt') + ' - ' + " +
@@ -285,15 +240,11 @@ namespace SUBAY.Forms_Reports
             footerLines.Add("Total: " + dgvReport.Rows.Count + " class meeting(s) per week");
         }
 
-        // ---------------------------------------------------------------------
-        //  5) Enrollment Summary for one term
-        // ---------------------------------------------------------------------
         private void BuildSummary(string schoolYear, string semester)
         {
             reportTitle = "Enrollment Summary";
             infoLines.Add("School Year:  " + schoolYear + "        Semester:  " + semester);
 
-            // LEFT JOIN so sections with 0 students still appear.
             DataTable summary = ShowTable(
                 "SELECT p.ProgramCode + ' ' + sec.SectionName AS [Section], sec.YearLevel AS [Year], " +
                 "       sec.MaxCapacity AS [Capacity], " +
@@ -322,11 +273,6 @@ namespace SUBAY.Forms_Reports
                             " slots,  Dropped " + dropped + ",  Completed " + completed);
         }
 
-        // =====================================================================
-        //  Shared pieces
-        // =====================================================================
-
-        /// <summary>Top lines for COR + Grade Report: who, which program/section, which term.</summary>
         private void AddEnrollmentInfo(int enrollmentId)
         {
             DataTable header = DatabaseHelper.ExecuteQuery(
@@ -351,7 +297,6 @@ namespace SUBAY.Forms_Reports
                 infoLines.Add("Date Enrolled:  " + Convert.ToDateTime(r["DateEnrolled"]).ToString("MMMM dd, yyyy"));
         }
 
-        /// <summary>Top lines for Roster + Schedule. Returns the section row (or null).</summary>
         private DataRow AddSectionInfo(int sectionId)
         {
             DataTable header = DatabaseHelper.ExecuteQuery(
@@ -372,7 +317,6 @@ namespace SUBAY.Forms_Reports
             return r;
         }
 
-        /// <summary>Runs the query, shows it in dgvReport, and returns the data.</summary>
         private DataTable ShowTable(string query, params SqlParameter[] parameters)
         {
             DataTable table = DatabaseHelper.ExecuteQuery(query, parameters);
@@ -380,7 +324,6 @@ namespace SUBAY.Forms_Reports
             return table;
         }
 
-        /// <summary>Relative column widths (bigger number = wider column).</summary>
         private void SetWeights(Dictionary<string, int> weights)
         {
             foreach (KeyValuePair<string, int> pair in weights)
@@ -409,9 +352,6 @@ namespace SUBAY.Forms_Reports
             btnPrint.Enabled = enabled;
         }
 
-        // =====================================================================
-        //  Printing
-        // =====================================================================
         private void btnPreview_Click(object sender, EventArgs e)
         {
             if (reportTitle == "") return;
