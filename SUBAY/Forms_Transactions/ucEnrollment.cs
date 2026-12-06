@@ -8,26 +8,8 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Transactions
 {
-    /// <summary>
-    /// Enrollment screen: puts a STUDENT into a SECTION for one term, and
-    /// records WHICH CLASSES (ClassSchedules rows) the student will attend.
-    ///
-    /// It uses TWO tables at once (a "header + details" pattern, like a receipt):
-    ///   Enrollments        (the header)  : EnrollmentID, StudentID, SectionID,
-    ///                                      SchoolYear, Semester, DateEnrolled,
-    ///                                      EnrollmentStatus (Enrolled/Dropped/Completed)
-    ///   EnrollmentDetails  (the lines)   : DetailID, EnrollmentID, ScheduleID
-    ///
-    /// NEW on this screen:
-    ///   - a grid with CHECKBOXES (tick the classes to take)
-    ///   - a SQL TRANSACTION: the header and all detail rows are saved together;
-    ///     if anything fails, NOTHING is saved (no half-saved enrollment)
-    ///   - rules: one enrollment per student per term, section capacity,
-    ///     no time conflicts between the ticked classes
-    /// </summary>
     public partial class ucEnrollment : UserControl
     {
-        // 0 = "New" mode; otherwise the EnrollmentID being edited.
         private int selectedEnrollmentId = 0;
 
         public ucEnrollment()
@@ -39,23 +21,14 @@ namespace SUBAY.Forms_Transactions
         {
             AppTheme.StyleGrid(dgvEnrollments);
             AppTheme.StyleGrid(dgvClasses);
-            dgvClasses.ReadOnly = false;   // the checkbox column must be clickable
+            dgvClasses.ReadOnly = false;
 
-            cboFilterStatus.SelectedIndex = 0;   // "All"
+            cboFilterStatus.SelectedIndex = 0;
             LoadStudentDropdown();
             ClearForm();
             LoadEnrollments();
         }
 
-        // =====================================================================
-        //  Dropdowns
-        // =====================================================================
-
-        /// <summary>
-        /// All students, shown as "2026-0001 - Dela Cruz, Juan (BSIT 1)".
-        /// ProgramID and AcademicStatus are kept in the table (not shown)
-        /// because we need them later.
-        /// </summary>
         private void LoadStudentDropdown()
         {
             DataTable students = DatabaseHelper.ExecuteQuery(
@@ -73,11 +46,6 @@ namespace SUBAY.Forms_Transactions
             cboStudent.SelectedIndex = -1;
         }
 
-        /// <summary>
-        /// Only the sections of the student's PROGRAM (a BSIT student can't
-        /// join a BSCS section). keepSectionId: when editing, also include the
-        /// enrollment's current section so it can still be shown.
-        /// </summary>
         private void LoadSectionDropdown(int programId, int keepSectionId)
         {
             DataTable sections = DatabaseHelper.ExecuteQuery(
@@ -104,7 +72,6 @@ namespace SUBAY.Forms_Transactions
             DataRowView student = cboStudent.SelectedItem as DataRowView;
             if (student == null) return;
 
-            // New student picked -> show only the sections of their program.
             LoadSectionDropdown(Convert.ToInt32(student["ProgramID"]), 0);
             ShowSectionInfo();
             LoadClasses(0, 0);
@@ -119,7 +86,6 @@ namespace SUBAY.Forms_Transactions
             LoadClasses(SelectedSectionId(), selectedEnrollmentId);
         }
 
-        /// <summary>Shows the section's term and how many slots are used.</summary>
         private void ShowSectionInfo()
         {
             DataRowView section = cboSection.SelectedItem as DataRowView;
@@ -139,16 +105,6 @@ namespace SUBAY.Forms_Transactions
             lblSlots.Text = "Slots used: " + Convert.ToInt32(used ?? 0) + " / " + section["MaxCapacity"];
         }
 
-        // =====================================================================
-        //  The classes grid (with checkboxes)
-        // =====================================================================
-
-        /// <summary>
-        /// Loads every class scheduled for the section.
-        /// The "Take" column (true/false) becomes a CHECKBOX in the grid.
-        ///   - New enrollment  : every class starts ticked.
-        ///   - Editing         : ticked only if the student already has it.
-        /// </summary>
         private void LoadClasses(int sectionId, int enrollmentId)
         {
             string query =
@@ -182,7 +138,6 @@ namespace SUBAY.Forms_Transactions
 
             if (dgvClasses.Columns.Contains("Take"))
             {
-                // Only the checkbox can be changed; everything else is read-only.
                 foreach (DataGridViewColumn col in dgvClasses.Columns)
                     col.ReadOnly = col.Name != "Take";
 
@@ -204,8 +159,6 @@ namespace SUBAY.Forms_Transactions
             UpdateSummary();
         }
 
-        // A checkbox click normally waits until you leave the cell.
-        // CommitEdit makes the tick count immediately.
         private void dgvClasses_CurrentCellDirtyStateChanged(object sender, EventArgs e)
         {
             if (dgvClasses.IsCurrentCellDirty)
@@ -222,7 +175,6 @@ namespace SUBAY.Forms_Transactions
             dgvClasses.ClearSelection();
         }
 
-        /// <summary>The rows of the classes grid whose box is ticked.</summary>
         private List<DataRow> CheckedClasses()
         {
             List<DataRow> result = new List<DataRow>();
@@ -235,10 +187,6 @@ namespace SUBAY.Forms_Transactions
             return result;
         }
 
-        /// <summary>
-        /// "3 subject(s), 9.0 units". A subject that meets twice a week
-        /// (2 schedule rows) is counted ONCE.
-        /// </summary>
         private void UpdateSummary()
         {
             Dictionary<int, decimal> subjects = new Dictionary<int, decimal>();
@@ -251,16 +199,11 @@ namespace SUBAY.Forms_Transactions
             lblSummary.Text = subjects.Count + " subject(s), " + units.ToString("0.0") + " units";
         }
 
-        // =====================================================================
-        //  READ - the enrollments list
-        // =====================================================================
         private void LoadEnrollments()
         {
             string search = txtSearch.Text.Trim();
             string status = cboFilterStatus.SelectedIndex <= 0 ? "" : cboFilterStatus.SelectedItem.ToString();
 
-            // Subjects / Units are SUBQUERIES: they count the detail rows of
-            // each enrollment (a subject meeting twice a week counts once).
             string query =
                 "SELECT e.EnrollmentID, e.StudentID, e.SectionID, " +
                 "       s.StudentNo AS [Student No], " +
@@ -328,9 +271,6 @@ namespace SUBAY.Forms_Transactions
             dgvEnrollments.ClearSelection();
         }
 
-        // =====================================================================
-        //  Row click -> "Edit" mode
-        // =====================================================================
         private void dgvEnrollments_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -340,8 +280,6 @@ namespace SUBAY.Forms_Transactions
             int studentId = Convert.ToInt32(row.Cells["StudentID"].Value);
             int sectionId = Convert.ToInt32(row.Cells["SectionID"].Value);
 
-            // Order matters: student FIRST, then the student's sections,
-            // then pick the section, then load its classes.
             cboStudent.SelectedValue = studentId;
             DataRowView student = cboStudent.SelectedItem as DataRowView;
             int programId = student == null ? 0 : Convert.ToInt32(student["ProgramID"]);
@@ -356,9 +294,6 @@ namespace SUBAY.Forms_Transactions
             SetEditMode(true);
         }
 
-        // =====================================================================
-        //  CREATE
-        // =====================================================================
         private void btnEnroll_Click(object sender, EventArgs e)
         {
             if (!ValidateInput()) return;
@@ -371,7 +306,6 @@ namespace SUBAY.Forms_Transactions
                 SqlTransaction tx = conn.BeginTransaction();
                 try
                 {
-                    // 1) The header row. SCOPE_IDENTITY() gives back the new EnrollmentID.
                     SqlCommand header = new SqlCommand(
                         "INSERT INTO Enrollments (StudentID, SectionID, SchoolYear, Semester, EnrollmentStatus) " +
                         "VALUES (@StudentID, @SectionID, @SchoolYear, @Semester, @Status); " +
@@ -379,14 +313,13 @@ namespace SUBAY.Forms_Transactions
                     header.Parameters.AddRange(HeaderParameters());
                     int newId = (int)header.ExecuteScalar();
 
-                    // 2) One detail row per ticked class.
                     InsertDetails(conn, tx, newId, scheduleIds);
 
-                    tx.Commit();   // everything worked -> save it all
+                    tx.Commit();
                 }
                 catch (SqlException ex)
                 {
-                    tx.Rollback();   // something failed -> save nothing
+                    tx.Rollback();
                     ShowDbError(ex);
                     return;
                 }
@@ -398,9 +331,6 @@ namespace SUBAY.Forms_Transactions
             AfterSave();
         }
 
-        // =====================================================================
-        //  UPDATE
-        // =====================================================================
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedEnrollmentId == 0) return;
@@ -408,8 +338,6 @@ namespace SUBAY.Forms_Transactions
 
             List<int> scheduleIds = CheckedScheduleIds();
 
-            // Un-ticking a class deletes its detail row. Don't allow that if the
-            // class already has grades or attendance (that history would be lost).
             string locked = ClassesWithRecordsNotIn(scheduleIds);
             if (locked != "")
             {
@@ -425,7 +353,6 @@ namespace SUBAY.Forms_Transactions
                 SqlTransaction tx = conn.BeginTransaction();
                 try
                 {
-                    // 1) Update the header.
                     SqlCommand header = new SqlCommand(
                         "UPDATE Enrollments SET SectionID = @SectionID, SchoolYear = @SchoolYear, " +
                         "       Semester = @Semester, EnrollmentStatus = @Status " +
@@ -433,7 +360,6 @@ namespace SUBAY.Forms_Transactions
                     header.Parameters.AddRange(HeaderParameters());
                     header.ExecuteNonQuery();
 
-                    // 2) Delete the details of classes that were UN-ticked.
                     SqlCommand remove = new SqlCommand(
                         "DELETE FROM EnrollmentDetails WHERE EnrollmentID = @ID AND ScheduleID NOT IN (" +
                         InList(scheduleIds) + ")", conn, tx);
@@ -441,7 +367,6 @@ namespace SUBAY.Forms_Transactions
                     remove.Parameters.AddRange(InListParameters(scheduleIds));
                     remove.ExecuteNonQuery();
 
-                    // 3) Add details for newly ticked classes (existing ones are skipped).
                     InsertDetails(conn, tx, selectedEnrollmentId, scheduleIds);
 
                     tx.Commit();
@@ -459,9 +384,6 @@ namespace SUBAY.Forms_Transactions
             AfterSave();
         }
 
-        // =====================================================================
-        //  DELETE
-        // =====================================================================
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedEnrollmentId == 0) return;
@@ -485,7 +407,6 @@ namespace SUBAY.Forms_Transactions
                     "SUBAY - Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                 return;
 
-            // EnrollmentDetails rows are removed automatically (ON DELETE CASCADE).
             int rows = DatabaseHelper.ExecuteNonQuery(
                 "DELETE FROM Enrollments WHERE EnrollmentID = @ID",
                 new[] { new SqlParameter("@ID", selectedEnrollmentId) });
@@ -502,16 +423,12 @@ namespace SUBAY.Forms_Transactions
             ClearForm();
         }
 
-        // =====================================================================
-        //  Validation
-        // =====================================================================
         private bool ValidateInput()
         {
             DataRowView student = cboStudent.SelectedItem as DataRowView;
             if (student == null)
                 return Warn("Please choose a Student.", cboStudent);
 
-            // Only Active / Irregular students may be enrolled (checked for NEW enrollments).
             string academicStatus = student["AcademicStatus"].ToString();
             if (selectedEnrollmentId == 0 && academicStatus != "Active" && academicStatus != "Irregular")
                 return Warn("This student is " + academicStatus + " and can't be enrolled.\n" +
@@ -530,7 +447,6 @@ namespace SUBAY.Forms_Transactions
             if (picked.Count == 0)
                 return Warn("Please tick at least one class on the right.", dgvClasses);
 
-            // Time conflicts between the ticked classes (same day + overlapping time).
             for (int i = 0; i < picked.Count; i++)
             {
                 for (int j = i + 1; j < picked.Count; j++)
@@ -551,7 +467,6 @@ namespace SUBAY.Forms_Transactions
             int studentId = Convert.ToInt32(student["StudentID"]);
             int sectionId = Convert.ToInt32(section["SectionID"]);
 
-            // One enrollment per student per term (matches UQ_Student_Enrollment).
             object duplicate = DatabaseHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM Enrollments " +
                 "WHERE StudentID = @StudentID AND SchoolYear = @SchoolYear AND Semester = @Semester " +
@@ -567,7 +482,6 @@ namespace SUBAY.Forms_Transactions
                 return Warn("This student is already enrolled for " + section["SchoolYear"] + ", " +
                             section["Semester"] + ".\nFind that enrollment in the list and edit it instead.", cboSection);
 
-            // Capacity: only students with status "Enrolled" take up a slot.
             if (cboStatus.SelectedItem.ToString() == "Enrolled")
             {
                 object used = DatabaseHelper.ExecuteScalar(
@@ -587,9 +501,6 @@ namespace SUBAY.Forms_Transactions
             return true;
         }
 
-        // =====================================================================
-        //  Helpers
-        // =====================================================================
         private bool Warn(string message, Control focusControl)
         {
             MessageBox.Show(message, "SUBAY - Check Input",
@@ -617,7 +528,6 @@ namespace SUBAY.Forms_Transactions
             return ids;
         }
 
-        /// <summary>Parameters for the Enrollments header (INSERT and UPDATE).</summary>
         private SqlParameter[] HeaderParameters()
         {
             DataRowView section = (DataRowView)cboSection.SelectedItem;
@@ -632,10 +542,6 @@ namespace SUBAY.Forms_Transactions
             };
         }
 
-        /// <summary>
-        /// Adds one EnrollmentDetails row per ScheduleID, skipping ones that
-        /// already exist (so it is safe to use when updating).
-        /// </summary>
         private void InsertDetails(SqlConnection conn, SqlTransaction tx, int enrollmentId, List<int> scheduleIds)
         {
             foreach (int scheduleId in scheduleIds)
@@ -649,7 +555,6 @@ namespace SUBAY.Forms_Transactions
             }
         }
 
-        // "NOT IN (@S0, @S1, @S2)" - one parameter per ID (still safe from SQL injection).
         private string InList(List<int> ids)
         {
             List<string> names = new List<string>();
@@ -664,10 +569,6 @@ namespace SUBAY.Forms_Transactions
             return list;
         }
 
-        /// <summary>
-        /// Subject codes of classes this enrollment has, that are NOT ticked
-        /// anymore, AND already have grades or attendance. Empty text = none.
-        /// </summary>
         private string ClassesWithRecordsNotIn(List<int> scheduleIds)
         {
             List<SqlParameter> parameters = new List<SqlParameter>(InListParameters(scheduleIds));
@@ -702,8 +603,8 @@ namespace SUBAY.Forms_Transactions
             cboSection.DataSource = null;
             cboSection.Items.Clear();
             ShowSectionInfo();
-            LoadClasses(0, 0);   // empty grid until a section is chosen
-            cboStatus.SelectedIndex = 0;   // Enrolled
+            LoadClasses(0, 0);
+            cboStatus.SelectedIndex = 0;
             dgvEnrollments.ClearSelection();
             SetEditMode(false);
             cboStudent.Focus();
@@ -715,8 +616,6 @@ namespace SUBAY.Forms_Transactions
             AppTheme.SetButtonEnabled(btnUpdate, editing, AppTheme.ButtonUpdate);
             AppTheme.SetButtonEnabled(btnDelete, editing, AppTheme.ButtonDelete);
 
-            // The student can't be changed on an existing enrollment
-            // (delete it and enroll the right student instead).
             cboStudent.Enabled = !editing;
             lblFormTitle.Text = editing ? "Edit Enrollment" : "New Enrollment";
         }

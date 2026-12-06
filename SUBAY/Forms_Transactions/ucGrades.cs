@@ -8,31 +8,8 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Transactions
 {
-    /// <summary>
-    /// Grades screen: a "grade sheet" for ONE subject in ONE section.
-    ///   1. Choose the subject + section
-    ///   2. Every student taking it appears; type Prelim, Midterm, Finals (0-100)
-    ///   3. Final Grade and Remarks are COMPUTED automatically
-    ///   4. Click Save -> the whole sheet is saved at once
-    ///
-    /// Works with the "Grades" table:
-    ///   GradeID (auto), DetailID (UNIQUE), Prelim, Midterm, Finals, FinalGrade
-    ///   (all DECIMAL 0-100, may be NULL), Remarks ('Passed','Failed','INC','Dropped'),
-    ///   DateUpdated
-    ///
-    /// Why "the student's FIRST DetailID"?
-    ///   A subject that meets Mon AND Wed is 2 ClassSchedules rows, so the student
-    ///   has 2 EnrollmentDetails rows for it. A student must get only ONE grade per
-    ///   subject, so the grade is stored on the first (smallest) DetailID.
-    ///
-    /// NEW on this screen:
-    ///   - live computation while typing (CellValueChanged)
-    ///   - input checking inside the grid (CellValidating)
-    ///   - a WITH (CTE) query, and "unsaved changes" protection
-    /// </summary>
     public partial class ucGrades : UserControl
     {
-        // ---- Grading rules (change them here if your school uses others) ----
         private const decimal PrelimWeight = 0.30m;
         private const decimal MidtermWeight = 0.30m;
         private const decimal FinalsWeight = 0.40m;
@@ -40,10 +17,8 @@ namespace SUBAY.Forms_Transactions
 
         private static readonly string[] ScoreColumns = { "colPrelim", "colMidterm", "colFinals" };
 
-        // True when scores were typed but not saved yet.
         private bool hasUnsavedChanges = false;
 
-        // The class shown now (to go back to it if the user cancels a switch).
         private int shownClassIndex = -1;
 
         public ucGrades()
@@ -61,14 +36,6 @@ namespace SUBAY.Forms_Transactions
             LoadSheet();
         }
 
-        // =====================================================================
-        //  Setup
-        // =====================================================================
-
-        /// <summary>
-        /// Columns are made by hand so we can format them ("85.50"),
-        /// center them, and lock the computed ones.
-        /// </summary>
         private void SetupGrid()
         {
             AppTheme.StyleGrid(dgvGrades);
@@ -91,7 +58,6 @@ namespace SUBAY.Forms_Transactions
             }
             dgvGrades.Columns["colRemarks"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 
-            // Editable score cells get a light yellow background so users see where to type.
             foreach (string name in ScoreColumns)
                 dgvGrades.Columns[name].DefaultCellStyle.BackColor = Color.FromArgb(254, 252, 232);
         }
@@ -105,10 +71,6 @@ namespace SUBAY.Forms_Transactions
             });
         }
 
-        /// <summary>
-        /// One choice per SUBJECT per SECTION (GROUP BY merges the Mon + Wed rows):
-        /// "IT101 - Intro to Computing | BSIT 1-A (2026-2027, 1st Semester)".
-        /// </summary>
         private void LoadClassDropdown()
         {
             DataTable classes = DatabaseHelper.ExecuteQuery(
@@ -135,26 +97,19 @@ namespace SUBAY.Forms_Transactions
                 MessageBox.Show("You have unsaved grades. Switch class and lose them?",
                     "SUBAY - Unsaved Changes", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
             {
-                cboClass.SelectedIndex = shownClassIndex;   // go back
+                cboClass.SelectedIndex = shownClassIndex;
                 return;
             }
 
             LoadSheet();
         }
 
-        // =====================================================================
-        //  READ - the grade sheet
-        // =====================================================================
         private void LoadSheet()
         {
             DataRowView selected = cboClass.SelectedItem as DataRowView;
             int sectionId = selected == null ? 0 : Convert.ToInt32(selected["SectionID"]);
             int subjectId = selected == null ? 0 : Convert.ToInt32(selected["SubjectID"]);
 
-            // WITH r AS (...) = a temporary named result ("r" = roster) used by the main SELECT.
-            //   Step 1 (r): one row per student taking this subject in this section,
-            //               with the DetailID that holds (or will hold) the grade.
-            //   Step 2    : LEFT JOIN Grades, so students without grades still appear.
             string query =
                 "WITH r AS ( " +
                 "  SELECT e.EnrollmentID, e.EnrollmentStatus, s.StudentNo, s.LastName, s.FirstName, " +
@@ -197,7 +152,6 @@ namespace SUBAY.Forms_Transactions
             UpdateCounts();
         }
 
-        /// <summary>"3 student(s)  -  Passed 2, Failed 0, INC 1, Dropped 0  -  Class average 84.10"</summary>
         private void UpdateCounts()
         {
             int passed = 0, failed = 0, inc = 0, dropped = 0, withFinal = 0;
@@ -223,16 +177,6 @@ namespace SUBAY.Forms_Transactions
                              (hasUnsavedChanges ? "      (unsaved changes)" : "");
         }
 
-        // =====================================================================
-        //  Computing the grade
-        // =====================================================================
-
-        /// <summary>
-        /// The grading rule in ONE place:
-        ///   - Dropped enrollment          -> Remarks "Dropped"
-        ///   - any score missing           -> no Final Grade, Remarks "INC"
-        ///   - Final Grade >= PassingGrade -> "Passed", otherwise "Failed"
-        /// </summary>
         private static void ComputeGrade(decimal? prelim, decimal? midterm, decimal? finals, bool dropped,
                                          out decimal? finalGrade, out string remarks)
         {
@@ -246,7 +190,6 @@ namespace SUBAY.Forms_Transactions
             else remarks = finalGrade.Value >= PassingGrade ? "Passed" : "Failed";
         }
 
-        /// <summary>Recomputes Final Grade + Remarks of one grid row from its scores.</summary>
         private void RecomputeRow(DataGridViewRow row)
         {
             decimal? prelim = Score(row, "colPrelim");
@@ -255,7 +198,6 @@ namespace SUBAY.Forms_Transactions
 
             if (!prelim.HasValue && !midterm.HasValue && !finals.HasValue && !IsDropped(row))
             {
-                // Nothing typed yet -> leave both empty (not "INC").
                 row.Cells["colFinal"].Value = DBNull.Value;
                 row.Cells["colRemarks"].Value = DBNull.Value;
                 return;
@@ -269,15 +211,6 @@ namespace SUBAY.Forms_Transactions
             row.Cells["colRemarks"].Value = remarks;
         }
 
-        // =====================================================================
-        //  Grid events
-        // =====================================================================
-
-        /// <summary>
-        /// Runs when the user leaves a score cell. Blank is OK;
-        /// otherwise it must be a number from 0 to 100 with at most 2 decimals.
-        /// e.Cancel = true keeps the cursor in the cell until it is fixed.
-        /// </summary>
         private void dgvGrades_CellValidating(object sender, DataGridViewCellValidatingEventArgs e)
         {
             string column = dgvGrades.Columns[e.ColumnIndex].Name;
@@ -300,12 +233,11 @@ namespace SUBAY.Forms_Transactions
             if (e.RowIndex < 0) return;
             if (Array.IndexOf(ScoreColumns, dgvGrades.Columns[e.ColumnIndex].Name) < 0) return;
 
-            RecomputeRow(dgvGrades.Rows[e.RowIndex]);   // live update while typing
+            RecomputeRow(dgvGrades.Rows[e.RowIndex]);
             hasUnsavedChanges = true;
             UpdateCounts();
         }
 
-        /// <summary>Colors Remarks (green/red/amber/gray) and Final Grade below passing (red).</summary>
         private void dgvGrades_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || e.Value == null || e.Value == DBNull.Value) return;
@@ -330,19 +262,15 @@ namespace SUBAY.Forms_Transactions
             }
         }
 
-        // Safety net: never show the big default DataGridView error box.
         private void dgvGrades_DataError(object sender, DataGridViewDataErrorEventArgs e)
         {
             e.ThrowException = false;
         }
 
-        // =====================================================================
-        //  SAVE (create + update)
-        // =====================================================================
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (dgvGrades.Rows.Count == 0) return;
-            if (!dgvGrades.EndEdit()) return;   // a cell still has an invalid value
+            if (!dgvGrades.EndEdit()) return;
 
             int saved = 0;
             using (SqlConnection conn = DatabaseHelper.GetConnection())
@@ -358,7 +286,6 @@ namespace SUBAY.Forms_Transactions
                         decimal? finals = Score(row, "colFinals");
                         bool hasGrade = Value(row, "GradeID") != DBNull.Value;
 
-                        // Nothing typed and nothing saved before -> skip this student.
                         if (!prelim.HasValue && !midterm.HasValue && !finals.HasValue && !hasGrade && !IsDropped(row))
                             continue;
 
@@ -401,9 +328,6 @@ namespace SUBAY.Forms_Transactions
             LoadSheet();
         }
 
-        // =====================================================================
-        //  DELETE - the grade of the selected student only
-        // =====================================================================
         private void btnDelete_Click(object sender, EventArgs e)
         {
             DataGridViewRow row = dgvGrades.CurrentRow;
@@ -436,11 +360,6 @@ namespace SUBAY.Forms_Transactions
             }
         }
 
-        // =====================================================================
-        //  Helpers
-        // =====================================================================
-
-        /// <summary>A score cell as a number, or null if blank.</summary>
         private static decimal? Score(DataGridViewRow row, string column)
         {
             object value = row.Cells[column].Value;
@@ -448,7 +367,6 @@ namespace SUBAY.Forms_Transactions
             return Convert.ToDecimal(value);
         }
 
-        /// <summary>A hidden value of the row (DetailID, GradeID, EnrollmentStatus) from its DataTable row.</summary>
         private static object Value(DataGridViewRow row, string field)
         {
             DataRowView data = row.DataBoundItem as DataRowView;
@@ -460,7 +378,6 @@ namespace SUBAY.Forms_Transactions
             return Convert.ToString(Value(row, "EnrollmentStatus")) == "Dropped";
         }
 
-        /// <summary>A DECIMAL(5,2) parameter that becomes NULL when there is no value.</summary>
         private static SqlParameter DecimalParameter(string name, decimal? value)
         {
             return new SqlParameter(name, SqlDbType.Decimal)

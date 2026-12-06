@@ -2,15 +2,8 @@ namespace SUBAY.Forms_Core
 {
     partial class ucDashboard
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace SUBAY.Forms_Core
 
         #region Component Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             this.pnlTop = new System.Windows.Forms.Panel();
@@ -63,9 +52,6 @@ namespace SUBAY.Forms_Core
             this.pnlRecent.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvRecent)).BeginInit();
             this.SuspendLayout();
-            //
-            // pnlTop
-            //
             this.pnlTop.Controls.Add(this.lblDate);
             this.pnlTop.Controls.Add(this.lblSubtitle);
             this.pnlTop.Controls.Add(this.lblWelcome);
@@ -74,9 +60,6 @@ namespace SUBAY.Forms_Core
             this.pnlTop.Name = "pnlTop";
             this.pnlTop.Size = new System.Drawing.Size(914, 70);
             this.pnlTop.TabIndex = 0;
-            //
-            // lblDate
-            //
             this.lblDate.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblDate.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.lblDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -86,9 +69,6 @@ namespace SUBAY.Forms_Core
             this.lblDate.TabIndex = 2;
             this.lblDate.Text = "Monday, January 1, 2026";
             this.lblDate.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            //
-            // lblSubtitle
-            //
             this.lblSubtitle.AutoSize = true;
             this.lblSubtitle.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -97,9 +77,6 @@ namespace SUBAY.Forms_Core
             this.lblSubtitle.Size = new System.Drawing.Size(258, 19);
             this.lblSubtitle.TabIndex = 1;
             this.lblSubtitle.Text = "Here is a quick summary of SUBAY today.";
-            //
-            // lblWelcome
-            //
             this.lblWelcome.AutoSize = true;
             this.lblWelcome.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
             this.lblWelcome.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -108,9 +85,6 @@ namespace SUBAY.Forms_Core
             this.lblWelcome.Size = new System.Drawing.Size(150, 25);
             this.lblWelcome.TabIndex = 0;
             this.lblWelcome.Text = "Welcome back!";
-            //
-            // tlpCards
-            //
             this.tlpCards.ColumnCount = 4;
             this.tlpCards.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
             this.tlpCards.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
@@ -127,9 +101,6 @@ namespace SUBAY.Forms_Core
             this.tlpCards.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tlpCards.Size = new System.Drawing.Size(914, 110);
             this.tlpCards.TabIndex = 1;
-            //
-            // pnlCardStudents
-            //
             this.pnlCardStudents.BackColor = System.Drawing.Color.White;
             this.pnlCardStudents.Controls.Add(this.lblStudentsValue);
             this.pnlCardStudents.Controls.Add(this.lblStudentsTitle);
@@ -140,9 +111,6 @@ namespace SUBAY.Forms_Core
             this.pnlCardStudents.Name = "pnlCardStudents";
             this.pnlCardStudents.Size = new System.Drawing.Size(212, 110);
             this.pnlCardStudents.TabIndex = 0;
-            //
-            // lblStudentsValue
-            //
             this.lblStudentsValue.AutoSize = true;
             this.lblStudentsValue.Font = new System.Drawing.Font("Segoe UI", 24F, System.Drawing.FontStyle.Bold);
             this.lblStudentsValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -151,9 +119,6 @@ namespace SUBAY.Forms_Core
             this.lblStudentsValue.Size = new System.Drawing.Size(36, 45);
             this.lblStudentsValue.TabIndex = 2;
             this.lblStudentsValue.Text = "0";
-            //
-            // lblStudentsTitle
-            //
             this.lblStudentsTitle.AutoSize = true;
             this.lblStudentsTitle.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.lblStudentsTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -162,18 +127,12 @@ namespace SUBAY.Forms_Core
             this.lblStudentsTitle.Size = new System.Drawing.Size(98, 19);
             this.lblStudentsTitle.TabIndex = 1;
             this.lblStudentsTitle.Text = "Total Students";
-            //
-            // pnlStudentsAccent
-            //
             this.pnlStudentsAccent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
             this.pnlStudentsAccent.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlStudentsAccent.Location = new System.Drawing.Point(0, 0);
             this.pnlStudentsAccent.Name = "pnlStudentsAccent";
             this.pnlStudentsAccent.Size = new System.Drawing.Size(6, 110);
             this.pnlStudentsAccent.TabIndex = 0;
-            //
-            // pnlCardInstructors
-            //
             this.pnlCardInstructors.BackColor = System.Drawing.Color.White;
             this.pnlCardInstructors.Controls.Add(this.lblInstructorsValue);
             this.pnlCardInstructors.Controls.Add(this.lblInstructorsTitle);
@@ -184,9 +143,6 @@ namespace SUBAY.Forms_Core
             this.pnlCardInstructors.Name = "pnlCardInstructors";
             this.pnlCardInstructors.Size = new System.Drawing.Size(212, 110);
             this.pnlCardInstructors.TabIndex = 1;
-            //
-            // lblInstructorsValue
-            //
             this.lblInstructorsValue.AutoSize = true;
             this.lblInstructorsValue.Font = new System.Drawing.Font("Segoe UI", 24F, System.Drawing.FontStyle.Bold);
             this.lblInstructorsValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -195,9 +151,6 @@ namespace SUBAY.Forms_Core
             this.lblInstructorsValue.Size = new System.Drawing.Size(36, 45);
             this.lblInstructorsValue.TabIndex = 2;
             this.lblInstructorsValue.Text = "0";
-            //
-            // lblInstructorsTitle
-            //
             this.lblInstructorsTitle.AutoSize = true;
             this.lblInstructorsTitle.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.lblInstructorsTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -206,18 +159,12 @@ namespace SUBAY.Forms_Core
             this.lblInstructorsTitle.Size = new System.Drawing.Size(77, 19);
             this.lblInstructorsTitle.TabIndex = 1;
             this.lblInstructorsTitle.Text = "Instructors";
-            //
-            // pnlInstructorsAccent
-            //
             this.pnlInstructorsAccent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(163)))), ((int)(((byte)(74)))));
             this.pnlInstructorsAccent.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlInstructorsAccent.Location = new System.Drawing.Point(0, 0);
             this.pnlInstructorsAccent.Name = "pnlInstructorsAccent";
             this.pnlInstructorsAccent.Size = new System.Drawing.Size(6, 110);
             this.pnlInstructorsAccent.TabIndex = 0;
-            //
-            // pnlCardPrograms
-            //
             this.pnlCardPrograms.BackColor = System.Drawing.Color.White;
             this.pnlCardPrograms.Controls.Add(this.lblProgramsValue);
             this.pnlCardPrograms.Controls.Add(this.lblProgramsTitle);
@@ -228,9 +175,6 @@ namespace SUBAY.Forms_Core
             this.pnlCardPrograms.Name = "pnlCardPrograms";
             this.pnlCardPrograms.Size = new System.Drawing.Size(212, 110);
             this.pnlCardPrograms.TabIndex = 2;
-            //
-            // lblProgramsValue
-            //
             this.lblProgramsValue.AutoSize = true;
             this.lblProgramsValue.Font = new System.Drawing.Font("Segoe UI", 24F, System.Drawing.FontStyle.Bold);
             this.lblProgramsValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -239,9 +183,6 @@ namespace SUBAY.Forms_Core
             this.lblProgramsValue.Size = new System.Drawing.Size(36, 45);
             this.lblProgramsValue.TabIndex = 2;
             this.lblProgramsValue.Text = "0";
-            //
-            // lblProgramsTitle
-            //
             this.lblProgramsTitle.AutoSize = true;
             this.lblProgramsTitle.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.lblProgramsTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -250,18 +191,12 @@ namespace SUBAY.Forms_Core
             this.lblProgramsTitle.Size = new System.Drawing.Size(67, 19);
             this.lblProgramsTitle.TabIndex = 1;
             this.lblProgramsTitle.Text = "Programs";
-            //
-            // pnlProgramsAccent
-            //
             this.pnlProgramsAccent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(119)))), ((int)(((byte)(6)))));
             this.pnlProgramsAccent.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlProgramsAccent.Location = new System.Drawing.Point(0, 0);
             this.pnlProgramsAccent.Name = "pnlProgramsAccent";
             this.pnlProgramsAccent.Size = new System.Drawing.Size(6, 110);
             this.pnlProgramsAccent.TabIndex = 0;
-            //
-            // pnlCardEnrolled
-            //
             this.pnlCardEnrolled.BackColor = System.Drawing.Color.White;
             this.pnlCardEnrolled.Controls.Add(this.lblEnrolledValue);
             this.pnlCardEnrolled.Controls.Add(this.lblEnrolledTitle);
@@ -272,9 +207,6 @@ namespace SUBAY.Forms_Core
             this.pnlCardEnrolled.Name = "pnlCardEnrolled";
             this.pnlCardEnrolled.Size = new System.Drawing.Size(214, 110);
             this.pnlCardEnrolled.TabIndex = 3;
-            //
-            // lblEnrolledValue
-            //
             this.lblEnrolledValue.AutoSize = true;
             this.lblEnrolledValue.Font = new System.Drawing.Font("Segoe UI", 24F, System.Drawing.FontStyle.Bold);
             this.lblEnrolledValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -283,9 +215,6 @@ namespace SUBAY.Forms_Core
             this.lblEnrolledValue.Size = new System.Drawing.Size(36, 45);
             this.lblEnrolledValue.TabIndex = 2;
             this.lblEnrolledValue.Text = "0";
-            //
-            // lblEnrolledTitle
-            //
             this.lblEnrolledTitle.AutoSize = true;
             this.lblEnrolledTitle.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.lblEnrolledTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -294,18 +223,12 @@ namespace SUBAY.Forms_Core
             this.lblEnrolledTitle.Size = new System.Drawing.Size(126, 19);
             this.lblEnrolledTitle.TabIndex = 1;
             this.lblEnrolledTitle.Text = "Enrolled This Term";
-            //
-            // pnlEnrolledAccent
-            //
             this.pnlEnrolledAccent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(147)))), ((int)(((byte)(51)))), ((int)(((byte)(234)))));
             this.pnlEnrolledAccent.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlEnrolledAccent.Location = new System.Drawing.Point(0, 0);
             this.pnlEnrolledAccent.Name = "pnlEnrolledAccent";
             this.pnlEnrolledAccent.Size = new System.Drawing.Size(6, 110);
             this.pnlEnrolledAccent.TabIndex = 0;
-            //
-            // pnlRecentWrap
-            //
             this.pnlRecentWrap.Controls.Add(this.pnlRecent);
             this.pnlRecentWrap.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlRecentWrap.Location = new System.Drawing.Point(0, 180);
@@ -313,9 +236,6 @@ namespace SUBAY.Forms_Core
             this.pnlRecentWrap.Padding = new System.Windows.Forms.Padding(0, 20, 0, 0);
             this.pnlRecentWrap.Size = new System.Drawing.Size(914, 401);
             this.pnlRecentWrap.TabIndex = 2;
-            //
-            // pnlRecent
-            //
             this.pnlRecent.BackColor = System.Drawing.Color.White;
             this.pnlRecent.Controls.Add(this.dgvRecent);
             this.pnlRecent.Controls.Add(this.lblRecentTitle);
@@ -325,18 +245,12 @@ namespace SUBAY.Forms_Core
             this.pnlRecent.Padding = new System.Windows.Forms.Padding(16);
             this.pnlRecent.Size = new System.Drawing.Size(914, 381);
             this.pnlRecent.TabIndex = 0;
-            //
-            // dgvRecent
-            //
             this.dgvRecent.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvRecent.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvRecent.Location = new System.Drawing.Point(16, 50);
             this.dgvRecent.Name = "dgvRecent";
             this.dgvRecent.Size = new System.Drawing.Size(882, 315);
             this.dgvRecent.TabIndex = 1;
-            //
-            // lblRecentTitle
-            //
             this.lblRecentTitle.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblRecentTitle.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.lblRecentTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -345,9 +259,6 @@ namespace SUBAY.Forms_Core
             this.lblRecentTitle.Size = new System.Drawing.Size(882, 34);
             this.lblRecentTitle.TabIndex = 0;
             this.lblRecentTitle.Text = "Recently Registered Students";
-            //
-            // ucDashboard
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
@@ -372,7 +283,6 @@ namespace SUBAY.Forms_Core
             this.pnlRecent.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvRecent)).EndInit();
             this.ResumeLayout(false);
-
         }
 
         #endregion

@@ -2,15 +2,8 @@ namespace SUBAY.Forms_Reports
 {
     partial class ucReports
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace SUBAY.Forms_Reports
 
         #region Component Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             this.pnlOptions = new System.Windows.Forms.Panel();
@@ -52,9 +41,6 @@ namespace SUBAY.Forms_Reports
             this.pnlPreview.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvReport)).BeginInit();
             this.SuspendLayout();
-            //
-            // pnlOptions
-            //
             this.pnlOptions.AutoScroll = true;
             this.pnlOptions.BackColor = System.Drawing.Color.White;
             this.pnlOptions.Controls.Add(this.lblHint);
@@ -75,9 +61,6 @@ namespace SUBAY.Forms_Reports
             this.pnlOptions.Name = "pnlOptions";
             this.pnlOptions.Size = new System.Drawing.Size(300, 581);
             this.pnlOptions.TabIndex = 0;
-            //
-            // lblTitle
-            //
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -86,9 +69,6 @@ namespace SUBAY.Forms_Reports
             this.lblTitle.Size = new System.Drawing.Size(67, 21);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Reports";
-            //
-            // lblChoose
-            //
             this.lblChoose.AutoSize = true;
             this.lblChoose.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
             this.lblChoose.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
@@ -97,9 +77,6 @@ namespace SUBAY.Forms_Reports
             this.lblChoose.Size = new System.Drawing.Size(130, 17);
             this.lblChoose.TabIndex = 1;
             this.lblChoose.Text = "1. Choose a report";
-            //
-            // rbCOR
-            //
             this.rbCOR.AutoSize = true;
             this.rbCOR.Checked = true;
             this.rbCOR.Cursor = System.Windows.Forms.Cursors.Hand;
@@ -112,9 +89,6 @@ namespace SUBAY.Forms_Reports
             this.rbCOR.Text = "Certificate of Registration (COR)";
             this.rbCOR.UseVisualStyleBackColor = true;
             this.rbCOR.CheckedChanged += new System.EventHandler(this.ReportType_CheckedChanged);
-            //
-            // rbGrades
-            //
             this.rbGrades.AutoSize = true;
             this.rbGrades.Cursor = System.Windows.Forms.Cursors.Hand;
             this.rbGrades.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -125,9 +99,6 @@ namespace SUBAY.Forms_Reports
             this.rbGrades.Text = "Student Grade Report";
             this.rbGrades.UseVisualStyleBackColor = true;
             this.rbGrades.CheckedChanged += new System.EventHandler(this.ReportType_CheckedChanged);
-            //
-            // rbRoster
-            //
             this.rbRoster.AutoSize = true;
             this.rbRoster.Cursor = System.Windows.Forms.Cursors.Hand;
             this.rbRoster.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -138,9 +109,6 @@ namespace SUBAY.Forms_Reports
             this.rbRoster.Text = "Class List (Section Roster)";
             this.rbRoster.UseVisualStyleBackColor = true;
             this.rbRoster.CheckedChanged += new System.EventHandler(this.ReportType_CheckedChanged);
-            //
-            // rbSchedule
-            //
             this.rbSchedule.AutoSize = true;
             this.rbSchedule.Cursor = System.Windows.Forms.Cursors.Hand;
             this.rbSchedule.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -151,9 +119,6 @@ namespace SUBAY.Forms_Reports
             this.rbSchedule.Text = "Section Class Schedule";
             this.rbSchedule.UseVisualStyleBackColor = true;
             this.rbSchedule.CheckedChanged += new System.EventHandler(this.ReportType_CheckedChanged);
-            //
-            // rbSummary
-            //
             this.rbSummary.AutoSize = true;
             this.rbSummary.Cursor = System.Windows.Forms.Cursors.Hand;
             this.rbSummary.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -164,9 +129,6 @@ namespace SUBAY.Forms_Reports
             this.rbSummary.Text = "Enrollment Summary (Term)";
             this.rbSummary.UseVisualStyleBackColor = true;
             this.rbSummary.CheckedChanged += new System.EventHandler(this.ReportType_CheckedChanged);
-            //
-            // lblParam
-            //
             this.lblParam.AutoSize = true;
             this.lblParam.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
             this.lblParam.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
@@ -175,9 +137,6 @@ namespace SUBAY.Forms_Reports
             this.lblParam.Size = new System.Drawing.Size(160, 17);
             this.lblParam.TabIndex = 7;
             this.lblParam.Text = "2. Choose ...";
-            //
-            // cboParam
-            //
             this.cboParam.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboParam.DropDownWidth = 480;
             this.cboParam.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -186,9 +145,6 @@ namespace SUBAY.Forms_Reports
             this.cboParam.Name = "cboParam";
             this.cboParam.Size = new System.Drawing.Size(260, 25);
             this.cboParam.TabIndex = 8;
-            //
-            // btnGenerate
-            //
             this.btnGenerate.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
             this.btnGenerate.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnGenerate.FlatAppearance.BorderSize = 0;
@@ -202,9 +158,6 @@ namespace SUBAY.Forms_Reports
             this.btnGenerate.Text = "3. Show Report";
             this.btnGenerate.UseVisualStyleBackColor = false;
             this.btnGenerate.Click += new System.EventHandler(this.btnGenerate_Click);
-            //
-            // btnPreview
-            //
             this.btnPreview.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(163)))), ((int)(((byte)(74)))));
             this.btnPreview.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnPreview.FlatAppearance.BorderSize = 0;
@@ -218,9 +171,6 @@ namespace SUBAY.Forms_Reports
             this.btnPreview.Text = "Print Preview";
             this.btnPreview.UseVisualStyleBackColor = false;
             this.btnPreview.Click += new System.EventHandler(this.btnPreview_Click);
-            //
-            // btnPrint
-            //
             this.btnPrint.BackColor = System.Drawing.Color.White;
             this.btnPrint.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnPrint.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
@@ -235,9 +185,6 @@ namespace SUBAY.Forms_Reports
             this.btnPrint.Text = "Print...";
             this.btnPrint.UseVisualStyleBackColor = false;
             this.btnPrint.Click += new System.EventHandler(this.btnPrint_Click);
-            //
-            // lblHint
-            //
             this.lblHint.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             this.lblHint.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
             this.lblHint.Location = new System.Drawing.Point(18, 430);
@@ -245,17 +192,11 @@ namespace SUBAY.Forms_Reports
             this.lblHint.Size = new System.Drawing.Size(262, 48);
             this.lblHint.TabIndex = 12;
             this.lblHint.Text = "Tip: to save a report as a PDF file, click Print... and choose the printer \"Microsoft Print to PDF\".";
-            //
-            // pnlGap
-            //
             this.pnlGap.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlGap.Location = new System.Drawing.Point(300, 0);
             this.pnlGap.Name = "pnlGap";
             this.pnlGap.Size = new System.Drawing.Size(20, 581);
             this.pnlGap.TabIndex = 1;
-            //
-            // pnlPreview
-            //
             this.pnlPreview.BackColor = System.Drawing.Color.White;
             this.pnlPreview.Controls.Add(this.dgvReport);
             this.pnlPreview.Controls.Add(this.lblFooter);
@@ -267,9 +208,6 @@ namespace SUBAY.Forms_Reports
             this.pnlPreview.Padding = new System.Windows.Forms.Padding(20, 16, 20, 12);
             this.pnlPreview.Size = new System.Drawing.Size(594, 581);
             this.pnlPreview.TabIndex = 2;
-            //
-            // lblReportTitle
-            //
             this.lblReportTitle.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblReportTitle.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
             this.lblReportTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -278,9 +216,6 @@ namespace SUBAY.Forms_Reports
             this.lblReportTitle.Size = new System.Drawing.Size(554, 34);
             this.lblReportTitle.TabIndex = 0;
             this.lblReportTitle.Text = "Report Preview";
-            //
-            // lblReportInfo
-            //
             this.lblReportInfo.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblReportInfo.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.lblReportInfo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
@@ -289,9 +224,6 @@ namespace SUBAY.Forms_Reports
             this.lblReportInfo.Size = new System.Drawing.Size(554, 90);
             this.lblReportInfo.TabIndex = 1;
             this.lblReportInfo.Text = "Choose a report on the left, then click Show Report.";
-            //
-            // lblFooter
-            //
             this.lblFooter.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lblFooter.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.lblFooter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
@@ -300,9 +232,6 @@ namespace SUBAY.Forms_Reports
             this.lblFooter.Size = new System.Drawing.Size(554, 48);
             this.lblFooter.TabIndex = 3;
             this.lblFooter.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // dgvReport
-            //
             this.dgvReport.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvReport.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvReport.Location = new System.Drawing.Point(20, 140);
@@ -310,9 +239,6 @@ namespace SUBAY.Forms_Reports
             this.dgvReport.Size = new System.Drawing.Size(554, 381);
             this.dgvReport.TabIndex = 2;
             this.dgvReport.DataBindingComplete += new System.Windows.Forms.DataGridViewBindingCompleteEventHandler(this.dgvReport_DataBindingComplete);
-            //
-            // ucReports
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
@@ -327,7 +253,6 @@ namespace SUBAY.Forms_Reports
             this.pnlPreview.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvReport)).EndInit();
             this.ResumeLayout(false);
-
         }
 
         #endregion

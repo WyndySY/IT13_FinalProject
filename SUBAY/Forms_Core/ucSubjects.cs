@@ -7,18 +7,8 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Core
 {
-    /// <summary>
-    /// Subjects screen. Works with the "Subjects" table:
-    ///   SubjectID (auto), SubjectCode (unique), SubjectTitle, Units (> 0),
-    ///   ProgramID (-> Programs), YearLevel (1-5),
-    ///   Semester ('1st Semester' / '2nd Semester' / 'Summer')
-    ///
-    /// NEW on this screen: a dropdown (cboProgram) filled from ANOTHER table.
-    /// It SHOWS "BSIT - Bachelor of ..." but SAVES the ProgramID number.
-    /// </summary>
     public partial class ucSubjects : UserControl
     {
-        // 0 = "Add" mode; otherwise the SubjectID being edited.
         private int selectedSubjectId = 0;
 
         public ucSubjects()
@@ -34,37 +24,24 @@ namespace SUBAY.Forms_Core
             LoadSubjects();
         }
 
-        // =====================================================================
-        //  Program dropdown (data from the Programs table)
-        // =====================================================================
         private void LoadProgramDropdown()
         {
-            // "Display" is a made-up column: code + name, with "(Inactive)" added
-            // for inactive programs so the user can tell them apart.
             DataTable programs = DatabaseHelper.ExecuteQuery(
                 "SELECT ProgramID, " +
                 "       ProgramCode + ' - ' + ProgramName + " +
                 "       CASE WHEN Status = 'Inactive' THEN ' (Inactive)' ELSE '' END AS Display " +
                 "FROM Programs ORDER BY ProgramCode");
 
-            // DisplayMember = the column the user SEES in the list.
-            // ValueMember   = the column we GET BACK in SelectedValue (the ID to save).
             cboProgram.DataSource = programs;
             cboProgram.DisplayMember = "Display";
             cboProgram.ValueMember = "ProgramID";
-            cboProgram.SelectedIndex = -1;   // start with nothing chosen
+            cboProgram.SelectedIndex = -1;
         }
 
-        // =====================================================================
-        //  READ
-        // =====================================================================
         private void LoadSubjects()
         {
             string search = txtSearch.Text.Trim();
 
-            // INNER JOIN = combine each subject with its program, so we can show
-            // "BSIT" instead of the number 1.
-            // The CASE turns YearLevel 1 into "1st Year", 2 into "2nd Year", ...
             string query =
                 "SELECT s.SubjectID, s.ProgramID, s.YearLevel, " +
                 "       s.SubjectCode AS [Code], s.SubjectTitle AS [Subject Title], s.Units, " +
@@ -114,9 +91,6 @@ namespace SUBAY.Forms_Core
             dgvSubjects.ClearSelection();
         }
 
-        // =====================================================================
-        //  Row click -> "Edit" mode
-        // =====================================================================
         private void dgvSubjects_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -127,12 +101,10 @@ namespace SUBAY.Forms_Core
             txtCode.Text = row.Cells["Code"].Value.ToString();
             txtTitle.Text = row.Cells["Subject Title"].Value.ToString();
 
-            // Choose the program by its ID (ValueMember), not by its text.
             cboProgram.SelectedValue = Convert.ToInt32(row.Cells["ProgramID"].Value);
 
             nudUnits.Value = Clamp(Convert.ToDecimal(row.Cells["Units"].Value), nudUnits.Minimum, nudUnits.Maximum);
 
-            // Year level 1 is item 0 in the list, 2 is item 1, and so on.
             cboYearLevel.SelectedIndex = Convert.ToInt32(row.Cells["YearLevel"].Value) - 1;
             cboSemester.SelectedItem = row.Cells["Semester"].Value.ToString();
 
@@ -144,9 +116,6 @@ namespace SUBAY.Forms_Core
             return Math.Max(min, Math.Min(max, value));
         }
 
-        // =====================================================================
-        //  CREATE
-        // =====================================================================
         private void btnAdd_Click(object sender, EventArgs e)
         {
             if (!ValidateInput()) return;
@@ -164,9 +133,6 @@ namespace SUBAY.Forms_Core
             }
         }
 
-        // =====================================================================
-        //  UPDATE
-        // =====================================================================
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedSubjectId == 0) return;
@@ -186,14 +152,10 @@ namespace SUBAY.Forms_Core
             }
         }
 
-        // =====================================================================
-        //  DELETE
-        // =====================================================================
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedSubjectId == 0) return;
 
-            // Subjects are linked to ClassSchedules.
             object usage = DatabaseHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM ClassSchedules WHERE SubjectID = @ID",
                 new[] { new SqlParameter("@ID", selectedSubjectId) });
@@ -227,9 +189,6 @@ namespace SUBAY.Forms_Core
             ClearForm();
         }
 
-        // =====================================================================
-        //  Validation (rules come from the Subjects table)
-        // =====================================================================
         private bool ValidateInput()
         {
             string code = txtCode.Text.Trim();
@@ -247,14 +206,13 @@ namespace SUBAY.Forms_Core
                 return Warn("Please enter the Subject Title.", txtTitle);
             if (cboProgram.SelectedIndex < 0)
                 return Warn("Please choose a Program.", cboProgram);
-            if (nudUnits.Value <= 0)   // CHECK (Units > 0)
+            if (nudUnits.Value <= 0)
                 return Warn("Units must be greater than 0.", nudUnits);
             if (cboYearLevel.SelectedIndex < 0)
                 return Warn("Please choose a Year Level.", cboYearLevel);
             if (cboSemester.SelectedIndex < 0)
                 return Warn("Please choose a Semester.", cboSemester);
 
-            // SubjectCode is UNIQUE.
             object count = DatabaseHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM Subjects WHERE SubjectCode = @Code AND SubjectID <> @ID",
                 new[] { new SqlParameter("@Code", code), new SqlParameter("@ID", selectedSubjectId) });
@@ -282,7 +240,7 @@ namespace SUBAY.Forms_Core
                 new SqlParameter("@Title", txtTitle.Text.Trim()),
                 new SqlParameter("@Units", nudUnits.Value),
                 new SqlParameter("@ProgramID", Convert.ToInt32(cboProgram.SelectedValue)),
-                new SqlParameter("@YearLevel", cboYearLevel.SelectedIndex + 1),   // item 0 = year 1
+                new SqlParameter("@YearLevel", cboYearLevel.SelectedIndex + 1),
                 new SqlParameter("@Semester", cboSemester.SelectedItem.ToString())
             };
         }
@@ -293,7 +251,7 @@ namespace SUBAY.Forms_Core
             txtCode.Clear();
             txtTitle.Clear();
             cboProgram.SelectedIndex = -1;
-            nudUnits.Value = 3;            // most subjects are 3 units
+            nudUnits.Value = 3;
             cboYearLevel.SelectedIndex = 0;
             cboSemester.SelectedIndex = 0;
             dgvSubjects.ClearSelection();

@@ -2,15 +2,8 @@ namespace SUBAY.Forms_Transactions
 {
     partial class ucEnrollment
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace SUBAY.Forms_Transactions
 
         #region Component Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             this.pnlForm = new System.Windows.Forms.Panel();
@@ -67,9 +56,6 @@ namespace SUBAY.Forms_Transactions
             this.pnlClasses.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvClasses)).BeginInit();
             this.SuspendLayout();
-            //
-            // pnlForm
-            //
             this.pnlForm.BackColor = System.Drawing.Color.White;
             this.pnlForm.Controls.Add(this.btnClear);
             this.pnlForm.Controls.Add(this.btnDelete);
@@ -91,9 +77,6 @@ namespace SUBAY.Forms_Transactions
             this.pnlForm.Name = "pnlForm";
             this.pnlForm.Size = new System.Drawing.Size(330, 581);
             this.pnlForm.TabIndex = 0;
-            //
-            // lblFormTitle
-            //
             this.lblFormTitle.AutoSize = true;
             this.lblFormTitle.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.lblFormTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -102,9 +85,6 @@ namespace SUBAY.Forms_Transactions
             this.lblFormTitle.Size = new System.Drawing.Size(129, 21);
             this.lblFormTitle.TabIndex = 0;
             this.lblFormTitle.Text = "New Enrollment";
-            //
-            // lblStudent
-            //
             this.lblStudent.AutoSize = true;
             this.lblStudent.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
             this.lblStudent.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
@@ -113,9 +93,6 @@ namespace SUBAY.Forms_Transactions
             this.lblStudent.Size = new System.Drawing.Size(66, 17);
             this.lblStudent.TabIndex = 1;
             this.lblStudent.Text = "Student *";
-            //
-            // cboStudent
-            //
             this.cboStudent.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboStudent.DropDownWidth = 420;
             this.cboStudent.Font = new System.Drawing.Font("Segoe UI", 11F);
@@ -125,9 +102,6 @@ namespace SUBAY.Forms_Transactions
             this.cboStudent.Size = new System.Drawing.Size(290, 28);
             this.cboStudent.TabIndex = 2;
             this.cboStudent.SelectionChangeCommitted += new System.EventHandler(this.cboStudent_SelectionChangeCommitted);
-            //
-            // lblSection
-            //
             this.lblSection.AutoSize = true;
             this.lblSection.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
             this.lblSection.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
@@ -136,9 +110,6 @@ namespace SUBAY.Forms_Transactions
             this.lblSection.Size = new System.Drawing.Size(64, 17);
             this.lblSection.TabIndex = 3;
             this.lblSection.Text = "Section *";
-            //
-            // cboSection
-            //
             this.cboSection.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboSection.DropDownWidth = 420;
             this.cboSection.Font = new System.Drawing.Font("Segoe UI", 11F);
@@ -148,9 +119,6 @@ namespace SUBAY.Forms_Transactions
             this.cboSection.Size = new System.Drawing.Size(290, 28);
             this.cboSection.TabIndex = 4;
             this.cboSection.SelectionChangeCommitted += new System.EventHandler(this.cboSection_SelectionChangeCommitted);
-            //
-            // lblTerm
-            //
             this.lblTerm.AutoSize = true;
             this.lblTerm.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblTerm.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -159,9 +127,6 @@ namespace SUBAY.Forms_Transactions
             this.lblTerm.Size = new System.Drawing.Size(84, 15);
             this.lblTerm.TabIndex = 5;
             this.lblTerm.Text = "Term: -";
-            //
-            // lblSlots
-            //
             this.lblSlots.AutoSize = true;
             this.lblSlots.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblSlots.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -170,9 +135,6 @@ namespace SUBAY.Forms_Transactions
             this.lblSlots.Size = new System.Drawing.Size(44, 15);
             this.lblSlots.TabIndex = 6;
             this.lblSlots.Text = "Slots: -";
-            //
-            // lblStatus
-            //
             this.lblStatus.AutoSize = true;
             this.lblStatus.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
             this.lblStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
@@ -181,9 +143,6 @@ namespace SUBAY.Forms_Transactions
             this.lblStatus.Size = new System.Drawing.Size(55, 17);
             this.lblStatus.TabIndex = 7;
             this.lblStatus.Text = "Status *";
-            //
-            // cboStatus
-            //
             this.cboStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboStatus.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.cboStatus.FormattingEnabled = true;
@@ -195,9 +154,6 @@ namespace SUBAY.Forms_Transactions
             this.cboStatus.Name = "cboStatus";
             this.cboStatus.Size = new System.Drawing.Size(140, 28);
             this.cboStatus.TabIndex = 8;
-            //
-            // lblSummary
-            //
             this.lblSummary.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.lblSummary.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
             this.lblSummary.Location = new System.Drawing.Point(18, 284);
@@ -205,9 +161,6 @@ namespace SUBAY.Forms_Transactions
             this.lblSummary.Size = new System.Drawing.Size(292, 20);
             this.lblSummary.TabIndex = 9;
             this.lblSummary.Text = "0 class(es) selected, 0.0 units";
-            //
-            // lblRequired
-            //
             this.lblRequired.AutoSize = true;
             this.lblRequired.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             this.lblRequired.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -216,9 +169,6 @@ namespace SUBAY.Forms_Transactions
             this.lblRequired.Size = new System.Drawing.Size(212, 13);
             this.lblRequired.TabIndex = 10;
             this.lblRequired.Text = "* required field   -   tick classes on the right";
-            //
-            // btnEnroll
-            //
             this.btnEnroll.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
             this.btnEnroll.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnEnroll.FlatAppearance.BorderSize = 0;
@@ -232,9 +182,6 @@ namespace SUBAY.Forms_Transactions
             this.btnEnroll.Text = "Enroll";
             this.btnEnroll.UseVisualStyleBackColor = false;
             this.btnEnroll.Click += new System.EventHandler(this.btnEnroll_Click);
-            //
-            // btnUpdate
-            //
             this.btnUpdate.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(163)))), ((int)(((byte)(74)))));
             this.btnUpdate.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnUpdate.FlatAppearance.BorderSize = 0;
@@ -248,9 +195,6 @@ namespace SUBAY.Forms_Transactions
             this.btnUpdate.Text = "Update";
             this.btnUpdate.UseVisualStyleBackColor = false;
             this.btnUpdate.Click += new System.EventHandler(this.btnUpdate_Click);
-            //
-            // btnDelete
-            //
             this.btnDelete.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(38)))), ((int)(((byte)(38)))));
             this.btnDelete.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnDelete.FlatAppearance.BorderSize = 0;
@@ -264,9 +208,6 @@ namespace SUBAY.Forms_Transactions
             this.btnDelete.Text = "Delete";
             this.btnDelete.UseVisualStyleBackColor = false;
             this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
-            //
-            // btnClear
-            //
             this.btnClear.BackColor = System.Drawing.Color.White;
             this.btnClear.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnClear.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
@@ -281,17 +222,11 @@ namespace SUBAY.Forms_Transactions
             this.btnClear.Text = "Clear";
             this.btnClear.UseVisualStyleBackColor = false;
             this.btnClear.Click += new System.EventHandler(this.btnClear_Click);
-            //
-            // pnlGap
-            //
             this.pnlGap.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlGap.Location = new System.Drawing.Point(330, 0);
             this.pnlGap.Name = "pnlGap";
             this.pnlGap.Size = new System.Drawing.Size(20, 581);
             this.pnlGap.TabIndex = 1;
-            //
-            // pnlRight
-            //
             this.pnlRight.Controls.Add(this.pnlList);
             this.pnlRight.Controls.Add(this.pnlGap2);
             this.pnlRight.Controls.Add(this.pnlClasses);
@@ -300,9 +235,6 @@ namespace SUBAY.Forms_Transactions
             this.pnlRight.Name = "pnlRight";
             this.pnlRight.Size = new System.Drawing.Size(564, 581);
             this.pnlRight.TabIndex = 2;
-            //
-            // pnlClasses
-            //
             this.pnlClasses.BackColor = System.Drawing.Color.White;
             this.pnlClasses.Controls.Add(this.dgvClasses);
             this.pnlClasses.Controls.Add(this.lblClassesTitle);
@@ -312,9 +244,6 @@ namespace SUBAY.Forms_Transactions
             this.pnlClasses.Padding = new System.Windows.Forms.Padding(16, 12, 16, 12);
             this.pnlClasses.Size = new System.Drawing.Size(564, 240);
             this.pnlClasses.TabIndex = 0;
-            //
-            // lblClassesTitle
-            //
             this.lblClassesTitle.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblClassesTitle.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             this.lblClassesTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -323,9 +252,6 @@ namespace SUBAY.Forms_Transactions
             this.lblClassesTitle.Size = new System.Drawing.Size(532, 30);
             this.lblClassesTitle.TabIndex = 0;
             this.lblClassesTitle.Text = "Classes in Section  (tick the classes to take)";
-            //
-            // dgvClasses
-            //
             this.dgvClasses.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvClasses.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvClasses.Location = new System.Drawing.Point(16, 42);
@@ -335,17 +261,11 @@ namespace SUBAY.Forms_Transactions
             this.dgvClasses.CellValueChanged += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvClasses_CellValueChanged);
             this.dgvClasses.CurrentCellDirtyStateChanged += new System.EventHandler(this.dgvClasses_CurrentCellDirtyStateChanged);
             this.dgvClasses.DataBindingComplete += new System.Windows.Forms.DataGridViewBindingCompleteEventHandler(this.dgvClasses_DataBindingComplete);
-            //
-            // pnlGap2
-            //
             this.pnlGap2.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlGap2.Location = new System.Drawing.Point(0, 240);
             this.pnlGap2.Name = "pnlGap2";
             this.pnlGap2.Size = new System.Drawing.Size(564, 16);
             this.pnlGap2.TabIndex = 1;
-            //
-            // pnlList
-            //
             this.pnlList.BackColor = System.Drawing.Color.White;
             this.pnlList.Controls.Add(this.dgvEnrollments);
             this.pnlList.Controls.Add(this.lblCount);
@@ -356,9 +276,6 @@ namespace SUBAY.Forms_Transactions
             this.pnlList.Padding = new System.Windows.Forms.Padding(16, 12, 16, 8);
             this.pnlList.Size = new System.Drawing.Size(564, 325);
             this.pnlList.TabIndex = 2;
-            //
-            // pnlListTop
-            //
             this.pnlListTop.Controls.Add(this.txtSearch);
             this.pnlListTop.Controls.Add(this.lblSearch);
             this.pnlListTop.Controls.Add(this.cboFilterStatus);
@@ -369,9 +286,6 @@ namespace SUBAY.Forms_Transactions
             this.pnlListTop.Name = "pnlListTop";
             this.pnlListTop.Size = new System.Drawing.Size(532, 40);
             this.pnlListTop.TabIndex = 0;
-            //
-            // lblListTitle
-            //
             this.lblListTitle.AutoSize = true;
             this.lblListTitle.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             this.lblListTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -380,9 +294,6 @@ namespace SUBAY.Forms_Transactions
             this.lblListTitle.Size = new System.Drawing.Size(97, 20);
             this.lblListTitle.TabIndex = 0;
             this.lblListTitle.Text = "Enrollments";
-            //
-            // lblFilterStatus
-            //
             this.lblFilterStatus.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblFilterStatus.AutoSize = true;
             this.lblFilterStatus.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -392,9 +303,6 @@ namespace SUBAY.Forms_Transactions
             this.lblFilterStatus.Size = new System.Drawing.Size(48, 19);
             this.lblFilterStatus.TabIndex = 1;
             this.lblFilterStatus.Text = "Status:";
-            //
-            // cboFilterStatus
-            //
             this.cboFilterStatus.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.cboFilterStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboFilterStatus.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -409,9 +317,6 @@ namespace SUBAY.Forms_Transactions
             this.cboFilterStatus.Size = new System.Drawing.Size(110, 25);
             this.cboFilterStatus.TabIndex = 2;
             this.cboFilterStatus.SelectionChangeCommitted += new System.EventHandler(this.cboFilterStatus_SelectionChangeCommitted);
-            //
-            // lblSearch
-            //
             this.lblSearch.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblSearch.AutoSize = true;
             this.lblSearch.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -421,9 +326,6 @@ namespace SUBAY.Forms_Transactions
             this.lblSearch.Size = new System.Drawing.Size(52, 19);
             this.lblSearch.TabIndex = 3;
             this.lblSearch.Text = "Search:";
-            //
-            // txtSearch
-            //
             this.txtSearch.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.txtSearch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -432,9 +334,6 @@ namespace SUBAY.Forms_Transactions
             this.txtSearch.Size = new System.Drawing.Size(164, 25);
             this.txtSearch.TabIndex = 4;
             this.txtSearch.TextChanged += new System.EventHandler(this.txtSearch_TextChanged);
-            //
-            // lblCount
-            //
             this.lblCount.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lblCount.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -444,9 +343,6 @@ namespace SUBAY.Forms_Transactions
             this.lblCount.TabIndex = 2;
             this.lblCount.Text = "0 record(s)";
             this.lblCount.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
-            //
-            // dgvEnrollments
-            //
             this.dgvEnrollments.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvEnrollments.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvEnrollments.Location = new System.Drawing.Point(16, 52);
@@ -455,9 +351,6 @@ namespace SUBAY.Forms_Transactions
             this.dgvEnrollments.TabIndex = 1;
             this.dgvEnrollments.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvEnrollments_CellClick);
             this.dgvEnrollments.DataBindingComplete += new System.Windows.Forms.DataGridViewBindingCompleteEventHandler(this.dgvEnrollments_DataBindingComplete);
-            //
-            // ucEnrollment
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
@@ -477,7 +370,6 @@ namespace SUBAY.Forms_Transactions
             this.pnlClasses.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvClasses)).EndInit();
             this.ResumeLayout(false);
-
         }
 
         #endregion

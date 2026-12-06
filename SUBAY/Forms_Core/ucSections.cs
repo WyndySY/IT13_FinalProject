@@ -7,20 +7,8 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Core
 {
-    /// <summary>
-    /// Sections screen (e.g. "1-A" of BSIT, 2026-2027, 1st Semester).
-    /// Works with the "Sections" table:
-    ///   SectionID (auto), SectionName, ProgramID (-> Programs), YearLevel (1-5),
-    ///   SchoolYear, Semester, MaxCapacity (> 0, default 40)
-    ///   UNIQUE (SectionName, ProgramID, SchoolYear, Semester)
-    ///
-    /// NEW on this screen:
-    ///   - a UNIQUE rule over FOUR columns together
-    ///   - a "Students" column counted from ANOTHER table (Enrollments)
-    /// </summary>
     public partial class ucSections : UserControl
     {
-        // 0 = "Add" mode; otherwise the SectionID being edited.
         private int selectedSectionId = 0;
 
         public ucSections()
@@ -37,13 +25,8 @@ namespace SUBAY.Forms_Core
             LoadSections();
         }
 
-        // =====================================================================
-        //  Dropdowns
-        // =====================================================================
         private void LoadProgramDropdown()
         {
-            // Same technique as the Subjects screen:
-            // SHOW the code + name, SAVE the ProgramID.
             DataTable programs = DatabaseHelper.ExecuteQuery(
                 "SELECT ProgramID, " +
                 "       ProgramCode + ' - ' + ProgramName + " +
@@ -63,15 +46,10 @@ namespace SUBAY.Forms_Core
                 cboSchoolYear.Items.Add(sy);
         }
 
-        // =====================================================================
-        //  READ
-        // =====================================================================
         private void LoadSections()
         {
             string search = txtSearch.Text.Trim();
 
-            // The (SELECT COUNT(*) ...) inside the SELECT is a "subquery":
-            // for EACH section it counts the students currently enrolled in it.
             string query =
                 "SELECT sec.SectionID, sec.ProgramID, sec.YearLevel, sec.MaxCapacity, " +
                 "       sec.SectionName AS [Section], p.ProgramCode AS [Program], " +
@@ -123,9 +101,6 @@ namespace SUBAY.Forms_Core
             dgvSections.ClearSelection();
         }
 
-        // =====================================================================
-        //  Row click -> "Edit" mode
-        // =====================================================================
         private void dgvSections_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -138,8 +113,6 @@ namespace SUBAY.Forms_Core
             cboYearLevel.SelectedIndex = Convert.ToInt32(row.Cells["YearLevel"].Value) - 1;
             cboSemester.SelectedItem = row.Cells["Semester"].Value.ToString();
 
-            // An old section may have a school year that is no longer in the
-            // short dropdown list; add it so it can still be shown.
             string sy = row.Cells["School Year"].Value.ToString();
             if (!cboSchoolYear.Items.Contains(sy))
                 cboSchoolYear.Items.Add(sy);
@@ -151,9 +124,6 @@ namespace SUBAY.Forms_Core
             SetEditMode(true);
         }
 
-        // =====================================================================
-        //  CREATE
-        // =====================================================================
         private void btnAdd_Click(object sender, EventArgs e)
         {
             if (!ValidateInput()) return;
@@ -171,9 +141,6 @@ namespace SUBAY.Forms_Core
             }
         }
 
-        // =====================================================================
-        //  UPDATE
-        // =====================================================================
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedSectionId == 0) return;
@@ -193,14 +160,10 @@ namespace SUBAY.Forms_Core
             }
         }
 
-        // =====================================================================
-        //  DELETE
-        // =====================================================================
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedSectionId == 0) return;
 
-            // Sections are linked to ClassSchedules AND Enrollments.
             object usage = DatabaseHelper.ExecuteScalar(
                 "SELECT (SELECT COUNT(*) FROM ClassSchedules WHERE SectionID = @ID) + " +
                 "       (SELECT COUNT(*) FROM Enrollments WHERE SectionID = @ID)",
@@ -235,9 +198,6 @@ namespace SUBAY.Forms_Core
             ClearForm();
         }
 
-        // =====================================================================
-        //  Validation (rules come from the Sections table)
-        // =====================================================================
         private bool ValidateInput()
         {
             string name = txtSectionName.Text.Trim();
@@ -260,8 +220,6 @@ namespace SUBAY.Forms_Core
             if (cboSchoolYear.SelectedIndex < 0)
                 return Warn("Please choose a School Year.", cboSchoolYear);
 
-            // UNIQUE (SectionName, ProgramID, SchoolYear, Semester):
-            // all FOUR must match for it to count as a duplicate.
             object count = DatabaseHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM Sections " +
                 "WHERE SectionName = @Name AND ProgramID = @ProgramID " +
@@ -272,7 +230,6 @@ namespace SUBAY.Forms_Core
                 return Warn("Section \"" + name + "\" already exists for this program in " +
                             cboSchoolYear.SelectedItem + ", " + cboSemester.SelectedItem + ".", txtSectionName);
 
-            // When editing: capacity can't go below the number already enrolled.
             if (selectedSectionId != 0)
             {
                 object enrolled = DatabaseHelper.ExecuteScalar(
@@ -316,8 +273,8 @@ namespace SUBAY.Forms_Core
             cboProgram.SelectedIndex = -1;
             cboYearLevel.SelectedIndex = 0;
             cboSemester.SelectedIndex = 0;
-            cboSchoolYear.SelectedItem = SchoolYear.Current();   // default: this school year
-            nudCapacity.Value = 40;                              // database default is 40
+            cboSchoolYear.SelectedItem = SchoolYear.Current();
+            nudCapacity.Value = 40;
             dgvSections.ClearSelection();
             SetEditMode(false);
             txtSectionName.Focus();
