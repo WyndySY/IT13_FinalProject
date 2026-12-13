@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.Windows.Forms;
 using SUBAY.DataAccess;
 using SUBAY.Helpers;
@@ -21,6 +22,18 @@ namespace SUBAY.Forms_Reports
 
         private void ucReports_Load(object sender, EventArgs e)
         {
+            AppTheme.StyleCard(pnlOptions);
+            AppTheme.StyleCard(pnlPreview);
+            AppTheme.StyleButton(btnGenerate, AppTheme.Accent, AppTheme.AccentHover);
+            AppTheme.StyleButton(btnPrint, Color.White, Color.FromArgb(241, 245, 249), isSecondary: true);
+
+            pnlOptions.Paint += (s, ev) =>
+            {
+                int y = lblTitle.Bottom + 10;
+                using (Pen div = new Pen(AppTheme.CardBorder, 1F))
+                    ev.Graphics.DrawLine(div, 18, y, pnlOptions.ClientSize.Width - 18, y);
+            };
+
             AppTheme.StyleGrid(dgvReport);
             LoadParamChoices();
             ClearReport();

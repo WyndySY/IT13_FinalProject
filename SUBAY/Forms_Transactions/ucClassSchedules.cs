@@ -18,7 +18,10 @@ namespace SUBAY.Forms_Transactions
 
         private void ucClassSchedules_Load(object sender, EventArgs e)
         {
-            AppTheme.StyleGrid(dgvSchedules);
+            AppTheme.StyleMasterScreen(
+                pnlForm, pnlList, lblFormTitle,
+                txtSearch, "Search by subject, instructor, day, or room...",
+                dgvSchedules, btnAdd, btnUpdate, btnDelete, btnClear);
             LoadSectionDropdowns();
             LoadInstructorDropdown();
             LoadRoomDropdown();
@@ -442,6 +445,7 @@ namespace SUBAY.Forms_Transactions
             AppTheme.SetButtonEnabled(btnUpdate, editing, AppTheme.ButtonUpdate);
             AppTheme.SetButtonEnabled(btnDelete, editing, AppTheme.ButtonDelete);
             lblFormTitle.Text = editing ? "Edit Schedule" : "Add New Schedule";
+            AppTheme.UpdateFormModeBadge(pnlForm, lblFormTitle, editing);
         }
     }
 }

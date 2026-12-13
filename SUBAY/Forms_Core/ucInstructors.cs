@@ -19,7 +19,10 @@ namespace SUBAY.Forms_Core
 
         private void ucInstructors_Load(object sender, EventArgs e)
         {
-            AppTheme.StyleGrid(dgvInstructors);
+            AppTheme.StyleMasterScreen(
+                pnlForm, pnlList, lblFormTitle,
+                txtSearch, "Search by employee no., name, or department...",
+                dgvInstructors, btnAdd, btnUpdate, btnDelete, btnClear);
             LoadDepartments();
             ClearForm();
             LoadInstructors();
@@ -312,6 +315,7 @@ namespace SUBAY.Forms_Core
             AppTheme.SetButtonEnabled(btnUpdate, editing, AppTheme.ButtonUpdate);
             AppTheme.SetButtonEnabled(btnDelete, editing, AppTheme.ButtonDelete);
             lblFormTitle.Text = editing ? "Edit Instructor" : "Add New Instructor";
+            AppTheme.UpdateFormModeBadge(pnlForm, lblFormTitle, editing);
         }
     }
 }

@@ -18,7 +18,10 @@ namespace SUBAY.Forms_Core
 
         private void ucPrograms_Load(object sender, EventArgs e)
         {
-            AppTheme.StyleGrid(dgvPrograms);
+            AppTheme.StyleMasterScreen(
+                pnlForm, pnlList, lblFormTitle,
+                txtSearch, "Search by program code or name...",
+                dgvPrograms, btnAdd, btnUpdate, btnDelete, btnClear);
             ClearForm();
             LoadPrograms();
         }
@@ -238,6 +241,7 @@ namespace SUBAY.Forms_Core
             AppTheme.SetButtonEnabled(btnUpdate, editing, AppTheme.ButtonUpdate);
             AppTheme.SetButtonEnabled(btnDelete, editing, AppTheme.ButtonDelete);
             lblFormTitle.Text = editing ? "Edit Program" : "Add New Program";
+            AppTheme.UpdateFormModeBadge(pnlForm, lblFormTitle, editing);
         }
     }
 }

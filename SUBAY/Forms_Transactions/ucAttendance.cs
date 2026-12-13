@@ -23,6 +23,24 @@ namespace SUBAY.Forms_Transactions
 
         private void ucAttendance_Load(object sender, EventArgs e)
         {
+            AppTheme.StyleCard(pnlTop);
+            AppTheme.StyleCard(pnlRoster);
+            AppTheme.StyleCard(pnlSummary);
+            AppTheme.StyleButton(btnMarkAll, Color.White, Color.FromArgb(241, 245, 249), isSecondary: true);
+
+            pnlRoster.Paint += (s, ev) =>
+            {
+                int y = lblRosterTitle.Bottom + 6;
+                using (Pen div = new Pen(AppTheme.CardBorder, 1F))
+                    ev.Graphics.DrawLine(div, 16, y, pnlRoster.ClientSize.Width - 16, y);
+            };
+            pnlSummary.Paint += (s, ev) =>
+            {
+                int y = lblSummaryTitle.Bottom + 6;
+                using (Pen div = new Pen(AppTheme.CardBorder, 1F))
+                    ev.Graphics.DrawLine(div, 16, y, pnlSummary.ClientSize.Width - 16, y);
+            };
+
             SetupRosterGrid();
             AppTheme.StyleGrid(dgvSummary);
 

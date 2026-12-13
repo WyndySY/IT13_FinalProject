@@ -1,12 +1,21 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using SUBAY.DataAccess;
 using SUBAY.Helpers;
 
 namespace SUBAY
 {
+    /// <summary>
+    /// The login window. It checks the username and password against
+    /// the Users table in SubayDB.
+    ///
+    /// If login succeeds, this form closes with DialogResult.OK and
+    /// Program.cs then opens the main window (frmMain).
+    /// </summary>
     public partial class frmLogin : Form
     {
         public frmLogin()
@@ -16,20 +25,76 @@ namespace SUBAY
 
         private void frmLogin_Load(object sender, EventArgs e)
         {
+            Icon = BrandAssets.GetAppIcon();
+            AppTheme.EnableDoubleBuffer(this);
+            AppTheme.EnableDoubleBuffer(pnlBrand);
+
+            picLogo.Image = BrandAssets.GetLogoImage();
+            AppTheme.SetPlaceholder(txtUsername, "Enter your username");
+            AppTheme.SetPlaceholder(txtPassword, "Enter your password");
+            AppTheme.StyleInputBorders(this);
+            AppTheme.StyleButton(btnLogin, AppTheme.Accent, AppTheme.AccentHover);
+            AppTheme.StyleButton(btnExit, Color.White, Color.FromArgb(241, 245, 249), isSecondary: true);
+
+            lblError.Visible = false;
+
+            // Put the blinking cursor in the Username box right away.
             ActiveControl = txtUsername;
+        }
+
+        private void pnlBrand_Paint(object sender, PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            SmoothingMode prev = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Rectangle rect = pnlBrand.ClientRectangle;
+            using (LinearGradientBrush bg = new LinearGradientBrush(
+                rect,
+                Color.FromArgb(15, 23, 42),
+                Color.FromArgb(30, 41, 59),
+                LinearGradientMode.Vertical))
+            {
+                g.FillRectangle(bg, rect);
+            }
+
+            // Subtle decorative radar/tracking arcs
+            using (Pen arcPen = new Pen(Color.FromArgb(24, 6, 182, 212), 1.5F))
+            {
+                g.DrawEllipse(arcPen, rect.Width - 130, -80, 220, 220);
+                g.DrawEllipse(arcPen, rect.Width - 170, -120, 300, 300);
+                g.DrawEllipse(arcPen, -90, rect.Height - 130, 220, 220);
+                g.DrawEllipse(arcPen, -130, rect.Height - 170, 300, 300);
+            }
+
+            // Crisp right-edge cyan-to-blue accent stripe
+            Rectangle stripe = new Rectangle(rect.Width - 3, 0, 3, rect.Height);
+            using (LinearGradientBrush stripeBrush = new LinearGradientBrush(
+                stripe,
+                AppTheme.AccentCyan,
+                AppTheme.Accent,
+                LinearGradientMode.Vertical))
+            {
+                g.FillRectangle(stripeBrush, stripe);
+            }
+
+            g.SmoothingMode = prev;
         }
 
         private void chkShowPassword_CheckedChanged(object sender, EventArgs e)
         {
+            // Checked = show the real letters; unchecked = show dots.
             txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
             lblError.Text = "";
-            string username = txtUsername.Text.Trim();
-            string password = txtPassword.Text;
+            lblError.Visible = false;
+            string username = txtUsername.Text.Trim();   // Trim() removes spaces at the start/end
+            string password = txtPassword.Text;          // passwords are NOT trimmed
 
+            // ---- STEP 1: Make sure both boxes are filled in ----
             if (username == "")
             {
                 ShowError("Please enter your username.", txtUsername);
@@ -41,12 +106,16 @@ namespace SUBAY
                 return;
             }
 
-            Cursor = Cursors.WaitCursor;
+            Cursor = Cursors.WaitCursor;   // spinning cursor while we talk to the database
             try
             {
+                // ---- STEP 2: Make sure we can reach the database ----
                 if (!CanConnectToDatabase())
                     return;
 
+                // ---- STEP 3: Look up the user by username ----
+                // @Username is a "parameter". We NEVER glue user input directly
+                // into SQL text, because that allows "SQL injection" attacks.
                 string query =
                     "SELECT UserID, Username, PasswordHash, FullName, Role, Status " +
                     "FROM Users WHERE Username = @Username";
@@ -58,6 +127,7 @@ namespace SUBAY
 
                 DataTable result = DatabaseHelper.ExecuteQuery(query, parameters);
 
+                // No row found = that username does not exist.
                 if (result.Rows.Count == 0)
                 {
                     ShowError("Invalid username or password.", txtPassword);
@@ -66,34 +136,47 @@ namespace SUBAY
 
                 DataRow user = result.Rows[0];
 
+                // ---- STEP 4: Check the password ----
+                // We compare in C# (not in SQL) so the check is CASE-SENSITIVE:
+                // "admin123" works, "ADMIN123" does not.
+                // NOTE: the database currently stores the password as plain text
+                // (column PasswordHash = 'admin123'). See the TODO at the bottom.
                 string storedPassword = user["PasswordHash"].ToString();
                 if (!string.Equals(password, storedPassword, StringComparison.Ordinal))
                 {
+                    // Same message as "user not found" on purpose: we don't tell
+                    // strangers which part (username or password) was wrong.
                     ShowError("Invalid username or password.", txtPassword);
                     return;
                 }
 
+                // ---- STEP 5: Block inactive accounts ----
                 if (user["Status"].ToString() != "Active")
                 {
                     ShowError("This account is inactive. Please contact the administrator.", txtUsername);
                     return;
                 }
 
+                // ---- STEP 6: Success! Remember who logged in, then close ----
                 CurrentUser.SignIn(
                     Convert.ToInt32(user["UserID"]),
                     user["Username"].ToString(),
                     user["FullName"].ToString(),
                     user["Role"].ToString());
 
-                DialogResult = DialogResult.OK;
+                DialogResult = DialogResult.OK;   // tells Program.cs "login worked"
                 Close();
             }
             finally
             {
-                Cursor = Cursors.Default;
+                Cursor = Cursors.Default;   // "finally" always runs, even after a return
             }
         }
 
+        /// <summary>
+        /// Tries to open a connection. If SQL Server is off or SubayDB is
+        /// missing, shows a helpful message instead of a confusing error.
+        /// </summary>
         private bool CanConnectToDatabase()
         {
             try
@@ -120,12 +203,23 @@ namespace SUBAY
             }
         }
 
+        /// <summary>
+        /// Shows a red message under the password box and moves the cursor
+        /// to the box that needs fixing.
+        /// </summary>
         private void ShowError(string message, TextBox focusBox)
         {
+            lblError.BackColor = Color.FromArgb(254, 242, 242);
+            lblError.ForeColor = Color.FromArgb(185, 28, 28);
             lblError.Text = message;
+            lblError.Visible = true;
             if (focusBox == txtPassword)
                 txtPassword.Clear();
             focusBox.Focus();
         }
+
+        // TODO (later, for better security): store a HASH of the password
+        // instead of the password itself, e.g. using SHA-256 or BCrypt, and
+        // compare hashes here. The column is already named PasswordHash for this.
     }
 }

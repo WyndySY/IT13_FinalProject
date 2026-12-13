@@ -19,7 +19,11 @@ namespace SUBAY.Forms_Transactions
 
         private void ucEnrollment_Load(object sender, EventArgs e)
         {
-            AppTheme.StyleGrid(dgvEnrollments);
+            AppTheme.StyleMasterScreen(
+                pnlForm, pnlList, lblFormTitle,
+                txtSearch, "Search by student, section, or term...",
+                dgvEnrollments, btnEnroll, btnUpdate, btnDelete, btnClear);
+            AppTheme.StyleCard(pnlClasses);
             AppTheme.StyleGrid(dgvClasses);
             dgvClasses.ReadOnly = false;
 
@@ -618,6 +622,7 @@ namespace SUBAY.Forms_Transactions
 
             cboStudent.Enabled = !editing;
             lblFormTitle.Text = editing ? "Edit Enrollment" : "New Enrollment";
+            AppTheme.UpdateFormModeBadge(pnlForm, lblFormTitle, editing);
         }
     }
 }

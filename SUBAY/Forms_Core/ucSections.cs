@@ -18,7 +18,10 @@ namespace SUBAY.Forms_Core
 
         private void ucSections_Load(object sender, EventArgs e)
         {
-            AppTheme.StyleGrid(dgvSections);
+            AppTheme.StyleMasterScreen(
+                pnlForm, pnlList, lblFormTitle,
+                txtSearch, "Search by section name, program, or school year...",
+                dgvSections, btnAdd, btnUpdate, btnDelete, btnClear);
             LoadProgramDropdown();
             LoadSchoolYearDropdown();
             ClearForm();
@@ -286,6 +289,7 @@ namespace SUBAY.Forms_Core
             AppTheme.SetButtonEnabled(btnUpdate, editing, AppTheme.ButtonUpdate);
             AppTheme.SetButtonEnabled(btnDelete, editing, AppTheme.ButtonDelete);
             lblFormTitle.Text = editing ? "Edit Section" : "Add New Section";
+            AppTheme.UpdateFormModeBadge(pnlForm, lblFormTitle, editing);
         }
     }
 }

@@ -21,7 +21,10 @@ namespace SUBAY.Forms_Core
 
         private void ucUsers_Load(object sender, EventArgs e)
         {
-            AppTheme.StyleGrid(dgvUsers);
+            AppTheme.StyleMasterScreen(
+                pnlForm, pnlList, lblFormTitle,
+                txtSearch, "Search by username, full name, or role...",
+                dgvUsers, btnAdd, btnUpdate, btnDelete, btnClear);
             ClearForm();
             LoadUsers();
         }
@@ -283,6 +286,7 @@ namespace SUBAY.Forms_Core
             AppTheme.SetButtonEnabled(btnDelete, editing, AppTheme.ButtonDelete);
 
             lblFormTitle.Text = editing ? "Edit Account" : "Add New Account";
+            AppTheme.UpdateFormModeBadge(pnlForm, lblFormTitle, editing);
             lblPassword.Text = editing ? "New Password" : "Password *";
             lblConfirm.Text = editing ? "Confirm New Password" : "Confirm Password *";
             lblPasswordHint.Text = editing

@@ -18,7 +18,10 @@ namespace SUBAY.Forms_Core
 
         private void ucSubjects_Load(object sender, EventArgs e)
         {
-            AppTheme.StyleGrid(dgvSubjects);
+            AppTheme.StyleMasterScreen(
+                pnlForm, pnlList, lblFormTitle,
+                txtSearch, "Search by subject code, title, or program...",
+                dgvSubjects, btnAdd, btnUpdate, btnDelete, btnClear);
             LoadProgramDropdown();
             ClearForm();
             LoadSubjects();
@@ -265,6 +268,7 @@ namespace SUBAY.Forms_Core
             AppTheme.SetButtonEnabled(btnUpdate, editing, AppTheme.ButtonUpdate);
             AppTheme.SetButtonEnabled(btnDelete, editing, AppTheme.ButtonDelete);
             lblFormTitle.Text = editing ? "Edit Subject" : "Add New Subject";
+            AppTheme.UpdateFormModeBadge(pnlForm, lblFormTitle, editing);
         }
     }
 }

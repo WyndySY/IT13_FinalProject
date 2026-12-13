@@ -19,7 +19,10 @@ namespace SUBAY.Forms_Core
 
         private void ucStudents_Load(object sender, EventArgs e)
         {
-            AppTheme.StyleGrid(dgvStudents);
+            AppTheme.StyleMasterScreen(
+                pnlForm, pnlList, lblFormTitle,
+                txtSearch, "Search by student no., name, or program...",
+                dgvStudents, btnAdd, btnUpdate, btnDelete, btnClear);
 
             dtpBirthDate.MinDate = new DateTime(1900, 1, 1);
             dtpBirthDate.MaxDate = DateTime.Today;
@@ -381,6 +384,7 @@ namespace SUBAY.Forms_Core
             AppTheme.SetButtonEnabled(btnUpdate, editing, AppTheme.ButtonUpdate);
             AppTheme.SetButtonEnabled(btnDelete, editing, AppTheme.ButtonDelete);
             lblFormTitle.Text = editing ? "Edit Student" : "Register New Student";
+            AppTheme.UpdateFormModeBadge(pnlForm, lblFormTitle, editing);
         }
     }
 }

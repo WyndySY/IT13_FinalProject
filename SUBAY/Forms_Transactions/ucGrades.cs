@@ -28,6 +28,15 @@ namespace SUBAY.Forms_Transactions
 
         private void ucGrades_Load(object sender, EventArgs e)
         {
+            AppTheme.StyleCard(pnlTop);
+            AppTheme.StyleCard(pnlSheet);
+            pnlSheet.Paint += (s, ev) =>
+            {
+                int y = lblSheetTitle.Bottom + 6;
+                using (Pen div = new Pen(AppTheme.CardBorder, 1F))
+                    ev.Graphics.DrawLine(div, 16, y, pnlSheet.ClientSize.Width - 16, y);
+            };
+
             SetupGrid();
             lblFormula.Text = "Final Grade = Prelim " + Percent(PrelimWeight) + " + Midterm " + Percent(MidtermWeight) +
                               " + Finals " + Percent(FinalsWeight) + "     •     Passing grade: " + PassingGrade.ToString("0") +
