@@ -11,6 +11,9 @@ namespace SUBAY.Forms_Transactions
     public partial class ucEnrollment : UserControl
     {
         private int selectedEnrollmentId = 0;
+        private ComboBox cboFilterSchoolYear;
+        private ComboBox cboFilterSemester;
+        private ComboBox cboFilterSection;
 
         public ucEnrollment()
         {
@@ -29,8 +32,41 @@ namespace SUBAY.Forms_Transactions
 
             cboFilterStatus.SelectedIndex = 0;
             LoadStudentDropdown();
+            SetupFilters();
             ClearForm();
             LoadEnrollments();
+        }
+
+        private void SetupFilters()
+        {
+            FlowLayoutPanel bar = AppTheme.CreateFilterBar(pnlList, pnlListTop);
+
+            cboFilterSchoolYear = AppTheme.AddFilterDropdown(bar, "SY:", 100, 120, (s, e) => LoadEnrollments());
+            cboFilterSchoolYear.Items.Add("All Years");
+            foreach (string sy in SchoolYear.Choices())
+                cboFilterSchoolYear.Items.Add(sy);
+            cboFilterSchoolYear.SelectedIndex = 0;
+
+            cboFilterSemester = AppTheme.AddFilterDropdown(bar, "Semester:", 112, 140, (s, e) => LoadEnrollments());
+            cboFilterSemester.Items.AddRange(new object[] { "All Semesters", "1st Semester", "2nd Semester", "Summer" });
+            cboFilterSemester.SelectedIndex = 0;
+
+            cboFilterSection = AppTheme.AddFilterDropdown(bar, "Section:", 130, 260, (s, e) => LoadEnrollments());
+            DataTable sections = DatabaseHelper.ExecuteQuery(
+                "SELECT sec.SectionID, p.ProgramCode + ' ' + sec.SectionName + ' (' + sec.SchoolYear + ', ' + sec.Semester + ')' AS Display " +
+                "FROM Sections sec INNER JOIN Programs p ON sec.ProgramID = p.ProgramID " +
+                "ORDER BY sec.SchoolYear DESC, p.ProgramCode, sec.SectionName");
+            AppTheme.BindAllOption(cboFilterSection, sections, "SectionID", "Display", "All Sections");
+
+            AppTheme.AddFilterResetButton(bar, (s, e) =>
+            {
+                cboFilterStatus.SelectedIndex = 0;
+                cboFilterSchoolYear.SelectedIndex = 0;
+                cboFilterSemester.SelectedIndex = 0;
+                cboFilterSection.SelectedIndex = 0;
+                txtSearch.Clear();
+                LoadEnrollments();
+            });
         }
 
         private void LoadStudentDropdown()
@@ -207,6 +243,11 @@ namespace SUBAY.Forms_Transactions
         {
             string search = txtSearch.Text.Trim();
             string status = cboFilterStatus.SelectedIndex <= 0 ? "" : cboFilterStatus.SelectedItem.ToString();
+            string filterSY = cboFilterSchoolYear != null && cboFilterSchoolYear.SelectedIndex > 0
+                ? cboFilterSchoolYear.SelectedItem.ToString() : "";
+            string filterSem = cboFilterSemester != null && cboFilterSemester.SelectedIndex > 0
+                ? cboFilterSemester.SelectedItem.ToString() : "";
+            int filterSectionId = AppTheme.SelectedIntValue(cboFilterSection);
 
             string query =
                 "SELECT e.EnrollmentID, e.StudentID, e.SectionID, " +
@@ -228,6 +269,9 @@ namespace SUBAY.Forms_Transactions
                 "INNER JOIN Sections sec ON e.SectionID = sec.SectionID " +
                 "INNER JOIN Programs p   ON sec.ProgramID = p.ProgramID " +
                 "WHERE (@Status = '' OR e.EnrollmentStatus = @Status) " +
+                "  AND (@SchoolYear = '' OR e.SchoolYear = @SchoolYear) " +
+                "  AND (@Semester = '' OR e.Semester = @Semester) " +
+                "  AND (@SectionID = 0 OR e.SectionID = @SectionID) " +
                 "  AND (@Search = '' OR s.StudentNo LIKE @Like OR s.LastName LIKE @Like " +
                 "       OR s.FirstName LIKE @Like OR sec.SectionName LIKE @Like " +
                 "       OR p.ProgramCode LIKE @Like OR e.SchoolYear LIKE @Like) " +
@@ -236,6 +280,9 @@ namespace SUBAY.Forms_Transactions
             dgvEnrollments.DataSource = DatabaseHelper.ExecuteQuery(query, new[]
             {
                 new SqlParameter("@Status", status),
+                new SqlParameter("@SchoolYear", filterSY),
+                new SqlParameter("@Semester", filterSem),
+                new SqlParameter("@SectionID", filterSectionId),
                 new SqlParameter("@Search", search),
                 new SqlParameter("@Like", "%" + search + "%")
             });

@@ -10,6 +10,9 @@ namespace SUBAY.Forms_Core
     public partial class ucSubjects : UserControl
     {
         private int selectedSubjectId = 0;
+        private ComboBox cboFilterProgram;
+        private ComboBox cboFilterYear;
+        private ComboBox cboFilterSemester;
 
         public ucSubjects()
         {
@@ -23,8 +26,36 @@ namespace SUBAY.Forms_Core
                 txtSearch, "Search by subject code, title, or program...",
                 dgvSubjects, btnAdd, btnUpdate, btnDelete, btnClear);
             LoadProgramDropdown();
+            SetupFilters();
             ClearForm();
             LoadSubjects();
+        }
+
+        private void SetupFilters()
+        {
+            FlowLayoutPanel bar = AppTheme.CreateFilterBar(pnlList, pnlListTop);
+
+            cboFilterProgram = AppTheme.AddFilterDropdown(bar, "Program:", 115, 260, (s, e) => LoadSubjects());
+            DataTable programs = DatabaseHelper.ExecuteQuery(
+                "SELECT ProgramID, ProgramCode + ' - ' + ProgramName AS Display FROM Programs ORDER BY ProgramCode");
+            AppTheme.BindAllOption(cboFilterProgram, programs, "ProgramID", "Display", "All Programs");
+
+            cboFilterYear = AppTheme.AddFilterDropdown(bar, "Year:", 92, 120, (s, e) => LoadSubjects());
+            cboFilterYear.Items.AddRange(new object[] { "All Years", "1st Year", "2nd Year", "3rd Year", "4th Year", "5th Year" });
+            cboFilterYear.SelectedIndex = 0;
+
+            cboFilterSemester = AppTheme.AddFilterDropdown(bar, "Semester:", 118, 150, (s, e) => LoadSubjects());
+            cboFilterSemester.Items.AddRange(new object[] { "All Semesters", "1st Semester", "2nd Semester", "Summer" });
+            cboFilterSemester.SelectedIndex = 0;
+
+            AppTheme.AddFilterResetButton(bar, (s, e) =>
+            {
+                cboFilterProgram.SelectedIndex = 0;
+                cboFilterYear.SelectedIndex = 0;
+                cboFilterSemester.SelectedIndex = 0;
+                txtSearch.Clear();
+                LoadSubjects();
+            });
         }
 
         private void LoadProgramDropdown()
@@ -44,6 +75,10 @@ namespace SUBAY.Forms_Core
         private void LoadSubjects()
         {
             string search = txtSearch.Text.Trim();
+            int filterProgramId = AppTheme.SelectedIntValue(cboFilterProgram);
+            int filterYear = cboFilterYear != null && cboFilterYear.SelectedIndex > 0 ? cboFilterYear.SelectedIndex : 0;
+            string filterSem = cboFilterSemester != null && cboFilterSemester.SelectedIndex > 0
+                ? cboFilterSemester.SelectedItem.ToString() : "";
 
             string query =
                 "SELECT s.SubjectID, s.ProgramID, s.YearLevel, " +
@@ -55,12 +90,18 @@ namespace SUBAY.Forms_Core
                 "       s.Semester " +
                 "FROM Subjects s " +
                 "INNER JOIN Programs p ON s.ProgramID = p.ProgramID " +
-                "WHERE @Search = '' OR s.SubjectCode LIKE @Like OR s.SubjectTitle LIKE @Like " +
-                "   OR p.ProgramCode LIKE @Like " +
+                "WHERE (@ProgramID = 0 OR s.ProgramID = @ProgramID) " +
+                "  AND (@YearLevel = 0 OR s.YearLevel = @YearLevel) " +
+                "  AND (@Semester = '' OR s.Semester = @Semester) " +
+                "  AND (@Search = '' OR s.SubjectCode LIKE @Like OR s.SubjectTitle LIKE @Like " +
+                "       OR p.ProgramCode LIKE @Like) " +
                 "ORDER BY p.ProgramCode, s.YearLevel, s.Semester, s.SubjectCode";
 
             SqlParameter[] parameters =
             {
+                new SqlParameter("@ProgramID", filterProgramId),
+                new SqlParameter("@YearLevel", filterYear),
+                new SqlParameter("@Semester", filterSem),
                 new SqlParameter("@Search", search),
                 new SqlParameter("@Like", "%" + search + "%")
             };

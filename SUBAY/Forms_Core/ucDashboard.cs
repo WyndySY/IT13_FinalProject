@@ -1,8 +1,10 @@
 using System;
 using System.Data;
+using System.Data.SqlClient;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using SUBAY.DataAccess;
 using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Core
@@ -55,7 +57,7 @@ namespace SUBAY.Forms_Core
             };
 
             AppTheme.StyleGrid(dgvRecent);
-            LoadSampleData();
+            LoadDashboardData();
         }
 
         private void StyleDatePill()
@@ -132,38 +134,53 @@ namespace SUBAY.Forms_Core
             };
         }
 
-        /// <summary>
-        /// Fills the cards and table with made-up numbers.
-        ///
-        /// LATER (when connecting to the database), replace the lines below with e.g.:
-        ///   lblStudentsValue.Text = DatabaseHelper.ExecuteScalar("SELECT COUNT(*) FROM Students").ToString();
-        ///   dgvRecent.DataSource  = DatabaseHelper.ExecuteQuery(
-        ///       "SELECT TOP 10 StudentNo, LastName + ', ' + FirstName AS [Full Name], ... ORDER BY DateRegistered DESC");
-        /// </summary>
-        private void LoadSampleData()
+        private static string ScalarCount(string query, SqlParameter[] parameters = null)
         {
-            // ---- Summary cards (sample numbers) ----
-            lblStudentsValue.Text = "248";
-            lblInstructorsValue.Text = "32";
-            lblProgramsValue.Text = "6";
-            lblEnrolledValue.Text = "215";
+            object val = DatabaseHelper.ExecuteScalar(query, parameters);
+            if (val == null || val == DBNull.Value)
+                return "0";
+            return Convert.ToInt32(val).ToString();
+        }
 
-            // ---- Recent students table (sample rows) ----
-            DataTable table = new DataTable();
-            table.Columns.Add("Student No");
-            table.Columns.Add("Full Name");
-            table.Columns.Add("Program");
-            table.Columns.Add("Year Level");
-            table.Columns.Add("Date Registered");
+        private void LoadDashboardData()
+        {
+            string sy = SchoolYear.Current();
 
-            table.Rows.Add("2026-0001", "Dela Cruz, Juan", "BSIT", "1st Year", "Nov 28, 2026");
-            table.Rows.Add("2026-0002", "Santos, Maria", "BSCS", "1st Year", "Nov 27, 2026");
-            table.Rows.Add("2026-0003", "Reyes, Jose", "BSIT", "2nd Year", "Nov 26, 2026");
-            table.Rows.Add("2026-0004", "Garcia, Ana", "BSIS", "1st Year", "Nov 25, 2026");
-            table.Rows.Add("2026-0005", "Mendoza, Carlo", "BSCS", "3rd Year", "Nov 24, 2026");
-            table.Rows.Add("2026-0006", "Bautista, Liza", "BSIT", "1st Year", "Nov 22, 2026");
+            lblRecentBadge.Text = "SY " + sy;
+            lblRecentBadge.BackColor = Color.FromArgb(219, 234, 254);
+            lblRecentBadge.ForeColor = Color.FromArgb(29, 78, 216);
 
-            dgvRecent.DataSource = table;
+            lblStudentsValue.Text = ScalarCount("SELECT COUNT(*) FROM Students");
+            lblInstructorsValue.Text = ScalarCount("SELECT COUNT(*) FROM Instructors WHERE Status = 'Active'");
+            lblProgramsValue.Text = ScalarCount("SELECT COUNT(*) FROM Programs WHERE Status = 'Active'");
+            lblEnrolledValue.Text = ScalarCount(
+                "SELECT COUNT(*) FROM Enrollments WHERE SchoolYear = @SY AND EnrollmentStatus = 'Enrolled'",
+                new[] { new SqlParameter("@SY", sy) });
+
+            string query =
+                "SELECT TOP 10 " +
+                "       s.StudentNo AS [Student No], " +
+                "       s.LastName + ', ' + s.FirstName AS [Full Name], " +
+                "       p.ProgramCode + ' - ' + p.ProgramName AS [Program], " +
+                "       CAST(s.YearLevel AS VARCHAR(1)) + " +
+                "       CASE s.YearLevel WHEN 1 THEN 'st' WHEN 2 THEN 'nd' WHEN 3 THEN 'rd' ELSE 'th' END + ' Year' AS [Year Level], " +
+                "       s.AcademicStatus AS [Status], " +
+                "       CONVERT(VARCHAR(12), s.DateRegistered, 107) AS [Date Registered] " +
+                "FROM Students s " +
+                "INNER JOIN Programs p ON s.ProgramID = p.ProgramID " +
+                "ORDER BY s.DateRegistered DESC, s.StudentID DESC";
+
+            dgvRecent.DataSource = DatabaseHelper.ExecuteQuery(query);
+
+            if (dgvRecent.Columns.Contains("Student No"))
+            {
+                dgvRecent.Columns["Student No"].FillWeight = 85;
+                dgvRecent.Columns["Full Name"].FillWeight = 135;
+                dgvRecent.Columns["Program"].FillWeight = 190;
+                dgvRecent.Columns["Year Level"].FillWeight = 75;
+                dgvRecent.Columns["Status"].FillWeight = 75;
+                dgvRecent.Columns["Date Registered"].FillWeight = 95;
+            }
         }
     }
 }

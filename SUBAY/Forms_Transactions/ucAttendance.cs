@@ -15,6 +15,8 @@ namespace SUBAY.Forms_Transactions
         private bool settingDate = false;
 
         private bool alreadyRecorded = false;
+        private ComboBox cboFilterSchoolYear;
+        private ComboBox cboFilterSemester;
 
         public ucAttendance()
         {
@@ -49,6 +51,29 @@ namespace SUBAY.Forms_Transactions
             dtpDate.Value = DateTime.Today;
             settingDate = false;
 
+            SetupTermFilters();
+            LoadClassDropdown();
+            LoadRoster();
+            LoadSummary();
+        }
+
+        private void SetupTermFilters()
+        {
+            FlowLayoutPanel bar = AppTheme.CreateTopRightFilterBar(pnlTop);
+
+            cboFilterSchoolYear = AppTheme.AddFilterDropdown(bar, "SY:", 105, 130, (s, e) => OnTermFilterChanged());
+            cboFilterSchoolYear.Items.Add("All Years");
+            foreach (string sy in SchoolYear.Choices())
+                cboFilterSchoolYear.Items.Add(sy);
+            cboFilterSchoolYear.SelectedIndex = 0;
+
+            cboFilterSemester = AppTheme.AddFilterDropdown(bar, "Semester:", 118, 145, (s, e) => OnTermFilterChanged());
+            cboFilterSemester.Items.AddRange(new object[] { "All Semesters", "1st Semester", "2nd Semester", "Summer" });
+            cboFilterSemester.SelectedIndex = 0;
+        }
+
+        private void OnTermFilterChanged()
+        {
             LoadClassDropdown();
             LoadRoster();
             LoadSummary();
@@ -90,9 +115,14 @@ namespace SUBAY.Forms_Transactions
 
         private void LoadClassDropdown()
         {
+            string filterSY = cboFilterSchoolYear != null && cboFilterSchoolYear.SelectedIndex > 0
+                ? cboFilterSchoolYear.SelectedItem.ToString() : "";
+            string filterSem = cboFilterSemester != null && cboFilterSemester.SelectedIndex > 0
+                ? cboFilterSemester.SelectedItem.ToString() : "";
+
             DataTable classes = DatabaseHelper.ExecuteQuery(
                 "SELECT cs.ScheduleID, cs.DayOfWeek, " +
-                "       sub.SubjectCode + ' | ' + p.ProgramCode + ' ' + sec.SectionName + ' | ' + cs.DayOfWeek + ' ' + " +
+                "       sub.SubjectCode + ' - ' + sub.SubjectTitle + ' | ' + p.ProgramCode + ' ' + sec.SectionName + ' | ' + cs.DayOfWeek + ' ' + " +
                 "       FORMAT(CAST(cs.TimeStart AS DATETIME), 'hh:mm tt') + ' - ' + " +
                 "       FORMAT(CAST(cs.TimeEnd AS DATETIME), 'hh:mm tt') + " +
                 "       ' (' + sec.SchoolYear + ', ' + sec.Semester + ')' AS Display " +
@@ -100,9 +130,16 @@ namespace SUBAY.Forms_Transactions
                 "INNER JOIN Sections sec ON cs.SectionID = sec.SectionID " +
                 "INNER JOIN Programs p    ON sec.ProgramID = p.ProgramID " +
                 "INNER JOIN Subjects sub  ON cs.SubjectID = sub.SubjectID " +
+                "WHERE (@SchoolYear = '' OR sec.SchoolYear = @SchoolYear) " +
+                "  AND (@Semester = '' OR sec.Semester = @Semester) " +
                 "ORDER BY sec.SchoolYear DESC, sec.Semester, sub.SubjectCode, p.ProgramCode, sec.SectionName, " +
                 "         CASE cs.DayOfWeek WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3 " +
-                "                           WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 ELSE 6 END, cs.TimeStart");
+                "                           WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 ELSE 6 END, cs.TimeStart",
+                new[]
+                {
+                    new SqlParameter("@SchoolYear", filterSY),
+                    new SqlParameter("@Semester", filterSem)
+                });
 
             cboClass.DataSource = classes;
             cboClass.DisplayMember = "Display";

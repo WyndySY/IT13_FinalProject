@@ -10,6 +10,8 @@ namespace SUBAY.Forms_Transactions
     public partial class ucClassSchedules : UserControl
     {
         private int selectedScheduleId = 0;
+        private ComboBox cboFilterInstructor;
+        private ComboBox cboFilterDay;
 
         public ucClassSchedules()
         {
@@ -25,8 +27,32 @@ namespace SUBAY.Forms_Transactions
             LoadSectionDropdowns();
             LoadInstructorDropdown();
             LoadRoomDropdown();
+            SetupFilters();
             ClearForm();
             LoadSchedules();
+        }
+
+        private void SetupFilters()
+        {
+            FlowLayoutPanel bar = AppTheme.CreateFilterBar(pnlList, pnlListTop);
+
+            cboFilterInstructor = AppTheme.AddFilterDropdown(bar, "Instructor:", 150, 240, (s, e) => LoadSchedules());
+            DataTable instructors = DatabaseHelper.ExecuteQuery(
+                "SELECT InstructorID, LastName + ', ' + FirstName AS Display FROM Instructors ORDER BY LastName, FirstName");
+            AppTheme.BindAllOption(cboFilterInstructor, instructors, "InstructorID", "Display", "All Instructors");
+
+            cboFilterDay = AppTheme.AddFilterDropdown(bar, "Day:", 110, 140, (s, e) => LoadSchedules());
+            cboFilterDay.Items.AddRange(new object[] { "All Days", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" });
+            cboFilterDay.SelectedIndex = 0;
+
+            AppTheme.AddFilterResetButton(bar, (s, e) =>
+            {
+                if (cboFilterSection.Items.Count > 0) cboFilterSection.SelectedIndex = 0;
+                cboFilterInstructor.SelectedIndex = 0;
+                cboFilterDay.SelectedIndex = 0;
+                txtSearch.Clear();
+                LoadSchedules();
+            });
         }
 
         private void LoadSectionDropdowns()
@@ -118,13 +144,15 @@ namespace SUBAY.Forms_Transactions
         private void LoadSchedules()
         {
             string search = txtSearch.Text.Trim();
-            int filterSectionId = cboFilterSection.SelectedValue == null
-                ? 0 : Convert.ToInt32(cboFilterSection.SelectedValue);
+            int filterSectionId = AppTheme.SelectedIntValue(cboFilterSection);
+            int filterInstructorId = AppTheme.SelectedIntValue(cboFilterInstructor);
+            string filterDay = cboFilterDay != null && cboFilterDay.SelectedIndex > 0
+                ? cboFilterDay.SelectedItem.ToString() : "";
 
             string query =
                 "SELECT cs.ScheduleID, cs.SectionID, cs.SubjectID, cs.InstructorID, cs.TimeStart, cs.TimeEnd, " +
                 "       p.ProgramCode + ' ' + sec.SectionName AS [Section], " +
-                "       sub.SubjectCode AS [Subject], " +
+                "       sub.SubjectCode + ' - ' + sub.SubjectTitle AS [Subject], " +
                 "       i.LastName + ', ' + i.FirstName AS [Instructor], " +
                 "       cs.DayOfWeek AS [Day], " +
                 "       FORMAT(CAST(cs.TimeStart AS DATETIME), 'hh:mm tt') + ' - ' + " +
@@ -136,6 +164,8 @@ namespace SUBAY.Forms_Transactions
                 "INNER JOIN Subjects sub   ON cs.SubjectID = sub.SubjectID " +
                 "INNER JOIN Instructors i  ON cs.InstructorID = i.InstructorID " +
                 "WHERE (@SectionID = 0 OR cs.SectionID = @SectionID) " +
+                "  AND (@InstructorID = 0 OR cs.InstructorID = @InstructorID) " +
+                "  AND (@Day = '' OR cs.DayOfWeek = @Day) " +
                 "  AND (@Search = '' OR sub.SubjectCode LIKE @Like OR sub.SubjectTitle LIKE @Like " +
                 "       OR i.LastName LIKE @Like OR i.FirstName LIKE @Like " +
                 "       OR cs.Room LIKE @Like OR cs.DayOfWeek LIKE @Like) " +
@@ -147,6 +177,8 @@ namespace SUBAY.Forms_Transactions
             SqlParameter[] parameters =
             {
                 new SqlParameter("@SectionID", filterSectionId),
+                new SqlParameter("@InstructorID", filterInstructorId),
+                new SqlParameter("@Day", filterDay),
                 new SqlParameter("@Search", search),
                 new SqlParameter("@Like", "%" + search + "%")
             };
@@ -160,11 +192,11 @@ namespace SUBAY.Forms_Transactions
             if (dgvSchedules.Columns.Contains("Section"))
             {
                 dgvSchedules.Columns["Section"].FillWeight = 85;
-                dgvSchedules.Columns["Subject"].FillWeight = 70;
-                dgvSchedules.Columns["Instructor"].FillWeight = 110;
-                dgvSchedules.Columns["Day"].FillWeight = 75;
-                dgvSchedules.Columns["Time"].FillWeight = 130;
-                dgvSchedules.Columns["Room"].FillWeight = 60;
+                dgvSchedules.Columns["Subject"].FillWeight = 150;
+                dgvSchedules.Columns["Instructor"].FillWeight = 105;
+                dgvSchedules.Columns["Day"].FillWeight = 70;
+                dgvSchedules.Columns["Time"].FillWeight = 120;
+                dgvSchedules.Columns["Room"].FillWeight = 65;
             }
 
             lblCount.Text = dgvSchedules.Rows.Count + " record(s)";

@@ -10,6 +10,8 @@ namespace SUBAY.Forms_Core
     public partial class ucSections : UserControl
     {
         private int selectedSectionId = 0;
+        private ComboBox cboFilterProgram;
+        private ComboBox cboFilterSchoolYear;
 
         public ucSections()
         {
@@ -24,8 +26,33 @@ namespace SUBAY.Forms_Core
                 dgvSections, btnAdd, btnUpdate, btnDelete, btnClear);
             LoadProgramDropdown();
             LoadSchoolYearDropdown();
+            SetupFilters();
             ClearForm();
             LoadSections();
+        }
+
+        private void SetupFilters()
+        {
+            FlowLayoutPanel bar = AppTheme.CreateFilterBar(pnlList, pnlListTop);
+
+            cboFilterProgram = AppTheme.AddFilterDropdown(bar, "Program:", 130, 260, (s, e) => LoadSections());
+            DataTable programs = DatabaseHelper.ExecuteQuery(
+                "SELECT ProgramID, ProgramCode + ' - ' + ProgramName AS Display FROM Programs ORDER BY ProgramCode");
+            AppTheme.BindAllOption(cboFilterProgram, programs, "ProgramID", "Display", "All Programs");
+
+            cboFilterSchoolYear = AppTheme.AddFilterDropdown(bar, "School Year:", 115, 140, (s, e) => LoadSections());
+            cboFilterSchoolYear.Items.Add("All Years");
+            foreach (string sy in SchoolYear.Choices())
+                cboFilterSchoolYear.Items.Add(sy);
+            cboFilterSchoolYear.SelectedIndex = 0;
+
+            AppTheme.AddFilterResetButton(bar, (s, e) =>
+            {
+                cboFilterProgram.SelectedIndex = 0;
+                cboFilterSchoolYear.SelectedIndex = 0;
+                txtSearch.Clear();
+                LoadSections();
+            });
         }
 
         private void LoadProgramDropdown()
@@ -52,6 +79,9 @@ namespace SUBAY.Forms_Core
         private void LoadSections()
         {
             string search = txtSearch.Text.Trim();
+            int filterProgramId = AppTheme.SelectedIntValue(cboFilterProgram);
+            string filterSY = cboFilterSchoolYear != null && cboFilterSchoolYear.SelectedIndex > 0
+                ? cboFilterSchoolYear.SelectedItem.ToString() : "";
 
             string query =
                 "SELECT sec.SectionID, sec.ProgramID, sec.YearLevel, sec.MaxCapacity, " +
@@ -65,12 +95,16 @@ namespace SUBAY.Forms_Core
                 "       + ' / ' + CAST(sec.MaxCapacity AS VARCHAR(10)) AS [Students] " +
                 "FROM Sections sec " +
                 "INNER JOIN Programs p ON sec.ProgramID = p.ProgramID " +
-                "WHERE @Search = '' OR sec.SectionName LIKE @Like OR p.ProgramCode LIKE @Like " +
-                "   OR sec.SchoolYear LIKE @Like " +
+                "WHERE (@ProgramID = 0 OR sec.ProgramID = @ProgramID) " +
+                "  AND (@SchoolYear = '' OR sec.SchoolYear = @SchoolYear) " +
+                "  AND (@Search = '' OR sec.SectionName LIKE @Like OR p.ProgramCode LIKE @Like " +
+                "       OR sec.SchoolYear LIKE @Like) " +
                 "ORDER BY sec.SchoolYear DESC, sec.Semester, p.ProgramCode, sec.YearLevel, sec.SectionName";
 
             SqlParameter[] parameters =
             {
+                new SqlParameter("@ProgramID", filterProgramId),
+                new SqlParameter("@SchoolYear", filterSY),
                 new SqlParameter("@Search", search),
                 new SqlParameter("@Like", "%" + search + "%")
             };

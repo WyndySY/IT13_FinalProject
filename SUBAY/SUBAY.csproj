@@ -142,6 +142,7 @@
     <Compile Include="Helpers\AppTheme.cs" />
     <Compile Include="Helpers\BrandAssets.cs" />
     <Compile Include="Helpers\CurrentUser.cs" />
+    <Compile Include="Helpers\PasswordHasher.cs" />
     <Compile Include="Helpers\ReportPrinter.cs" />
     <Compile Include="Helpers\SchoolYear.cs" />
     <Compile Include="Program.cs" />

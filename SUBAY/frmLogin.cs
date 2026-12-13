@@ -137,12 +137,8 @@ namespace SUBAY
                 DataRow user = result.Rows[0];
 
                 // ---- STEP 4: Check the password ----
-                // We compare in C# (not in SQL) so the check is CASE-SENSITIVE:
-                // "admin123" works, "ADMIN123" does not.
-                // NOTE: the database currently stores the password as plain text
-                // (column PasswordHash = 'admin123'). See the TODO at the bottom.
                 string storedPassword = user["PasswordHash"].ToString();
-                if (!string.Equals(password, storedPassword, StringComparison.Ordinal))
+                if (!PasswordHasher.Verify(password, storedPassword))
                 {
                     // Same message as "user not found" on purpose: we don't tell
                     // strangers which part (username or password) was wrong.
@@ -157,9 +153,22 @@ namespace SUBAY
                     return;
                 }
 
+                // Transparently upgrade legacy plain-text passwords to PBKDF2 on login.
+                int userId = Convert.ToInt32(user["UserID"]);
+                if (!PasswordHasher.IsHashed(storedPassword))
+                {
+                    DatabaseHelper.ExecuteNonQuery(
+                        "UPDATE Users SET PasswordHash = @Hash WHERE UserID = @ID",
+                        new[]
+                        {
+                            new SqlParameter("@Hash", PasswordHasher.Hash(password)),
+                            new SqlParameter("@ID", userId)
+                        });
+                }
+
                 // ---- STEP 6: Success! Remember who logged in, then close ----
                 CurrentUser.SignIn(
-                    Convert.ToInt32(user["UserID"]),
+                    userId,
                     user["Username"].ToString(),
                     user["FullName"].ToString(),
                     user["Role"].ToString());

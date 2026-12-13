@@ -519,5 +519,172 @@ namespace SUBAY.Helpers
                 Math.Max(0, color.G - amount),
                 Math.Max(0, color.B - amount));
         }
+
+        // ---- Reusable Filter Bar Helpers ----
+
+        /// <summary>
+        /// Creates a responsive wrapping filter strip docked right below pnlListTop.
+        /// </summary>
+        public static FlowLayoutPanel CreateFilterBar(Panel pnlList, Control pnlListTop)
+        {
+            FlowLayoutPanel bar = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = true,
+                BackColor = CardBack,
+                Padding = new Padding(0, 8, 0, 8),
+                Margin = new Padding(0)
+            };
+
+            bar.Paint += (s, e) =>
+            {
+                using (Pen p = new Pen(CardBorder, 1F))
+                    e.Graphics.DrawLine(p, 0, bar.Height - 1, bar.Width, bar.Height - 1);
+            };
+
+            pnlList.Controls.Add(bar);
+            if (pnlListTop != null)
+            {
+                int topIdx = pnlList.Controls.IndexOf(pnlListTop);
+                pnlList.Controls.SetChildIndex(bar, topIdx);
+            }
+
+            return bar;
+        }
+
+        /// <summary>
+        /// Creates a compact right-aligned filter strip inside a top header panel (e.g. Attendance/Grades).
+        /// </summary>
+        public static FlowLayoutPanel CreateTopRightFilterBar(Panel pnlTop)
+        {
+            FlowLayoutPanel bar = new FlowLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = false,
+                BackColor = Color.Transparent,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Padding = new Padding(0),
+                Margin = new Padding(0)
+            };
+
+            Action positionBar = () =>
+            {
+                bar.Location = new Point(Math.Max(18, pnlTop.ClientSize.Width - bar.Width - 18), 10);
+            };
+
+            pnlTop.Controls.Add(bar);
+            bar.SizeChanged += (s, e) => positionBar();
+            pnlTop.Resize += (s, e) => positionBar();
+            positionBar();
+
+            return bar;
+        }
+
+        /// <summary>
+        /// Adds a label + DropDownList ComboBox to a filter bar.
+        /// </summary>
+        public static ComboBox AddFilterDropdown(
+            FlowLayoutPanel bar,
+            string labelText,
+            int width,
+            int dropDownWidth,
+            EventHandler onChanged)
+        {
+            Label lbl = new Label
+            {
+                AutoSize = true,
+                Text = labelText,
+                Font = new Font("Segoe UI", 9F),
+                ForeColor = TextMuted,
+                Margin = new Padding(0, 6, 4, 4)
+            };
+
+            ComboBox cbo = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = new Font("Segoe UI", 9.5F),
+                Width = width,
+                DropDownWidth = Math.Max(width, dropDownWidth),
+                Margin = new Padding(0, 2, 12, 4)
+            };
+
+            if (onChanged != null)
+                cbo.SelectionChangeCommitted += onChanged;
+
+            bar.Controls.Add(lbl);
+            bar.Controls.Add(cbo);
+            return cbo;
+        }
+
+        /// <summary>
+        /// Adds a compact Reset button to a filter bar.
+        /// </summary>
+        public static Button AddFilterResetButton(FlowLayoutPanel bar, EventHandler onClick)
+        {
+            Button btn = new Button
+            {
+                Text = "Reset",
+                Size = new Size(58, 25),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                ForeColor = TextMuted,
+                BackColor = ContentBack,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
+                UseVisualStyleBackColor = false,
+                Margin = new Padding(0, 2, 0, 4)
+            };
+            btn.FlatAppearance.BorderSize = 1;
+            btn.FlatAppearance.BorderColor = InputBorder;
+            btn.FlatAppearance.MouseOverBackColor = CardBorder;
+
+            if (onClick != null)
+                btn.Click += onClick;
+
+            bar.Controls.Add(btn);
+            return btn;
+        }
+
+        /// <summary>
+        /// Safely binds a filter ComboBox with a leading "(0, allLabel)" option,
+        /// even if the query failed and returned an empty DataTable.
+        /// </summary>
+        public static void BindAllOption(
+            ComboBox cbo,
+            System.Data.DataTable table,
+            string valueColumn,
+            string displayColumn,
+            string allLabel)
+        {
+            if (cbo == null) return;
+            if (table == null) table = new System.Data.DataTable();
+            if (!table.Columns.Contains(valueColumn))
+                table.Columns.Add(valueColumn, typeof(int));
+            if (!table.Columns.Contains(displayColumn))
+                table.Columns.Add(displayColumn, typeof(string));
+
+            System.Data.DataRow allRow = table.NewRow();
+            allRow[valueColumn] = 0;
+            allRow[displayColumn] = allLabel;
+            table.Rows.InsertAt(allRow, 0);
+
+            cbo.DisplayMember = displayColumn;
+            cbo.ValueMember = valueColumn;
+            cbo.DataSource = table;
+            cbo.SelectedIndex = 0;
+        }
+
+        /// <summary>
+        /// Safely extracts an integer SelectedValue from a bound ComboBox (0 if unset/DataRowView).
+        /// </summary>
+        public static int SelectedIntValue(ComboBox cbo)
+        {
+            if (cbo == null || cbo.SelectedValue == null || cbo.SelectedValue is System.Data.DataRowView)
+                return 0;
+            int val;
+            return int.TryParse(cbo.SelectedValue.ToString(), out val) ? val : 0;
+        }
     }
 }

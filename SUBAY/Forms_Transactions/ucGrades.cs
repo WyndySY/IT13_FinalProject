@@ -20,6 +20,10 @@ namespace SUBAY.Forms_Transactions
         private bool hasUnsavedChanges = false;
 
         private int shownClassIndex = -1;
+        private ComboBox cboFilterSchoolYear;
+        private ComboBox cboFilterSemester;
+        private int prevFilterSYIndex = 0;
+        private int prevFilterSemIndex = 0;
 
         public ucGrades()
         {
@@ -41,6 +45,39 @@ namespace SUBAY.Forms_Transactions
             lblFormula.Text = "Final Grade = Prelim " + Percent(PrelimWeight) + " + Midterm " + Percent(MidtermWeight) +
                               " + Finals " + Percent(FinalsWeight) + "     •     Passing grade: " + PassingGrade.ToString("0") +
                               "     •     A missing score = INC";
+            SetupTermFilters();
+            LoadClassDropdown();
+            LoadSheet();
+        }
+
+        private void SetupTermFilters()
+        {
+            FlowLayoutPanel bar = AppTheme.CreateTopRightFilterBar(pnlTop);
+
+            cboFilterSchoolYear = AppTheme.AddFilterDropdown(bar, "SY:", 105, 130, (s, e) => OnTermFilterChanged());
+            cboFilterSchoolYear.Items.Add("All Years");
+            foreach (string sy in SchoolYear.Choices())
+                cboFilterSchoolYear.Items.Add(sy);
+            cboFilterSchoolYear.SelectedIndex = 0;
+
+            cboFilterSemester = AppTheme.AddFilterDropdown(bar, "Semester:", 118, 145, (s, e) => OnTermFilterChanged());
+            cboFilterSemester.Items.AddRange(new object[] { "All Semesters", "1st Semester", "2nd Semester", "Summer" });
+            cboFilterSemester.SelectedIndex = 0;
+        }
+
+        private void OnTermFilterChanged()
+        {
+            if (hasUnsavedChanges &&
+                MessageBox.Show("You have unsaved grades. Switch filter and lose them?",
+                    "SUBAY - Unsaved Changes", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+            {
+                cboFilterSchoolYear.SelectedIndex = prevFilterSYIndex;
+                cboFilterSemester.SelectedIndex = prevFilterSemIndex;
+                return;
+            }
+
+            prevFilterSYIndex = cboFilterSchoolYear.SelectedIndex;
+            prevFilterSemIndex = cboFilterSemester.SelectedIndex;
             LoadClassDropdown();
             LoadSheet();
         }
@@ -82,6 +119,11 @@ namespace SUBAY.Forms_Transactions
 
         private void LoadClassDropdown()
         {
+            string filterSY = cboFilterSchoolYear != null && cboFilterSchoolYear.SelectedIndex > 0
+                ? cboFilterSchoolYear.SelectedItem.ToString() : "";
+            string filterSem = cboFilterSemester != null && cboFilterSemester.SelectedIndex > 0
+                ? cboFilterSemester.SelectedItem.ToString() : "";
+
             DataTable classes = DatabaseHelper.ExecuteQuery(
                 "SELECT sec.SectionID, sub.SubjectID, " +
                 "       sub.SubjectCode + ' - ' + sub.SubjectTitle + ' | ' + p.ProgramCode + ' ' + sec.SectionName + " +
@@ -90,9 +132,16 @@ namespace SUBAY.Forms_Transactions
                 "INNER JOIN Sections sec ON cs.SectionID = sec.SectionID " +
                 "INNER JOIN Programs p    ON sec.ProgramID = p.ProgramID " +
                 "INNER JOIN Subjects sub  ON cs.SubjectID = sub.SubjectID " +
+                "WHERE (@SchoolYear = '' OR sec.SchoolYear = @SchoolYear) " +
+                "  AND (@Semester = '' OR sec.Semester = @Semester) " +
                 "GROUP BY sec.SectionID, sub.SubjectID, sub.SubjectCode, sub.SubjectTitle, " +
                 "         p.ProgramCode, sec.SectionName, sec.SchoolYear, sec.Semester " +
-                "ORDER BY sec.SchoolYear DESC, sec.Semester, sub.SubjectCode, p.ProgramCode, sec.SectionName");
+                "ORDER BY sec.SchoolYear DESC, sec.Semester, sub.SubjectCode, p.ProgramCode, sec.SectionName",
+                new[]
+                {
+                    new SqlParameter("@SchoolYear", filterSY),
+                    new SqlParameter("@Semester", filterSem)
+                });
 
             cboClass.DataSource = classes;
             cboClass.DisplayMember = "Display";

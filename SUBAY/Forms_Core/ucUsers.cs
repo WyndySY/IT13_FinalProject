@@ -247,11 +247,15 @@ namespace SUBAY.Forms_Core
 
         private SqlParameter[] BuildParameters()
         {
+            string hashedPassword = string.IsNullOrEmpty(txtPassword.Text)
+                ? ""
+                : PasswordHasher.Hash(txtPassword.Text);
+
             return new[]
             {
                 new SqlParameter("@ID", selectedUserId),
                 new SqlParameter("@Username", txtUsername.Text.Trim()),
-                new SqlParameter("@Password", txtPassword.Text),
+                new SqlParameter("@Password", hashedPassword),
                 new SqlParameter("@FullName", txtFullName.Text.Trim()),
                 new SqlParameter("@Role", cboRole.Text),
                 new SqlParameter("@Status", cboStatus.Text)
