@@ -186,6 +186,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Database\SubayDB_Init.sql" />
+    <Content Include="Database\SubayDB_Seed.sql" />
     <Content Include="Database\Fix_UniqueEmails.sql" />
   </ItemGroup>
   <ItemGroup />

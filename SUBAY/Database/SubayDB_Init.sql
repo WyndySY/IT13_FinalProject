@@ -37,7 +37,7 @@ CREATE TABLE Students (
     LastName VARCHAR(50) NOT NULL,
     Gender VARCHAR(10) NOT NULL CHECK (Gender IN ('Male', 'Female', 'Other')),
     BirthDate DATE NOT NULL,
-    Email VARCHAR(100) NULL UNIQUE,
+    Email VARCHAR(100) NULL,
     ContactNo VARCHAR(20) NOT NULL,
     Address VARCHAR(255) NOT NULL,
     ProgramID INT NOT NULL,
@@ -55,7 +55,7 @@ CREATE TABLE Instructors (
     FirstName VARCHAR(50) NOT NULL,
     LastName VARCHAR(50) NOT NULL,
     Department VARCHAR(100) NOT NULL,
-    Email VARCHAR(100) NULL UNIQUE,
+    Email VARCHAR(100) NULL,
     ContactNo VARCHAR(20) NULL,
     Status VARCHAR(15) NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Inactive'))
 );
@@ -155,6 +155,13 @@ CREATE TABLE Grades (
     DateUpdated DATETIME DEFAULT GETDATE(),
     CONSTRAINT FK_Grades_Details FOREIGN KEY (DetailID) REFERENCES EnrollmentDetails(DetailID) ON DELETE CASCADE
 );
+GO
+
+-- Filtered unique indexes allow multiple NULL emails while keeping non-empty emails unique
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE UNIQUE INDEX UX_Students_Email ON dbo.Students(Email) WHERE Email IS NOT NULL;
+CREATE UNIQUE INDEX UX_Instructors_Email ON dbo.Instructors(Email) WHERE Email IS NOT NULL;
 GO
 
 -- PRE-BUILT SQL VIEWS (For DataGrids & Crystal Reports)
