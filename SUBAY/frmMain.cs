@@ -1,22 +1,26 @@
 using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using SUBAY.Forms_Core;
+using SUBAY.Forms_Reports;
+using SUBAY.Forms_Transactions;
 using SUBAY.Helpers;
 
 namespace SUBAY
 {
     /// <summary>
     /// The main window ("shell") of SUBAY.
-    ///   - pnlSidebar : the dark menu on the left
-    ///   - pnlHeader  : the white bar on top (page title + logged-in user)
-    ///   - pnlContent : the gray area where each screen (UserControl) is shown
-    /// Clicking a sidebar button swaps the screen inside pnlContent.
+    ///   - pnlSidebar : the dark navy navigation menu on the left
+    ///   - pnlHeader  : the top bar (page title, subtitle, and user profile chip)
+    ///   - pnlContent : the canvas where each screen (UserControl) is shown
     /// </summary>
     public partial class frmMain : Form
     {
-        // Remembers which sidebar button is currently highlighted.
         private Button activeButton;
+        private Button hoveredButton;
+        private Button btnActiveTerm;
+        private string userInitials = "U";
 
         /// <summary>
         /// True when the window closed because the user clicked Logout.
@@ -31,38 +35,249 @@ namespace SUBAY
 
         private void frmMain_Load(object sender, EventArgs e)
         {
-            // Show who is logged in (values came from the Users table).
-            lblUser.Text = "Welcome, " + CurrentUser.FullName + " (" + CurrentUser.Role + ")";
+            Icon = BrandAssets.GetAppIcon();
+            picSidebarLogo.Image = BrandAssets.GetLogoImage();
 
+            AppTheme.EnableDoubleBuffer(pnlSidebar);
+            AppTheme.EnableDoubleBuffer(pnlNav);
+            AppTheme.EnableDoubleBuffer(pnlLogo);
+            AppTheme.EnableDoubleBuffer(pnlHeader);
+            AppTheme.EnableDoubleBuffer(pnlUserChip);
+            AppTheme.EnableDoubleBuffer(pnlAvatar);
+
+            ActiveTerm.Load();
+            SetupActiveTermBadge();
+            SetupSidebarButtons();
+            LoadUserProfileChip();
             ApplyRolePermissions();
 
             // Open the Dashboard when the app starts.
             NavButton_Click(btnDashboard, EventArgs.Empty);
         }
 
-        /// <summary>
-        /// Hides menu items the logged-in role should not use.
-        /// For now: only Admins can manage User Accounts.
-        /// (More rules for Registrar / Instructor will be added later.)
-        /// </summary>
-        private void ApplyRolePermissions()
+        private void SetupActiveTermBadge()
         {
-            btnUsers.Visible = CurrentUser.IsAdmin;
+            if (btnActiveTerm != null) return;
+
+            bool canEdit = CurrentUser.IsAdmin || CurrentUser.IsRegistrar;
+            btnActiveTerm = new Button
+            {
+                Name = "btnActiveTerm",
+                Text = "SY " + ActiveTerm.Label,
+                Size = new Size(215, 34),
+                Location = new Point(pnlUserChip.Left - 227, 15),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(239, 246, 255),
+                ForeColor = Color.FromArgb(29, 78, 216),
+                Font = AppTheme.FontSmallBold,
+                Cursor = canEdit ? Cursors.Hand : Cursors.Default,
+                UseVisualStyleBackColor = false,
+                TabStop = false
+            };
+            btnActiveTerm.FlatAppearance.BorderSize = 1;
+            btnActiveTerm.FlatAppearance.BorderColor = Color.FromArgb(191, 219, 254);
+            btnActiveTerm.FlatAppearance.MouseOverBackColor = canEdit
+                ? Color.FromArgb(219, 234, 254)
+                : Color.FromArgb(239, 246, 255);
+
+            if (canEdit)
+            {
+                ToolTip tip = new ToolTip();
+                tip.SetToolTip(btnActiveTerm, "Click to change the active Academic Term");
+                btnActiveTerm.Click += btnActiveTerm_Click;
+            }
+
+            pnlHeader.Controls.Add(btnActiveTerm);
+        }
+
+        private void btnActiveTerm_Click(object sender, EventArgs e)
+        {
+            using (Form dlg = new Form())
+            {
+                dlg.Text = "Set Active Academic Term";
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.ClientSize = new Size(340, 200);
+                dlg.BackColor = Color.White;
+                dlg.Icon = BrandAssets.GetAppIcon();
+
+                Label lblSY = new Label { Text = "School Year", Location = new Point(20, 18), AutoSize = true, Font = AppTheme.FontBold, ForeColor = AppTheme.TextDark };
+                ComboBox cboSY = new ComboBox { Location = new Point(20, 42), Size = new Size(300, 28), DropDownStyle = ComboBoxStyle.DropDownList, Font = AppTheme.FontNormal };
+                foreach (string sy in SchoolYear.Choices()) cboSY.Items.Add(sy);
+                if (!cboSY.Items.Contains(ActiveTerm.SchoolYear)) cboSY.Items.Add(ActiveTerm.SchoolYear);
+                cboSY.SelectedItem = ActiveTerm.SchoolYear;
+
+                Label lblSem = new Label { Text = "Semester", Location = new Point(20, 82), AutoSize = true, Font = AppTheme.FontBold, ForeColor = AppTheme.TextDark };
+                ComboBox cboSem = new ComboBox { Location = new Point(20, 106), Size = new Size(300, 28), DropDownStyle = ComboBoxStyle.DropDownList, Font = AppTheme.FontNormal };
+                cboSem.Items.AddRange(new object[] { "1st Semester", "2nd Semester", "Summer" });
+                cboSem.SelectedItem = ActiveTerm.Semester;
+
+                Button btnSave = new Button { Text = "Set Active", Location = new Point(146, 150), Size = new Size(100, 34), Font = AppTheme.FontBold };
+                AppTheme.StyleButton(btnSave, AppTheme.Accent, AppTheme.AccentHover);
+                btnSave.Click += (s2, e2) => { dlg.DialogResult = DialogResult.OK; dlg.Close(); };
+
+                Button btnCancel = new Button { Text = "Cancel", Location = new Point(254, 150), Size = new Size(66, 34), Font = AppTheme.FontNormal, DialogResult = DialogResult.Cancel };
+                AppTheme.StyleButton(btnCancel, Color.White, Color.FromArgb(241, 245, 249), isSecondary: true);
+
+                dlg.Controls.AddRange(new Control[] { lblSY, cboSY, lblSem, cboSem, btnSave, btnCancel });
+                dlg.AcceptButton = btnSave;
+                dlg.CancelButton = btnCancel;
+
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    try
+                    {
+                        ActiveTerm.SetActive(cboSY.SelectedItem.ToString(), cboSem.SelectedItem.ToString());
+                        btnActiveTerm.Text = "SY " + ActiveTerm.Label;
+                        if (activeButton != null)
+                            NavButton_Click(activeButton, EventArgs.Empty);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Could not update active term.\n\n" + ex.Message,
+                            "SUBAY - Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+        }
+
+        private void SetupSidebarButtons()
+        {
+            Button[] navButtons =
+            {
+                btnDashboard, btnStudents, btnPrograms, btnInstructors, btnSubjects, btnSections,
+                btnSchedules, btnEnrollment, btnAttendance, btnGrades, btnReports, btnUsers, btnLogout
+            };
+
+            foreach (Button btn in navButtons)
+            {
+                AppTheme.EnableDoubleBuffer(btn);
+                btn.Paint += NavButton_Paint;
+                btn.MouseEnter += (s, e) =>
+                {
+                    hoveredButton = btn;
+                    btn.Invalidate();
+                };
+                btn.MouseLeave += (s, e) =>
+                {
+                    if (hoveredButton == btn)
+                        hoveredButton = null;
+                    btn.Invalidate();
+                };
+            }
+        }
+
+        private void LoadUserProfileChip()
+        {
+            string fullName = string.IsNullOrWhiteSpace(CurrentUser.FullName)
+                ? "User"
+                : CurrentUser.FullName.Trim();
+            string role = string.IsNullOrWhiteSpace(CurrentUser.Role)
+                ? "Staff"
+                : CurrentUser.Role.Trim();
+
+            lblUser.Text = fullName;
+            lblRoleBadge.Text = role.ToUpperInvariant();
+            userInitials = GetInitials(fullName);
+
+            if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                lblRoleBadge.BackColor = Color.FromArgb(219, 234, 254);
+                lblRoleBadge.ForeColor = Color.FromArgb(29, 78, 216);
+            }
+            else if (role.Equals("Registrar", StringComparison.OrdinalIgnoreCase))
+            {
+                lblRoleBadge.BackColor = Color.FromArgb(207, 250, 254);
+                lblRoleBadge.ForeColor = Color.FromArgb(14, 116, 144);
+            }
+            else
+            {
+                lblRoleBadge.BackColor = Color.FromArgb(220, 252, 231);
+                lblRoleBadge.ForeColor = Color.FromArgb(21, 128, 61);
+            }
+
+            pnlAvatar.Invalidate();
+        }
+
+        private static string GetInitials(string name)
+        {
+            string[] parts = name.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0) return "U";
+            if (parts.Length == 1) return parts[0].Substring(0, 1).ToUpperInvariant();
+            return (parts[0].Substring(0, 1) + parts[parts.Length - 1].Substring(0, 1)).ToUpperInvariant();
         }
 
         /// <summary>
-        /// All sidebar buttons share this one click handler.
-        /// "sender" tells us which button was clicked.
+        /// Hides menu items and empty section headers a role should not use,
+        /// then compacts the remaining visible items vertically.
         /// </summary>
+        private void ApplyRolePermissions()
+        {
+            bool records = CurrentUser.IsAdmin || CurrentUser.IsRegistrar;
+            bool classroom = CurrentUser.IsAdmin || CurrentUser.IsInstructor;
+
+            lblSecAcademic.Visible = records;
+            btnStudents.Visible = records;
+            btnPrograms.Visible = records;
+            btnInstructors.Visible = records;
+            btnSubjects.Visible = records;
+            btnSections.Visible = records;
+
+            lblSecTransactions.Visible = records || classroom;
+            btnSchedules.Visible = records;
+            btnEnrollment.Visible = records;
+            btnAttendance.Visible = classroom;
+            btnGrades.Visible = classroom;
+
+            btnUsers.Visible = CurrentUser.IsAdmin;
+
+            LayoutSidebarNav();
+        }
+
+        private void LayoutSidebarNav()
+        {
+            Control[] items =
+            {
+                lblSecOverview, btnDashboard,
+                lblSecAcademic, btnStudents, btnPrograms, btnInstructors, btnSubjects, btnSections,
+                lblSecTransactions, btnSchedules, btnEnrollment, btnAttendance, btnGrades,
+                lblSecSystem, btnReports, btnUsers
+            };
+
+            int y = 12;
+            bool firstSection = true;
+
+            foreach (Control item in items)
+            {
+                if (!item.Visible) continue;
+
+                if (item is Label)
+                {
+                    if (!firstSection) y += 10;
+                    firstSection = false;
+                    item.Location = new Point(18, y);
+                    y += 18;
+                }
+                else
+                {
+                    item.Location = new Point(0, y);
+                    y += 40;
+                }
+            }
+
+            pnlNav.AutoScrollMinSize = new Size(0, y + 16);
+        }
+
         private void NavButton_Click(object sender, EventArgs e)
         {
             Button clicked = (Button)sender;
             HighlightButton(clicked);
             lblPageTitle.Text = clicked.Text;
+            lblPageSub.Text = GetPageSubtitle(clicked);
 
-            // Decide which screen to show for the clicked button.
-            // As you build each real screen, replace its ucPlaceholder line
-            // with the real UserControl, e.g.  ShowScreen(new ucStudents());
             if (clicked == btnDashboard)
                 ShowScreen(new ucDashboard());
             else if (clicked == btnPrograms)
@@ -75,16 +290,41 @@ namespace SUBAY
                 ShowScreen(new ucSections());
             else if (clicked == btnStudents)
                 ShowScreen(new ucStudents());
+            else if (clicked == btnSchedules)
+                ShowScreen(new ucClassSchedules());
+            else if (clicked == btnEnrollment)
+                ShowScreen(new ucEnrollment());
+            else if (clicked == btnAttendance)
+                ShowScreen(new ucAttendance());
+            else if (clicked == btnGrades)
+                ShowScreen(new ucGrades());
+            else if (clicked == btnReports)
+                ShowScreen(new ucReports());
+            else if (clicked == btnUsers && CurrentUser.IsAdmin)
+                ShowScreen(new ucUsers());
             else
                 ShowScreen(new ucPlaceholder(clicked.Text));
         }
 
-        /// <summary>
-        /// Removes the old screen from pnlContent and puts the new one in.
-        /// </summary>
+        private string GetPageSubtitle(Button button)
+        {
+            if (button == btnDashboard) return "Overview & quick summary";
+            if (button == btnStudents) return "Manage student registration & profiles";
+            if (button == btnPrograms) return "Manage academic programs & offerings";
+            if (button == btnInstructors) return "Manage faculty directory & departments";
+            if (button == btnSubjects) return "Manage curriculum subjects & units";
+            if (button == btnSections) return "Manage class sections & capacities";
+            if (button == btnSchedules) return "Assign rooms, time slots, and instructors";
+            if (button == btnEnrollment) return "Process student term enrollments";
+            if (button == btnAttendance) return "Track daily class attendance records";
+            if (button == btnGrades) return "Record prelim, midterm, and final grades";
+            if (button == btnReports) return "Generate academic summaries & reports";
+            if (button == btnUsers) return "Manage system accounts & access roles";
+            return "Module workspace";
+        }
+
         private void ShowScreen(UserControl screen)
         {
-            // Dispose old screens so they don't pile up in memory.
             while (pnlContent.Controls.Count > 0)
             {
                 Control old = pnlContent.Controls[0];
@@ -92,26 +332,149 @@ namespace SUBAY
                 old.Dispose();
             }
 
-            screen.Dock = DockStyle.Fill;   // make the screen fill the content area
+            screen.Dock = DockStyle.Fill;
             pnlContent.Controls.Add(screen);
         }
 
-        /// <summary>
-        /// Un-highlights the previous button and highlights the new one.
-        /// </summary>
         private void HighlightButton(Button button)
         {
-            if (activeButton != null)
+            Button prev = activeButton;
+            activeButton = button;
+
+            if (prev != null) prev.Invalidate();
+            if (activeButton != null) activeButton.Invalidate();
+        }
+
+        private void NavButton_Paint(object sender, PaintEventArgs e)
+        {
+            Button btn = (Button)sender;
+            Graphics g = e.Graphics;
+            SmoothingMode prevMode = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            using (SolidBrush bg = new SolidBrush(AppTheme.SidebarBack))
             {
-                activeButton.BackColor = AppTheme.SidebarBack;
-                activeButton.ForeColor = AppTheme.SidebarText;
-                activeButton.Font = AppTheme.FontNormal;
+                g.FillRectangle(bg, btn.ClientRectangle);
             }
 
-            activeButton = button;
-            activeButton.BackColor = AppTheme.SidebarActive;
-            activeButton.ForeColor = Color.White;
-            activeButton.Font = AppTheme.FontBold;
+            bool isLogout = btn == btnLogout;
+            bool isActive = btn == activeButton;
+            bool isHovered = btn == hoveredButton;
+            string iconKey = btn.Tag != null ? btn.Tag.ToString() : "";
+
+            if (isLogout)
+            {
+                using (Pen div = new Pen(AppTheme.SidebarDivider, 1F))
+                {
+                    g.DrawLine(div, 14, 0, btn.Width - 14, 0);
+                }
+
+                if (isHovered)
+                {
+                    Rectangle pill = new Rectangle(10, 6, btn.Width - 20, btn.Height - 12);
+                    using (GraphicsPath path = AppTheme.CreateRoundedPath(pill, 8))
+                    using (SolidBrush hoverBrush = new SolidBrush(Color.FromArgb(153, 27, 27)))
+                    {
+                        g.FillPath(hoverBrush, path);
+                    }
+                }
+
+                Color fg = isHovered ? Color.White : AppTheme.SidebarText;
+                BrandAssets.DrawNavIcon(g, "logout", new Rectangle(24, (btn.Height - 16) / 2, 16, 16), fg);
+                TextRenderer.DrawText(
+                    g,
+                    btn.Text,
+                    AppTheme.FontNormal,
+                    new Rectangle(50, 0, btn.Width - 58, btn.Height),
+                    fg,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            }
+            else
+            {
+                if (isActive || isHovered)
+                {
+                    Rectangle pill = new Rectangle(10, 2, btn.Width - 20, btn.Height - 4);
+                    Color pillColor = isActive
+                        ? AppTheme.SidebarActive
+                        : Color.FromArgb(24, 34, 53);
+
+                    using (GraphicsPath path = AppTheme.CreateRoundedPath(pill, 8))
+                    using (SolidBrush pillBrush = new SolidBrush(pillColor))
+                    {
+                        g.FillPath(pillBrush, path);
+                    }
+                }
+
+                if (isActive)
+                {
+                    Rectangle bar = new Rectangle(10, 9, 4, btn.Height - 18);
+                    using (GraphicsPath barPath = AppTheme.CreateRoundedPath(bar, 2))
+                    using (SolidBrush barBrush = new SolidBrush(AppTheme.AccentCyan))
+                    {
+                        g.FillPath(barBrush, barPath);
+                    }
+                }
+
+                Color iconColor = isActive
+                    ? AppTheme.AccentCyan
+                    : (isHovered ? Color.White : AppTheme.SidebarText);
+                Color textColor = (isActive || isHovered) ? Color.White : AppTheme.SidebarText;
+                Font textFont = isActive ? AppTheme.FontBold : AppTheme.FontNormal;
+
+                BrandAssets.DrawNavIcon(g, iconKey, new Rectangle(24, (btn.Height - 16) / 2, 16, 16), iconColor);
+                TextRenderer.DrawText(
+                    g,
+                    btn.Text,
+                    textFont,
+                    new Rectangle(50, 0, btn.Width - 58, btn.Height),
+                    textColor,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            }
+
+            g.SmoothingMode = prevMode;
+        }
+
+        private void pnlLogo_Paint(object sender, PaintEventArgs e)
+        {
+            using (Pen div = new Pen(AppTheme.SidebarDivider, 1F))
+            {
+                e.Graphics.DrawLine(div, 14, pnlLogo.Height - 1, pnlLogo.Width - 14, pnlLogo.Height - 1);
+            }
+        }
+
+        private void pnlHeader_Paint(object sender, PaintEventArgs e)
+        {
+            using (Pen div = new Pen(AppTheme.CardBorder, 1F))
+            {
+                e.Graphics.DrawLine(div, 0, pnlHeader.Height - 1, pnlHeader.Width, pnlHeader.Height - 1);
+            }
+        }
+
+        private void pnlAvatar_Paint(object sender, PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            SmoothingMode prev = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Rectangle r = new Rectangle(0, 0, pnlAvatar.Width - 1, pnlAvatar.Height - 1);
+            using (LinearGradientBrush b = new LinearGradientBrush(
+                r,
+                AppTheme.Accent,
+                AppTheme.AccentCyan,
+                LinearGradientMode.ForwardDiagonal))
+            {
+                g.FillEllipse(b, r);
+            }
+
+            TextRenderer.DrawText(
+                g,
+                userInitials,
+                AppTheme.FontSmallBold,
+                pnlAvatar.ClientRectangle,
+                Color.White,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+
+            g.SmoothingMode = prev;
         }
 
         private void btnLogout_Click(object sender, EventArgs e)
@@ -124,8 +487,6 @@ namespace SUBAY
 
             if (answer == DialogResult.Yes)
             {
-                // Forget the user, mark that we logged out, and close this window.
-                // Program.cs will then show the login screen again.
                 CurrentUser.SignOut();
                 LoggedOut = true;
                 Close();

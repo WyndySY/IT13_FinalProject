@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using SUBAY.DataAccess;
@@ -8,18 +10,13 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Core
 {
-    /// <summary>
-    /// Instructors screen. Works with the "Instructors" table:
-    ///   InstructorID (auto), EmployeeNo (unique), FirstName, LastName,
-    ///   Department, Email (optional, unique), ContactNo (optional), Status
-    ///
-    /// Same pattern as ucPrograms:
-    ///   LoadData -> row click -> ValidateInput -> Add/Update/Delete -> ClearForm
-    /// </summary>
     public partial class ucInstructors : UserControl
     {
-        // 0 = "Add" mode; otherwise the InstructorID being edited.
         private int selectedInstructorId = 0;
+        private Label lblLoadTitle;
+        private Label lblLoadUnits;
+        private ComboBox cboLoadTerm;
+        private DataGridView dgvTeachingLoad;
 
         public ucInstructors()
         {
@@ -28,21 +25,162 @@ namespace SUBAY.Forms_Core
 
         private void ucInstructors_Load(object sender, EventArgs e)
         {
-            AppTheme.StyleGrid(dgvInstructors);
+            AppTheme.StyleMasterScreen(
+                pnlForm, pnlList, lblFormTitle,
+                txtSearch, "Search by employee no., name, or department...",
+                dgvInstructors, btnAdd, btnUpdate, btnDelete, btnClear);
             LoadDepartments();
+            SetupTeachingLoadPanel();
             ClearForm();
             LoadInstructors();
         }
 
-        // =====================================================================
-        //  READ
-        // =====================================================================
+        private void SetupTeachingLoadPanel()
+        {
+            Panel pnlLoadWrap = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 220,
+                BackColor = Color.White,
+                Padding = new Padding(0, 12, 0, 0)
+            };
+            pnlLoadWrap.Paint += (s, e) =>
+            {
+                using (Pen p = new Pen(AppTheme.CardBorder, 1F))
+                    e.Graphics.DrawLine(p, 0, 4, pnlLoadWrap.Width, 4);
+            };
+
+            Panel pnlLoadTop = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 36,
+                BackColor = Color.White
+            };
+
+            lblLoadTitle = new Label
+            {
+                AutoSize = true,
+                Text = "Teaching Load — select an instructor above",
+                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
+                ForeColor = AppTheme.TextDark,
+                Location = new Point(0, 7)
+            };
+
+            lblLoadUnits = new Label
+            {
+                AutoSize = false,
+                Size = new Size(165, 24),
+                Text = "0 subject(s) • 0.0 units",
+                Font = AppTheme.FontSmallBold,
+                BackColor = Color.FromArgb(219, 234, 254),
+                ForeColor = Color.FromArgb(29, 78, 216),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+
+            cboLoadTerm = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = new Font("Segoe UI", 9F),
+                Size = new Size(120, 24),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+            cboLoadTerm.Items.AddRange(new object[] { "Active Term", "All Terms" });
+            cboLoadTerm.SelectedIndex = 0;
+            cboLoadTerm.SelectionChangeCommitted += (s, e) => LoadTeachingLoad();
+
+            Action positionTop = () =>
+            {
+                cboLoadTerm.Location = new Point(pnlLoadTop.ClientSize.Width - cboLoadTerm.Width, 5);
+                lblLoadUnits.Location = new Point(cboLoadTerm.Left - lblLoadUnits.Width - 10, 5);
+            };
+            pnlLoadTop.Controls.AddRange(new Control[] { lblLoadTitle, lblLoadUnits, cboLoadTerm });
+            pnlLoadTop.Resize += (s, e) => positionTop();
+            positionTop();
+
+            dgvTeachingLoad = new DataGridView { Dock = DockStyle.Fill };
+            AppTheme.StyleGrid(dgvTeachingLoad);
+            dgvTeachingLoad.DataBindingComplete += (s, e) => dgvTeachingLoad.ClearSelection();
+
+            pnlLoadWrap.Controls.Add(dgvTeachingLoad);
+            pnlLoadWrap.Controls.Add(pnlLoadTop);
+
+            pnlList.Controls.Add(pnlLoadWrap);
+            pnlList.Controls.SetChildIndex(pnlLoadWrap, pnlList.Controls.IndexOf(dgvInstructors) + 1);
+        }
+
+        private void LoadTeachingLoad()
+        {
+            if (dgvTeachingLoad == null) return;
+
+            if (selectedInstructorId == 0)
+            {
+                lblLoadTitle.Text = "Teaching Load — select an instructor above";
+                lblLoadUnits.Text = "0 subject(s) • 0.0 units";
+                dgvTeachingLoad.DataSource = null;
+                return;
+            }
+
+            bool activeOnly = cboLoadTerm == null || cboLoadTerm.SelectedIndex == 0;
+            string sy = activeOnly ? ActiveTerm.SchoolYear : "";
+            string sem = activeOnly ? ActiveTerm.Semester : "";
+
+            string query =
+                "SELECT sub.SubjectID, sub.SubjectCode AS [Code], sub.SubjectTitle AS [Subject Title], " +
+                "       sub.Units, p.ProgramCode + ' ' + sec.SectionName AS [Section], " +
+                "       cs.DayOfWeek AS [Day], " +
+                "       FORMAT(CAST(cs.TimeStart AS DATETIME), 'hh:mm tt') + ' - ' + " +
+                "       FORMAT(CAST(cs.TimeEnd AS DATETIME), 'hh:mm tt') AS [Time], " +
+                "       cs.Room, sec.SchoolYear + ' ' + sec.Semester AS [Term] " +
+                "FROM ClassSchedules cs " +
+                "INNER JOIN Sections sec ON cs.SectionID = sec.SectionID " +
+                "INNER JOIN Programs p   ON sec.ProgramID = p.ProgramID " +
+                "INNER JOIN Subjects sub ON cs.SubjectID = sub.SubjectID " +
+                "WHERE cs.InstructorID = @ID " +
+                "  AND (@SY = '' OR (sec.SchoolYear = @SY AND sec.Semester = @Sem)) " +
+                "ORDER BY sec.SchoolYear DESC, sec.Semester, sub.SubjectCode, " +
+                "         CASE cs.DayOfWeek WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3 " +
+                "                           WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 ELSE 6 END, cs.TimeStart";
+
+            DataTable dt = DatabaseHelper.ExecuteQuery(query, new[]
+            {
+                new SqlParameter("@ID", selectedInstructorId),
+                new SqlParameter("@SY", sy),
+                new SqlParameter("@Sem", sem)
+            });
+
+            dgvTeachingLoad.DataSource = dt;
+            if (dgvTeachingLoad.Columns.Contains("SubjectID"))
+                dgvTeachingLoad.Columns["SubjectID"].Visible = false;
+
+            if (dgvTeachingLoad.Columns.Contains("Code"))
+            {
+                dgvTeachingLoad.Columns["Code"].FillWeight = 65;
+                dgvTeachingLoad.Columns["Subject Title"].FillWeight = 140;
+                dgvTeachingLoad.Columns["Units"].FillWeight = 45;
+                dgvTeachingLoad.Columns["Section"].FillWeight = 75;
+                dgvTeachingLoad.Columns["Day"].FillWeight = 70;
+                dgvTeachingLoad.Columns["Time"].FillWeight = 115;
+                dgvTeachingLoad.Columns["Room"].FillWeight = 60;
+                dgvTeachingLoad.Columns["Term"].FillWeight = 115;
+            }
+
+            Dictionary<int, decimal> distinctSubjects = new Dictionary<int, decimal>();
+            foreach (DataRow row in dt.Rows)
+                distinctSubjects[Convert.ToInt32(row["SubjectID"])] = Convert.ToDecimal(row["Units"]);
+
+            decimal totalUnits = 0;
+            foreach (decimal u in distinctSubjects.Values) totalUnits += u;
+
+            lblLoadTitle.Text = "Teaching Load: " + txtFirstName.Text + " " + txtLastName.Text +
+                                (activeOnly ? " (" + ActiveTerm.Label + ")" : " (All Terms)");
+            lblLoadUnits.Text = distinctSubjects.Count + " subject(s) • " + totalUnits.ToString("0.0") + " units";
+        }
+
         private void LoadInstructors()
         {
             string search = txtSearch.Text.Trim();
 
-            // FirstName and LastName are loaded separately (hidden) so a row click
-            // can fill the two boxes, plus a combined "Full Name" for display.
             string query =
                 "SELECT InstructorID, FirstName, LastName, " +
                 "       EmployeeNo AS [Employee No], " +
@@ -61,7 +199,6 @@ namespace SUBAY.Forms_Core
 
             dgvInstructors.DataSource = DatabaseHelper.ExecuteQuery(query, parameters);
 
-            // Hide the columns only the code needs.
             foreach (string col in new[] { "InstructorID", "FirstName", "LastName" })
                 if (dgvInstructors.Columns.Contains(col))
                     dgvInstructors.Columns[col].Visible = false;
@@ -79,10 +216,6 @@ namespace SUBAY.Forms_Core
             lblCount.Text = dgvInstructors.Rows.Count + " record(s)";
         }
 
-        /// <summary>
-        /// Fills the Department dropdown with departments already in the database.
-        /// The user can still TYPE a new department (DropDownStyle = DropDown).
-        /// </summary>
         private void LoadDepartments()
         {
             string typed = cboDepartment.Text;
@@ -107,9 +240,6 @@ namespace SUBAY.Forms_Core
             dgvInstructors.ClearSelection();
         }
 
-        // =====================================================================
-        //  Row click -> "Edit" mode
-        // =====================================================================
         private void dgvInstructors_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -126,11 +256,9 @@ namespace SUBAY.Forms_Core
             cboStatus.SelectedItem = row.Cells["Status"].Value.ToString();
 
             SetEditMode(true);
+            LoadTeachingLoad();
         }
 
-        // =====================================================================
-        //  CREATE
-        // =====================================================================
         private void btnAdd_Click(object sender, EventArgs e)
         {
             if (!ValidateInput()) return;
@@ -147,9 +275,6 @@ namespace SUBAY.Forms_Core
             }
         }
 
-        // =====================================================================
-        //  UPDATE
-        // =====================================================================
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedInstructorId == 0) return;
@@ -169,14 +294,10 @@ namespace SUBAY.Forms_Core
             }
         }
 
-        // =====================================================================
-        //  DELETE
-        // =====================================================================
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedInstructorId == 0) return;
 
-            // Instructors are linked to ClassSchedules (they teach classes).
             object usage = DatabaseHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM ClassSchedules WHERE InstructorID = @ID",
                 new[] { new SqlParameter("@ID", selectedInstructorId) });
@@ -211,16 +332,12 @@ namespace SUBAY.Forms_Core
             ClearForm();
         }
 
-        // =====================================================================
-        //  Validation (rules come from the Instructors table)
-        // =====================================================================
         private bool ValidateInput()
         {
             string employeeNo = txtEmployeeNo.Text.Trim();
             string email = txtEmail.Text.Trim();
             string contact = txtContactNo.Text.Trim();
 
-            // ---- Required fields (NOT NULL columns) ----
             if (employeeNo == "")
                 return Warn("Please enter the Employee No.", txtEmployeeNo);
             if (txtFirstName.Text.Trim() == "")
@@ -234,15 +351,12 @@ namespace SUBAY.Forms_Core
             if (cboStatus.SelectedIndex < 0)
                 return Warn("Please choose a Status.", cboStatus);
 
-            // ---- Format checks ----
             if (email != "" && !IsValidEmail(email))
                 return Warn("Please enter a valid email address (e.g. juan@school.edu).", txtEmail);
 
-            // Digits, spaces, +, -, ( ) only. Example: 0917-123-4567 or +63 917 123 4567
             if (contact != "" && !Regex.IsMatch(contact, @"^[0-9+\-\s()]+$"))
                 return Warn("Contact No may only contain numbers, spaces, +, - and ( ).", txtContactNo);
 
-            // ---- UNIQUE: Employee No ----
             object sameEmpNo = DatabaseHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM Instructors WHERE EmployeeNo = @EmployeeNo AND InstructorID <> @ID",
                 new[] { new SqlParameter("@EmployeeNo", employeeNo), new SqlParameter("@ID", selectedInstructorId) });
@@ -250,7 +364,6 @@ namespace SUBAY.Forms_Core
             if (Convert.ToInt32(sameEmpNo) > 0)
                 return Warn("The Employee No \"" + employeeNo + "\" already exists.", txtEmployeeNo);
 
-            // ---- UNIQUE: Email ----
             if (email != "")
             {
                 object sameEmail = DatabaseHelper.ExecuteScalar(
@@ -262,11 +375,6 @@ namespace SUBAY.Forms_Core
             }
             else if (!EmailFixApplied())
             {
-                // DATABASE LIMIT: the Email column is "NULL UNIQUE". In SQL Server this
-                // means only ONE instructor may have an empty email. The fix is in
-                // Database/Fix_UniqueEmails.sql. Until it's run, we warn here instead of
-                // letting SQL Server show a confusing error. Once the fix is run,
-                // EmailFixApplied() returns true and this check switches itself off.
                 object noEmail = DatabaseHelper.ExecuteScalar(
                     "SELECT COUNT(*) FROM Instructors WHERE Email IS NULL AND InstructorID <> @ID",
                     new[] { new SqlParameter("@ID", selectedInstructorId) });
@@ -280,10 +388,6 @@ namespace SUBAY.Forms_Core
             return true;
         }
 
-        /// <summary>
-        /// True if Database/Fix_UniqueEmails.sql has been run
-        /// (it creates an index named UX_Instructors_Email).
-        /// </summary>
         private static bool EmailFixApplied()
         {
             object found = DatabaseHelper.ExecuteScalar(
@@ -312,7 +416,6 @@ namespace SUBAY.Forms_Core
             return false;
         }
 
-        /// <summary>Optional boxes become NULL in the database when left empty.</summary>
         private static object NullIfEmpty(string value)
         {
             value = value.Trim();
@@ -334,11 +437,10 @@ namespace SUBAY.Forms_Core
             };
         }
 
-        /// <summary>After Add/Update/Delete: reset the form and refresh everything.</summary>
         private void AfterSave()
         {
             ClearForm();
-            LoadDepartments();   // a new department may have been typed
+            LoadDepartments();
             LoadInstructors();
         }
 
@@ -354,6 +456,7 @@ namespace SUBAY.Forms_Core
             cboStatus.SelectedItem = "Active";
             dgvInstructors.ClearSelection();
             SetEditMode(false);
+            LoadTeachingLoad();
             txtEmployeeNo.Focus();
         }
 
@@ -363,6 +466,7 @@ namespace SUBAY.Forms_Core
             AppTheme.SetButtonEnabled(btnUpdate, editing, AppTheme.ButtonUpdate);
             AppTheme.SetButtonEnabled(btnDelete, editing, AppTheme.ButtonDelete);
             lblFormTitle.Text = editing ? "Edit Instructor" : "Add New Instructor";
+            AppTheme.UpdateFormModeBadge(pnlForm, lblFormTitle, editing);
         }
     }
 }

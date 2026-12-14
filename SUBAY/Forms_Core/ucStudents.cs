@@ -1,6 +1,7 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using SUBAY.DataAccess;
@@ -8,22 +9,13 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Core
 {
-    /// <summary>
-    /// Students screen (registration & profile). Works with the "Students" table:
-    ///   StudentID (auto), StudentNo (unique), FirstName, MiddleName (optional), LastName,
-    ///   Gender ('Male'/'Female'/'Other'), BirthDate, Email (optional, unique),
-    ///   ContactNo, Address, ProgramID (-> Programs), YearLevel (1-5),
-    ///   AcademicStatus ('Active'/'Irregular'/'Inactive'/'Graduated'),
-    ///   DateRegistered (filled in automatically by the database)
-    ///
-    /// NEW on this screen:
-    ///   - the next Student No is suggested automatically (e.g. 2026-0001)
-    ///   - a DateTimePicker for the birth date
-    /// </summary>
     public partial class ucStudents : UserControl
     {
-        // 0 = "Add" mode; otherwise the StudentID being edited.
         private int selectedStudentId = 0;
+        private ComboBox cboFilterProgram;
+        private ComboBox cboFilterYear;
+        private ComboBox cboFilterSection;
+        private ComboBox cboFilterStatus;
 
         public ucStudents()
         {
@@ -32,20 +24,55 @@ namespace SUBAY.Forms_Core
 
         private void ucStudents_Load(object sender, EventArgs e)
         {
-            AppTheme.StyleGrid(dgvStudents);
+            AppTheme.StyleMasterScreen(
+                pnlForm, pnlList, lblFormTitle,
+                txtSearch, "Search by student no., name, or program...",
+                dgvStudents, btnAdd, btnUpdate, btnDelete, btnClear);
 
-            // Birth date can't be in the future.
             dtpBirthDate.MinDate = new DateTime(1900, 1, 1);
             dtpBirthDate.MaxDate = DateTime.Today;
 
             LoadProgramDropdown();
+            SetupFilters();
             ClearForm();
             LoadStudents();
         }
 
-        // =====================================================================
-        //  Dropdown
-        // =====================================================================
+        private void SetupFilters()
+        {
+            FlowLayoutPanel bar = AppTheme.CreateFilterBar(pnlList, pnlListTop);
+
+            cboFilterProgram = AppTheme.AddFilterDropdown(bar, "Program:", 110, 260, (s, e) => LoadStudents());
+            DataTable programs = DatabaseHelper.ExecuteQuery(
+                "SELECT ProgramID, ProgramCode + ' - ' + ProgramName AS Display FROM Programs ORDER BY ProgramCode");
+            AppTheme.BindAllOption(cboFilterProgram, programs, "ProgramID", "Display", "All Programs");
+
+            cboFilterYear = AppTheme.AddFilterDropdown(bar, "Year:", 92, 120, (s, e) => LoadStudents());
+            cboFilterYear.Items.AddRange(new object[] { "All Years", "1st Year", "2nd Year", "3rd Year", "4th Year", "5th Year" });
+            cboFilterYear.SelectedIndex = 0;
+
+            cboFilterSection = AppTheme.AddFilterDropdown(bar, "Section:", 120, 260, (s, e) => LoadStudents());
+            DataTable sections = DatabaseHelper.ExecuteQuery(
+                "SELECT sec.SectionID, p.ProgramCode + ' ' + sec.SectionName + ' (' + sec.SchoolYear + ', ' + sec.Semester + ')' AS Display " +
+                "FROM Sections sec INNER JOIN Programs p ON sec.ProgramID = p.ProgramID " +
+                "ORDER BY sec.SchoolYear DESC, p.ProgramCode, sec.SectionName");
+            AppTheme.BindAllOption(cboFilterSection, sections, "SectionID", "Display", "All Sections");
+
+            cboFilterStatus = AppTheme.AddFilterDropdown(bar, "Status:", 100, 130, (s, e) => LoadStudents());
+            cboFilterStatus.Items.AddRange(new object[] { "All Statuses", "Active", "Irregular", "Inactive", "Graduated" });
+            cboFilterStatus.SelectedIndex = 0;
+
+            AppTheme.AddFilterResetButton(bar, (s, e) =>
+            {
+                cboFilterProgram.SelectedIndex = 0;
+                cboFilterYear.SelectedIndex = 0;
+                cboFilterSection.SelectedIndex = 0;
+                cboFilterStatus.SelectedIndex = 0;
+                txtSearch.Clear();
+                LoadStudents();
+            });
+        }
+
         private void LoadProgramDropdown()
         {
             DataTable programs = DatabaseHelper.ExecuteQuery(
@@ -60,16 +87,15 @@ namespace SUBAY.Forms_Core
             cboProgram.SelectedIndex = -1;
         }
 
-        // =====================================================================
-        //  READ
-        // =====================================================================
         private void LoadStudents()
         {
             string search = txtSearch.Text.Trim();
+            int filterProgramId = AppTheme.SelectedIntValue(cboFilterProgram);
+            int filterYear = cboFilterYear != null && cboFilterYear.SelectedIndex > 0 ? cboFilterYear.SelectedIndex : 0;
+            int filterSectionId = AppTheme.SelectedIntValue(cboFilterSection);
+            string filterStatus = cboFilterStatus != null && cboFilterStatus.SelectedIndex > 0
+                ? cboFilterStatus.SelectedItem.ToString() : "";
 
-            // Only 5 columns are SHOWN; the rest are loaded but hidden so that
-            // a row click can fill every box in the form.
-            // Full Name example: "Dela Cruz, Juan S."  (S. = first letter of middle name)
             string query =
                 "SELECT s.StudentID, s.FirstName, s.MiddleName, s.LastName, s.Gender, s.BirthDate, " +
                 "       s.Email, s.ContactNo, s.Address, s.ProgramID, s.YearLevel, " +
@@ -82,12 +108,21 @@ namespace SUBAY.Forms_Core
                 "       s.AcademicStatus AS [Status] " +
                 "FROM Students s " +
                 "INNER JOIN Programs p ON s.ProgramID = p.ProgramID " +
-                "WHERE @Search = '' OR s.StudentNo LIKE @Like OR s.FirstName LIKE @Like " +
-                "   OR s.LastName LIKE @Like OR p.ProgramCode LIKE @Like " +
+                "WHERE (@ProgramID = 0 OR s.ProgramID = @ProgramID) " +
+                "  AND (@YearLevel = 0 OR s.YearLevel = @YearLevel) " +
+                "  AND (@SectionID = 0 OR EXISTS (SELECT 1 FROM Enrollments e " +
+                "       WHERE e.StudentID = s.StudentID AND e.SectionID = @SectionID AND e.EnrollmentStatus = 'Enrolled')) " +
+                "  AND (@Status = '' OR s.AcademicStatus = @Status) " +
+                "  AND (@Search = '' OR s.StudentNo LIKE @Like OR s.FirstName LIKE @Like " +
+                "       OR s.LastName LIKE @Like OR p.ProgramCode LIKE @Like) " +
                 "ORDER BY s.LastName, s.FirstName";
 
             SqlParameter[] parameters =
             {
+                new SqlParameter("@ProgramID", filterProgramId),
+                new SqlParameter("@YearLevel", filterYear),
+                new SqlParameter("@SectionID", filterSectionId),
+                new SqlParameter("@Status", filterStatus),
                 new SqlParameter("@Search", search),
                 new SqlParameter("@Like", "%" + search + "%")
             };
@@ -122,9 +157,6 @@ namespace SUBAY.Forms_Core
             dgvStudents.ClearSelection();
         }
 
-        // =====================================================================
-        //  Row click -> "Edit" mode
-        // =====================================================================
         private void dgvStudents_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -135,7 +167,7 @@ namespace SUBAY.Forms_Core
             txtStudentNo.Text = row.Cells["Student No"].Value.ToString();
             cboStatus.SelectedItem = row.Cells["Status"].Value.ToString();
             txtFirstName.Text = row.Cells["FirstName"].Value.ToString();
-            txtMiddleName.Text = row.Cells["MiddleName"].Value.ToString();   // NULL -> ""
+            txtMiddleName.Text = row.Cells["MiddleName"].Value.ToString();
             txtLastName.Text = row.Cells["LastName"].Value.ToString();
             cboGender.SelectedItem = row.Cells["Gender"].Value.ToString();
             dtpBirthDate.Value = Convert.ToDateTime(row.Cells["BirthDate"].Value);
@@ -148,14 +180,10 @@ namespace SUBAY.Forms_Core
             SetEditMode(true);
         }
 
-        // =====================================================================
-        //  CREATE
-        // =====================================================================
         private void btnAdd_Click(object sender, EventArgs e)
         {
             if (!ValidateInput()) return;
 
-            // DateRegistered is NOT listed: the database fills it with GETDATE().
             string query =
                 "INSERT INTO Students (StudentNo, FirstName, MiddleName, LastName, Gender, BirthDate, " +
                 "                      Email, ContactNo, Address, ProgramID, YearLevel, AcademicStatus) " +
@@ -171,9 +199,6 @@ namespace SUBAY.Forms_Core
             }
         }
 
-        // =====================================================================
-        //  UPDATE
-        // =====================================================================
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedStudentId == 0) return;
@@ -195,14 +220,10 @@ namespace SUBAY.Forms_Core
             }
         }
 
-        // =====================================================================
-        //  DELETE
-        // =====================================================================
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedStudentId == 0) return;
 
-            // Students are linked to Enrollments (and through them, grades/attendance).
             object usage = DatabaseHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM Enrollments WHERE StudentID = @ID",
                 new[] { new SqlParameter("@ID", selectedStudentId) });
@@ -238,15 +259,10 @@ namespace SUBAY.Forms_Core
             ClearForm();
         }
 
-        // =====================================================================
-        //  Automatic Student No:  <this year>-<next number>, e.g. 2026-0001
-        // =====================================================================
         private string NextStudentNo()
         {
             string prefix = DateTime.Today.Year + "-";
 
-            // Highest number used so far this year, e.g. "2026-0007".
-            // "____" = exactly 4 characters (each _ matches one character in LIKE).
             object last = DatabaseHelper.ExecuteScalar(
                 "SELECT MAX(StudentNo) FROM Students WHERE StudentNo LIKE @Pattern",
                 new[] { new SqlParameter("@Pattern", prefix + "____") });
@@ -259,12 +275,9 @@ namespace SUBAY.Forms_Core
                 next = lastNumber + 1;
             }
 
-            return prefix + next.ToString("0000");   // 1 -> "0001"
+            return prefix + next.ToString("0000");
         }
 
-        // =====================================================================
-        //  Validation (rules come from the Students table)
-        // =====================================================================
         private bool ValidateInput()
         {
             string studentNo = txtStudentNo.Text.Trim();
@@ -278,7 +291,6 @@ namespace SUBAY.Forms_Core
                 return false;
             }
 
-            // ---- Required fields (NOT NULL columns) ----
             if (studentNo == "")
                 return Warn("Please enter the Student No.", txtStudentNo);
             if (cboStatus.SelectedIndex < 0)
@@ -298,17 +310,14 @@ namespace SUBAY.Forms_Core
             if (cboYearLevel.SelectedIndex < 0)
                 return Warn("Please choose a Year Level.", cboYearLevel);
 
-            // ---- Birth date: a college student should be at least 10 years old ----
             if (AgeOn(dtpBirthDate.Value.Date, DateTime.Today) < 10)
                 return Warn("Please check the Birth Date (the student must be at least 10 years old).", dtpBirthDate);
 
-            // ---- Format checks ----
             if (!Regex.IsMatch(contact, @"^[0-9+\-\s()]+$"))
                 return Warn("Contact No may only contain numbers, spaces, +, - and ( ).", txtContactNo);
             if (email != "" && !IsValidEmail(email))
                 return Warn("Please enter a valid email address (e.g. juan@school.edu).", txtEmail);
 
-            // ---- UNIQUE: Student No ----
             object sameNo = DatabaseHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM Students WHERE StudentNo = @StudentNo AND StudentID <> @ID",
                 new[] { new SqlParameter("@StudentNo", studentNo), new SqlParameter("@ID", selectedStudentId) });
@@ -316,7 +325,6 @@ namespace SUBAY.Forms_Core
             if (Convert.ToInt32(sameNo) > 0)
                 return Warn("The Student No \"" + studentNo + "\" already exists.", txtStudentNo);
 
-            // ---- UNIQUE: Email ----
             if (email != "")
             {
                 object sameEmail = DatabaseHelper.ExecuteScalar(
@@ -328,9 +336,6 @@ namespace SUBAY.Forms_Core
             }
             else if (!EmailFixApplied())
             {
-                // Same database limit as Instructors (Email is "NULL UNIQUE"):
-                // only ONE student may have an empty email until
-                // Database/Fix_UniqueEmails.sql is run.
                 object noEmail = DatabaseHelper.ExecuteScalar(
                     "SELECT COUNT(*) FROM Students WHERE Email IS NULL AND StudentID <> @ID",
                     new[] { new SqlParameter("@ID", selectedStudentId) });
@@ -344,15 +349,13 @@ namespace SUBAY.Forms_Core
             return true;
         }
 
-        /// <summary>Age in full years on a given day.</summary>
         private static int AgeOn(DateTime birthDate, DateTime day)
         {
             int age = day.Year - birthDate.Year;
-            if (birthDate > day.AddYears(-age)) age--;   // birthday not reached yet this year
+            if (birthDate > day.AddYears(-age)) age--;
             return age;
         }
 
-        /// <summary>True if Database/Fix_UniqueEmails.sql has been run.</summary>
         private static bool EmailFixApplied()
         {
             object found = DatabaseHelper.ExecuteScalar(
@@ -389,7 +392,6 @@ namespace SUBAY.Forms_Core
 
         private SqlParameter[] BuildParameters()
         {
-            // BirthDate is a DATE column (no time), so we send only the date part.
             SqlParameter birthDate = new SqlParameter("@BirthDate", SqlDbType.Date);
             birthDate.Value = dtpBirthDate.Value.Date;
 
@@ -414,13 +416,13 @@ namespace SUBAY.Forms_Core
         private void ClearForm()
         {
             selectedStudentId = 0;
-            txtStudentNo.Text = NextStudentNo();   // suggest the next number
-            cboStatus.SelectedItem = "Active";     // database default
+            txtStudentNo.Text = NextStudentNo();
+            cboStatus.SelectedItem = "Active";
             txtFirstName.Clear();
             txtMiddleName.Clear();
             txtLastName.Clear();
             cboGender.SelectedIndex = -1;
-            dtpBirthDate.Value = DateTime.Today.AddYears(-18);   // a typical freshman age
+            dtpBirthDate.Value = DateTime.Today.AddYears(-18);
             txtContactNo.Clear();
             txtEmail.Clear();
             txtAddress.Clear();
@@ -437,6 +439,7 @@ namespace SUBAY.Forms_Core
             AppTheme.SetButtonEnabled(btnUpdate, editing, AppTheme.ButtonUpdate);
             AppTheme.SetButtonEnabled(btnDelete, editing, AppTheme.ButtonDelete);
             lblFormTitle.Text = editing ? "Edit Student" : "Register New Student";
+            AppTheme.UpdateFormModeBadge(pnlForm, lblFormTitle, editing);
         }
     }
 }

@@ -1,6 +1,8 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using SUBAY.DataAccess;
 using SUBAY.Helpers;
@@ -23,8 +25,60 @@ namespace SUBAY
 
         private void frmLogin_Load(object sender, EventArgs e)
         {
+            Icon = BrandAssets.GetAppIcon();
+            AppTheme.EnableDoubleBuffer(this);
+            AppTheme.EnableDoubleBuffer(pnlBrand);
+
+            picLogo.Image = BrandAssets.GetLogoImage();
+            AppTheme.SetPlaceholder(txtUsername, "Enter your username");
+            AppTheme.SetPlaceholder(txtPassword, "Enter your password");
+            AppTheme.StyleInputBorders(this);
+            AppTheme.StyleButton(btnLogin, AppTheme.Accent, AppTheme.AccentHover);
+            AppTheme.StyleButton(btnExit, Color.White, Color.FromArgb(241, 245, 249), isSecondary: true);
+
+            lblError.Visible = false;
+
             // Put the blinking cursor in the Username box right away.
             ActiveControl = txtUsername;
+        }
+
+        private void pnlBrand_Paint(object sender, PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            SmoothingMode prev = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Rectangle rect = pnlBrand.ClientRectangle;
+            using (LinearGradientBrush bg = new LinearGradientBrush(
+                rect,
+                Color.FromArgb(15, 23, 42),
+                Color.FromArgb(30, 41, 59),
+                LinearGradientMode.Vertical))
+            {
+                g.FillRectangle(bg, rect);
+            }
+
+            // Subtle decorative radar/tracking arcs
+            using (Pen arcPen = new Pen(Color.FromArgb(24, 6, 182, 212), 1.5F))
+            {
+                g.DrawEllipse(arcPen, rect.Width - 130, -80, 220, 220);
+                g.DrawEllipse(arcPen, rect.Width - 170, -120, 300, 300);
+                g.DrawEllipse(arcPen, -90, rect.Height - 130, 220, 220);
+                g.DrawEllipse(arcPen, -130, rect.Height - 170, 300, 300);
+            }
+
+            // Crisp right-edge cyan-to-blue accent stripe
+            Rectangle stripe = new Rectangle(rect.Width - 3, 0, 3, rect.Height);
+            using (LinearGradientBrush stripeBrush = new LinearGradientBrush(
+                stripe,
+                AppTheme.AccentCyan,
+                AppTheme.Accent,
+                LinearGradientMode.Vertical))
+            {
+                g.FillRectangle(stripeBrush, stripe);
+            }
+
+            g.SmoothingMode = prev;
         }
 
         private void chkShowPassword_CheckedChanged(object sender, EventArgs e)
@@ -36,6 +90,7 @@ namespace SUBAY
         private void btnLogin_Click(object sender, EventArgs e)
         {
             lblError.Text = "";
+            lblError.Visible = false;
             string username = txtUsername.Text.Trim();   // Trim() removes spaces at the start/end
             string password = txtPassword.Text;          // passwords are NOT trimmed
 
@@ -62,7 +117,7 @@ namespace SUBAY
                 // @Username is a "parameter". We NEVER glue user input directly
                 // into SQL text, because that allows "SQL injection" attacks.
                 string query =
-                    "SELECT UserID, Username, PasswordHash, FullName, Role, Status " +
+                    "SELECT UserID, Username, PasswordHash, FullName, Role, Status, InstructorID " +
                     "FROM Users WHERE Username = @Username";
 
                 SqlParameter[] parameters =
@@ -82,12 +137,8 @@ namespace SUBAY
                 DataRow user = result.Rows[0];
 
                 // ---- STEP 4: Check the password ----
-                // We compare in C# (not in SQL) so the check is CASE-SENSITIVE:
-                // "admin123" works, "ADMIN123" does not.
-                // NOTE: the database currently stores the password as plain text
-                // (column PasswordHash = 'admin123'). See the TODO at the bottom.
                 string storedPassword = user["PasswordHash"].ToString();
-                if (!string.Equals(password, storedPassword, StringComparison.Ordinal))
+                if (!PasswordHasher.Verify(password, storedPassword))
                 {
                     // Same message as "user not found" on purpose: we don't tell
                     // strangers which part (username or password) was wrong.
@@ -102,12 +153,30 @@ namespace SUBAY
                     return;
                 }
 
+                // Transparently upgrade legacy plain-text passwords to PBKDF2 on login.
+                int userId = Convert.ToInt32(user["UserID"]);
+                if (!PasswordHasher.IsHashed(storedPassword))
+                {
+                    DatabaseHelper.ExecuteNonQuery(
+                        "UPDATE Users SET PasswordHash = @Hash WHERE UserID = @ID",
+                        new[]
+                        {
+                            new SqlParameter("@Hash", PasswordHasher.Hash(password)),
+                            new SqlParameter("@ID", userId)
+                        });
+                }
+
+                int? instructorId = user["InstructorID"] == DBNull.Value
+                    ? (int?)null
+                    : Convert.ToInt32(user["InstructorID"]);
+
                 // ---- STEP 6: Success! Remember who logged in, then close ----
                 CurrentUser.SignIn(
-                    Convert.ToInt32(user["UserID"]),
+                    userId,
                     user["Username"].ToString(),
                     user["FullName"].ToString(),
-                    user["Role"].ToString());
+                    user["Role"].ToString(),
+                    instructorId);
 
                 DialogResult = DialogResult.OK;   // tells Program.cs "login worked"
                 Close();
@@ -154,7 +223,10 @@ namespace SUBAY
         /// </summary>
         private void ShowError(string message, TextBox focusBox)
         {
+            lblError.BackColor = Color.FromArgb(254, 242, 242);
+            lblError.ForeColor = Color.FromArgb(185, 28, 28);
             lblError.Text = message;
+            lblError.Visible = true;
             if (focusBox == txtPassword)
                 txtPassword.Clear();
             focusBox.Focus();

@@ -52,6 +52,7 @@ namespace SUBAY.Forms_Core
             this.pnlRecentWrap = new System.Windows.Forms.Panel();
             this.pnlRecent = new System.Windows.Forms.Panel();
             this.dgvRecent = new System.Windows.Forms.DataGridView();
+            this.lblRecentBadge = new System.Windows.Forms.Label();
             this.lblRecentTitle = new System.Windows.Forms.Label();
             this.pnlTop.SuspendLayout();
             this.tlpCards.SuspendLayout();
@@ -80,12 +81,12 @@ namespace SUBAY.Forms_Core
             this.lblDate.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblDate.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.lblDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblDate.Location = new System.Drawing.Point(614, 4);
+            this.lblDate.Location = new System.Drawing.Point(694, 8);
             this.lblDate.Name = "lblDate";
-            this.lblDate.Size = new System.Drawing.Size(300, 24);
+            this.lblDate.Size = new System.Drawing.Size(220, 32);
             this.lblDate.TabIndex = 2;
-            this.lblDate.Text = "Monday, January 1, 2026";
-            this.lblDate.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.lblDate.Text = "Mon, Jan 1, 2026";
+            this.lblDate.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             //
             // lblSubtitle
             //
@@ -125,7 +126,7 @@ namespace SUBAY.Forms_Core
             this.tlpCards.Name = "tlpCards";
             this.tlpCards.RowCount = 1;
             this.tlpCards.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpCards.Size = new System.Drawing.Size(914, 110);
+            this.tlpCards.Size = new System.Drawing.Size(914, 124);
             this.tlpCards.TabIndex = 1;
             //
             // pnlCardStudents
@@ -308,16 +309,17 @@ namespace SUBAY.Forms_Core
             //
             this.pnlRecentWrap.Controls.Add(this.pnlRecent);
             this.pnlRecentWrap.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlRecentWrap.Location = new System.Drawing.Point(0, 180);
+            this.pnlRecentWrap.Location = new System.Drawing.Point(0, 194);
             this.pnlRecentWrap.Name = "pnlRecentWrap";
             this.pnlRecentWrap.Padding = new System.Windows.Forms.Padding(0, 20, 0, 0);
-            this.pnlRecentWrap.Size = new System.Drawing.Size(914, 401);
+            this.pnlRecentWrap.Size = new System.Drawing.Size(914, 387);
             this.pnlRecentWrap.TabIndex = 2;
             //
             // pnlRecent
             //
             this.pnlRecent.BackColor = System.Drawing.Color.White;
             this.pnlRecent.Controls.Add(this.dgvRecent);
+            this.pnlRecent.Controls.Add(this.lblRecentBadge);
             this.pnlRecent.Controls.Add(this.lblRecentTitle);
             this.pnlRecent.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlRecent.Location = new System.Drawing.Point(0, 20);
@@ -335,6 +337,20 @@ namespace SUBAY.Forms_Core
             this.dgvRecent.Size = new System.Drawing.Size(882, 315);
             this.dgvRecent.TabIndex = 1;
             //
+            // 
+            // lblRecentBadge
+            // 
+            this.lblRecentBadge.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblRecentBadge.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
+            this.lblRecentBadge.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.lblRecentBadge.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.lblRecentBadge.Location = new System.Drawing.Point(790, 18);
+            this.lblRecentBadge.Name = "lblRecentBadge";
+            this.lblRecentBadge.Size = new System.Drawing.Size(108, 24);
+            this.lblRecentBadge.TabIndex = 2;
+            this.lblRecentBadge.Text = "Sample Preview";
+            this.lblRecentBadge.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
             // lblRecentTitle
             //
             this.lblRecentTitle.Dock = System.Windows.Forms.DockStyle.Top;
@@ -401,6 +417,7 @@ namespace SUBAY.Forms_Core
         private System.Windows.Forms.Panel pnlRecentWrap;
         private System.Windows.Forms.Panel pnlRecent;
         private System.Windows.Forms.Label lblRecentTitle;
+        private System.Windows.Forms.Label lblRecentBadge;
         private System.Windows.Forms.DataGridView dgvRecent;
     }
 }
