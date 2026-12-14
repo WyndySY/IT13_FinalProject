@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.Windows.Forms;
 using SUBAY.DataAccess;
 using SUBAY.Helpers;
@@ -15,6 +16,12 @@ namespace SUBAY.Forms_Transactions
         private ComboBox cboFilterSemester;
         private ComboBox cboFilterSection;
 
+        // Per-subject enrollment controls
+        private ComboBox cboEnrollSY;
+        private ComboBox cboEnrollSem;
+        private DataTable termClassesTable;
+        private bool loadingTermClasses = false;
+
         public ucEnrollment()
         {
             InitializeComponent();
@@ -22,6 +29,8 @@ namespace SUBAY.Forms_Transactions
 
         private void ucEnrollment_Load(object sender, EventArgs e)
         {
+            SetupPerSubjectControls();
+
             AppTheme.StyleMasterScreen(
                 pnlForm, pnlList, lblFormTitle,
                 txtSearch, "Search by student, section, or term...",
@@ -35,6 +44,59 @@ namespace SUBAY.Forms_Transactions
             SetupFilters();
             ClearForm();
             LoadEnrollments();
+        }
+
+        private void SetupPerSubjectControls()
+        {
+            lblTerm.Visible = false;
+            lblSlots.Visible = false;
+
+            Label lblEnrollTerm = new Label
+            {
+                AutoSize = true,
+                Font = new Font("Segoe UI", 9.75F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(51, 65, 85),
+                Location = new Point(18, 116),
+                Text = "Academic Term *"
+            };
+
+            cboEnrollSY = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = new Font("Segoe UI", 10.5F),
+                Location = new Point(20, 138),
+                Size = new Size(140, 27)
+            };
+            foreach (string sy in SchoolYear.Choices())
+                cboEnrollSY.Items.Add(sy);
+            cboEnrollSY.SelectionChangeCommitted += (s, e) => OnEnrollmentTermChanged();
+
+            cboEnrollSem = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = new Font("Segoe UI", 10.5F),
+                Location = new Point(170, 138),
+                Size = new Size(140, 27)
+            };
+            cboEnrollSem.Items.AddRange(new object[] { "1st Semester", "2nd Semester", "Summer" });
+            cboEnrollSem.SelectionChangeCommitted += (s, e) => OnEnrollmentTermChanged();
+
+            pnlForm.Controls.Add(lblEnrollTerm);
+            pnlForm.Controls.Add(cboEnrollSY);
+            pnlForm.Controls.Add(cboEnrollSem);
+
+            lblSection.Text = "Filter Classes by Section";
+            lblSection.Location = new Point(18, 176);
+            cboSection.Location = new Point(20, 198);
+
+            lblStatus.Location = new Point(18, 238);
+            cboStatus.Location = new Point(20, 260);
+            lblSummary.Location = new Point(18, 300);
+            lblRequired.Location = new Point(18, 328);
+            btnEnroll.Location = new Point(20, 354);
+            btnUpdate.Location = new Point(170, 354);
+            btnDelete.Location = new Point(20, 400);
+            btnClear.Location = new Point(170, 400);
         }
 
         private void SetupFilters()
@@ -86,117 +148,124 @@ namespace SUBAY.Forms_Transactions
             cboStudent.SelectedIndex = -1;
         }
 
-        private void LoadSectionDropdown(int programId, int keepSectionId)
+        private void LoadSectionFilterDropdown(string schoolYear, string semester)
         {
             DataTable sections = DatabaseHelper.ExecuteQuery(
-                "SELECT sec.SectionID, sec.SchoolYear, sec.Semester, sec.MaxCapacity, " +
-                "       p.ProgramCode + ' ' + sec.SectionName + " +
-                "       ' (' + sec.SchoolYear + ', ' + sec.Semester + ')' AS Display " +
+                "SELECT sec.SectionID, " +
+                "       p.ProgramCode + ' ' + sec.SectionName + ' (' + p.ProgramName + ')' AS Display " +
                 "FROM Sections sec INNER JOIN Programs p ON sec.ProgramID = p.ProgramID " +
-                "WHERE sec.ProgramID = @ProgramID OR sec.SectionID = @Keep " +
-                "ORDER BY sec.SchoolYear DESC, sec.Semester, sec.SectionName",
+                "WHERE sec.SchoolYear = @SY AND sec.Semester = @Sem " +
+                "ORDER BY p.ProgramCode, sec.YearLevel, sec.SectionName",
                 new[]
                 {
-                    new SqlParameter("@ProgramID", programId),
-                    new SqlParameter("@Keep", keepSectionId)
+                    new SqlParameter("@SY", schoolYear ?? ""),
+                    new SqlParameter("@Sem", semester ?? "")
                 });
 
-            cboSection.DataSource = sections;
-            cboSection.DisplayMember = "Display";
-            cboSection.ValueMember = "SectionID";
-            cboSection.SelectedIndex = -1;
+            AppTheme.BindAllOption(cboSection, sections, "SectionID", "Display", "All Sections (Any Program)");
         }
 
         private void cboStudent_SelectionChangeCommitted(object sender, EventArgs e)
         {
-            DataRowView student = cboStudent.SelectedItem as DataRowView;
-            if (student == null) return;
-
-            LoadSectionDropdown(Convert.ToInt32(student["ProgramID"]), 0);
-            ShowSectionInfo();
-            LoadClasses(0, 0);
-
-            if (cboSection.Items.Count == 0)
-                lblTerm.Text = "No sections yet for this student's program.";
+            // No home section required in per-subject enrollment mode.
         }
 
         private void cboSection_SelectionChangeCommitted(object sender, EventArgs e)
         {
-            ShowSectionInfo();
-            LoadClasses(SelectedSectionId(), selectedEnrollmentId);
+            ApplySectionFilterToClasses();
         }
 
-        private void ShowSectionInfo()
+        private void OnEnrollmentTermChanged()
         {
-            DataRowView section = cboSection.SelectedItem as DataRowView;
-            if (section == null)
-            {
-                lblTerm.Text = "Term: -";
-                lblSlots.Text = "Slots used: -";
-                return;
-            }
-
-            lblTerm.Text = "Term: " + section["SchoolYear"] + "  •  " + section["Semester"];
-
-            object used = DatabaseHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM Enrollments WHERE SectionID = @SectionID AND EnrollmentStatus = 'Enrolled'",
-                new[] { new SqlParameter("@SectionID", Convert.ToInt32(section["SectionID"])) });
-
-            lblSlots.Text = "Slots used: " + Convert.ToInt32(used ?? 0) + " / " + section["MaxCapacity"];
+            string sy = cboEnrollSY.SelectedItem != null ? cboEnrollSY.SelectedItem.ToString() : ActiveTerm.SchoolYear;
+            string sem = cboEnrollSem.SelectedItem != null ? cboEnrollSem.SelectedItem.ToString() : ActiveTerm.Semester;
+            LoadSectionFilterDropdown(sy, sem);
+            LoadClassesForTerm(sy, sem, selectedEnrollmentId);
         }
 
-        private void LoadClasses(int sectionId, int enrollmentId)
+        private void LoadClassesForTerm(string schoolYear, string semester, int enrollmentId)
         {
-            string query =
-                "SELECT CAST(CASE WHEN @EnrollmentID = 0 THEN 1 " +
-                "                 WHEN EXISTS (SELECT 1 FROM EnrollmentDetails d " +
-                "                              WHERE d.EnrollmentID = @EnrollmentID AND d.ScheduleID = cs.ScheduleID) THEN 1 " +
-                "                 ELSE 0 END AS BIT) AS [Take], " +
-                "       cs.ScheduleID, cs.SubjectID, cs.TimeStart, cs.TimeEnd, " +
-                "       sub.SubjectCode AS [Subject], sub.SubjectTitle AS [Title], sub.Units, " +
-                "       cs.DayOfWeek AS [Day], " +
-                "       FORMAT(CAST(cs.TimeStart AS DATETIME), 'hh:mm tt') + ' - ' + " +
-                "       FORMAT(CAST(cs.TimeEnd AS DATETIME), 'hh:mm tt') AS [Time], " +
-                "       cs.Room, " +
-                "       i.LastName + ', ' + i.FirstName AS [Instructor] " +
-                "FROM ClassSchedules cs " +
-                "INNER JOIN Subjects sub  ON cs.SubjectID = sub.SubjectID " +
-                "INNER JOIN Instructors i ON cs.InstructorID = i.InstructorID " +
-                "WHERE cs.SectionID = @SectionID " +
-                "ORDER BY CASE cs.DayOfWeek WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3 " +
-                "                           WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 ELSE 6 END, cs.TimeStart";
-
-            dgvClasses.DataSource = DatabaseHelper.ExecuteQuery(query, new[]
+            loadingTermClasses = true;
+            try
             {
-                new SqlParameter("@SectionID", sectionId),
-                new SqlParameter("@EnrollmentID", enrollmentId)
-            });
+                string query =
+                    "SELECT CAST(CASE WHEN @EnrollmentID > 0 AND EXISTS ( " +
+                    "            SELECT 1 FROM EnrollmentDetails d " +
+                    "            WHERE d.EnrollmentID = @EnrollmentID AND d.ScheduleID = cs.ScheduleID) THEN 1 " +
+                    "            ELSE 0 END AS BIT) AS [Take], " +
+                    "       cs.ScheduleID, cs.SubjectID, cs.SectionID, cs.TimeStart, cs.TimeEnd, " +
+                    "       sec.MaxCapacity, " +
+                    "       (SELECT COUNT(DISTINCT e2.StudentID) " +
+                    "        FROM EnrollmentDetails d2 " +
+                    "        INNER JOIN Enrollments e2 ON d2.EnrollmentID = e2.EnrollmentID " +
+                    "        WHERE d2.ScheduleID = cs.ScheduleID AND e2.EnrollmentStatus = 'Enrolled' " +
+                    "          AND e2.EnrollmentID <> @EnrollmentID) AS [UsedSlots], " +
+                    "       p.ProgramCode + ' ' + sec.SectionName AS [Section], " +
+                    "       sub.SubjectCode AS [Subject], sub.SubjectTitle AS [Title], sub.Units, " +
+                    "       cs.DayOfWeek AS [Day], " +
+                    "       FORMAT(CAST(cs.TimeStart AS DATETIME), 'hh:mm tt') + ' - ' + " +
+                    "       FORMAT(CAST(cs.TimeEnd AS DATETIME), 'hh:mm tt') AS [Time], " +
+                    "       cs.Room, " +
+                    "       i.LastName + ', ' + i.FirstName AS [Instructor] " +
+                    "FROM ClassSchedules cs " +
+                    "INNER JOIN Sections sec  ON cs.SectionID = sec.SectionID " +
+                    "INNER JOIN Programs p    ON sec.ProgramID = p.ProgramID " +
+                    "INNER JOIN Subjects sub  ON cs.SubjectID = sub.SubjectID " +
+                    "INNER JOIN Instructors i ON cs.InstructorID = i.InstructorID " +
+                    "WHERE sec.SchoolYear = @SY AND sec.Semester = @Sem " +
+                    "ORDER BY p.ProgramCode, sec.SectionName, sub.SubjectCode, " +
+                    "         CASE cs.DayOfWeek WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3 " +
+                    "                           WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 ELSE 6 END, cs.TimeStart";
 
-            foreach (string col in new[] { "ScheduleID", "SubjectID", "TimeStart", "TimeEnd" })
-                if (dgvClasses.Columns.Contains(col))
-                    dgvClasses.Columns[col].Visible = false;
+                termClassesTable = DatabaseHelper.ExecuteQuery(query, new[]
+                {
+                    new SqlParameter("@EnrollmentID", enrollmentId),
+                    new SqlParameter("@SY", schoolYear ?? ""),
+                    new SqlParameter("@Sem", semester ?? "")
+                });
 
-            if (dgvClasses.Columns.Contains("Take"))
-            {
-                foreach (DataGridViewColumn col in dgvClasses.Columns)
-                    col.ReadOnly = col.Name != "Take";
+                dgvClasses.DataSource = termClassesTable;
 
-                dgvClasses.Columns["Take"].FillWeight = 40;
-                dgvClasses.Columns["Subject"].FillWeight = 70;
-                dgvClasses.Columns["Title"].FillWeight = 140;
-                dgvClasses.Columns["Units"].FillWeight = 45;
-                dgvClasses.Columns["Day"].FillWeight = 75;
-                dgvClasses.Columns["Time"].FillWeight = 130;
-                dgvClasses.Columns["Room"].FillWeight = 55;
-                dgvClasses.Columns["Instructor"].FillWeight = 100;
+                foreach (string col in new[] { "ScheduleID", "SubjectID", "SectionID", "TimeStart", "TimeEnd", "MaxCapacity", "UsedSlots" })
+                    if (dgvClasses.Columns.Contains(col))
+                        dgvClasses.Columns[col].Visible = false;
+
+                if (dgvClasses.Columns.Contains("Take"))
+                {
+                    foreach (DataGridViewColumn col in dgvClasses.Columns)
+                        col.ReadOnly = col.Name != "Take";
+
+                    dgvClasses.Columns["Take"].FillWeight = 36;
+                    dgvClasses.Columns["Section"].FillWeight = 75;
+                    dgvClasses.Columns["Subject"].FillWeight = 65;
+                    dgvClasses.Columns["Title"].FillWeight = 130;
+                    dgvClasses.Columns["Units"].FillWeight = 42;
+                    dgvClasses.Columns["Day"].FillWeight = 70;
+                    dgvClasses.Columns["Time"].FillWeight = 120;
+                    dgvClasses.Columns["Room"].FillWeight = 55;
+                    dgvClasses.Columns["Instructor"].FillWeight = 95;
+                }
+
+                ApplySectionFilterToClasses();
+                UpdateSummary();
             }
+            finally
+            {
+                loadingTermClasses = false;
+            }
+        }
 
-            if (sectionId != 0 && dgvClasses.Rows.Count == 0)
-                lblClassesTitle.Text = "Classes in Section  (none yet - add them in Class Schedules first)";
+        private void ApplySectionFilterToClasses()
+        {
+            if (termClassesTable == null) return;
+
+            int secId = AppTheme.SelectedIntValue(cboSection);
+            termClassesTable.DefaultView.RowFilter = secId == 0 ? "" : "SectionID = " + secId;
+
+            if (termClassesTable.DefaultView.Count == 0)
+                lblClassesTitle.Text = "Available Classes  (no schedules found for this term/filter)";
             else
-                lblClassesTitle.Text = "Classes in Section  (tick the classes to take)";
-
-            UpdateSummary();
+                lblClassesTitle.Text = "Available Classes  (tick subjects to enroll across any section)";
         }
 
         private void dgvClasses_CurrentCellDirtyStateChanged(object sender, EventArgs e)
@@ -207,7 +276,8 @@ namespace SUBAY.Forms_Transactions
 
         private void dgvClasses_CellValueChanged(object sender, DataGridViewCellEventArgs e)
         {
-            UpdateSummary();
+            if (!loadingTermClasses)
+                UpdateSummary();
         }
 
         private void dgvClasses_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
@@ -218,10 +288,9 @@ namespace SUBAY.Forms_Transactions
         private List<DataRow> CheckedClasses()
         {
             List<DataRow> result = new List<DataRow>();
-            DataTable table = dgvClasses.DataSource as DataTable;
-            if (table == null || !table.Columns.Contains("Take")) return result;
+            if (termClassesTable == null || !termClassesTable.Columns.Contains("Take")) return result;
 
-            foreach (DataRow row in table.Rows)
+            foreach (DataRow row in termClassesTable.Rows)
                 if (row["Take"] != DBNull.Value && Convert.ToBoolean(row["Take"]))
                     result.Add(row);
             return result;
@@ -250,10 +319,16 @@ namespace SUBAY.Forms_Transactions
             int filterSectionId = AppTheme.SelectedIntValue(cboFilterSection);
 
             string query =
-                "SELECT e.EnrollmentID, e.StudentID, e.SectionID, " +
+                "SELECT e.EnrollmentID, e.StudentID, " +
                 "       s.StudentNo AS [Student No], " +
                 "       s.LastName + ', ' + s.FirstName AS [Student], " +
-                "       p.ProgramCode + ' ' + sec.SectionName AS [Section], " +
+                "       ISNULL(STUFF((SELECT DISTINCT ', ' + p2.ProgramCode + ' ' + sec2.SectionName " +
+                "                     FROM EnrollmentDetails d2 " +
+                "                     INNER JOIN ClassSchedules cs2 ON d2.ScheduleID = cs2.ScheduleID " +
+                "                     INNER JOIN Sections sec2 ON cs2.SectionID = sec2.SectionID " +
+                "                     INNER JOIN Programs p2 ON sec2.ProgramID = p2.ProgramID " +
+                "                     WHERE d2.EnrollmentID = e.EnrollmentID " +
+                "                     FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, ''), '-') AS [Sections], " +
                 "       e.SchoolYear AS [School Year], e.Semester, " +
                 "       (SELECT COUNT(DISTINCT cs.SubjectID) FROM EnrollmentDetails d " +
                 "          INNER JOIN ClassSchedules cs ON d.ScheduleID = cs.ScheduleID " +
@@ -265,16 +340,22 @@ namespace SUBAY.Forms_Transactions
                 "       e.EnrollmentStatus AS [Status], " +
                 "       CONVERT(VARCHAR(10), e.DateEnrolled, 120) AS [Date Enrolled] " +
                 "FROM Enrollments e " +
-                "INNER JOIN Students s   ON e.StudentID = s.StudentID " +
-                "INNER JOIN Sections sec ON e.SectionID = sec.SectionID " +
-                "INNER JOIN Programs p   ON sec.ProgramID = p.ProgramID " +
+                "INNER JOIN Students s ON e.StudentID = s.StudentID " +
                 "WHERE (@Status = '' OR e.EnrollmentStatus = @Status) " +
                 "  AND (@SchoolYear = '' OR e.SchoolYear = @SchoolYear) " +
                 "  AND (@Semester = '' OR e.Semester = @Semester) " +
-                "  AND (@SectionID = 0 OR e.SectionID = @SectionID) " +
+                "  AND (@SectionID = 0 OR EXISTS ( " +
+                "       SELECT 1 FROM EnrollmentDetails d3 " +
+                "       INNER JOIN ClassSchedules cs3 ON d3.ScheduleID = cs3.ScheduleID " +
+                "       WHERE d3.EnrollmentID = e.EnrollmentID AND cs3.SectionID = @SectionID)) " +
                 "  AND (@Search = '' OR s.StudentNo LIKE @Like OR s.LastName LIKE @Like " +
-                "       OR s.FirstName LIKE @Like OR sec.SectionName LIKE @Like " +
-                "       OR p.ProgramCode LIKE @Like OR e.SchoolYear LIKE @Like) " +
+                "       OR s.FirstName LIKE @Like OR e.SchoolYear LIKE @Like " +
+                "       OR EXISTS (SELECT 1 FROM EnrollmentDetails d4 " +
+                "                  INNER JOIN ClassSchedules cs4 ON d4.ScheduleID = cs4.ScheduleID " +
+                "                  INNER JOIN Sections sec4 ON cs4.SectionID = sec4.SectionID " +
+                "                  INNER JOIN Programs p4 ON sec4.ProgramID = p4.ProgramID " +
+                "                  WHERE d4.EnrollmentID = e.EnrollmentID " +
+                "                    AND (sec4.SectionName LIKE @Like OR p4.ProgramCode LIKE @Like))) " +
                 "ORDER BY e.SchoolYear DESC, e.Semester DESC, s.LastName, s.FirstName";
 
             dgvEnrollments.DataSource = DatabaseHelper.ExecuteQuery(query, new[]
@@ -287,7 +368,7 @@ namespace SUBAY.Forms_Transactions
                 new SqlParameter("@Like", "%" + search + "%")
             });
 
-            foreach (string col in new[] { "EnrollmentID", "StudentID", "SectionID" })
+            foreach (string col in new[] { "EnrollmentID", "StudentID" })
                 if (dgvEnrollments.Columns.Contains(col))
                     dgvEnrollments.Columns[col].Visible = false;
 
@@ -295,9 +376,9 @@ namespace SUBAY.Forms_Transactions
             {
                 dgvEnrollments.Columns["Student No"].FillWeight = 85;
                 dgvEnrollments.Columns["Student"].FillWeight = 130;
-                dgvEnrollments.Columns["Section"].FillWeight = 85;
+                dgvEnrollments.Columns["Sections"].FillWeight = 95;
                 dgvEnrollments.Columns["School Year"].FillWeight = 80;
-                dgvEnrollments.Columns["Semester"].FillWeight = 95;
+                dgvEnrollments.Columns["Semester"].FillWeight = 90;
                 dgvEnrollments.Columns["Subjects"].FillWeight = 60;
                 dgvEnrollments.Columns["Units"].FillWeight = 50;
                 dgvEnrollments.Columns["Status"].FillWeight = 70;
@@ -329,19 +410,19 @@ namespace SUBAY.Forms_Transactions
             DataGridViewRow row = dgvEnrollments.Rows[e.RowIndex];
             selectedEnrollmentId = Convert.ToInt32(row.Cells["EnrollmentID"].Value);
             int studentId = Convert.ToInt32(row.Cells["StudentID"].Value);
-            int sectionId = Convert.ToInt32(row.Cells["SectionID"].Value);
+            string sy = row.Cells["School Year"].Value.ToString();
+            string sem = row.Cells["Semester"].Value.ToString();
 
             cboStudent.SelectedValue = studentId;
-            DataRowView student = cboStudent.SelectedItem as DataRowView;
-            int programId = student == null ? 0 : Convert.ToInt32(student["ProgramID"]);
+            if (!cboEnrollSY.Items.Contains(sy))
+                cboEnrollSY.Items.Add(sy);
+            cboEnrollSY.SelectedItem = sy;
+            cboEnrollSem.SelectedItem = sem;
 
-            LoadSectionDropdown(programId, sectionId);
-            cboSection.SelectedValue = sectionId;
-            ShowSectionInfo();
-            LoadClasses(sectionId, selectedEnrollmentId);
+            LoadSectionFilterDropdown(sy, sem);
+            LoadClassesForTerm(sy, sem, selectedEnrollmentId);
 
             cboStatus.SelectedItem = row.Cells["Status"].Value.ToString();
-
             SetEditMode(true);
         }
 
@@ -359,7 +440,7 @@ namespace SUBAY.Forms_Transactions
                 {
                     SqlCommand header = new SqlCommand(
                         "INSERT INTO Enrollments (StudentID, SectionID, SchoolYear, Semester, EnrollmentStatus) " +
-                        "VALUES (@StudentID, @SectionID, @SchoolYear, @Semester, @Status); " +
+                        "VALUES (@StudentID, NULL, @SchoolYear, @Semester, @Status); " +
                         "SELECT CAST(SCOPE_IDENTITY() AS INT);", conn, tx);
                     header.Parameters.AddRange(HeaderParameters());
                     int newId = (int)header.ExecuteScalar();
@@ -377,7 +458,7 @@ namespace SUBAY.Forms_Transactions
             }
 
             MessageBox.Show("Student enrolled successfully.\n\n" + cboStudent.Text + "\n" +
-                            cboSection.Text + "\n" + lblSummary.Text,
+                            cboEnrollSY.Text + " • " + cboEnrollSem.Text + "\n" + lblSummary.Text,
                 "SUBAY", MessageBoxButtons.OK, MessageBoxIcon.Information);
             AfterSave();
         }
@@ -405,7 +486,7 @@ namespace SUBAY.Forms_Transactions
                 try
                 {
                     SqlCommand header = new SqlCommand(
-                        "UPDATE Enrollments SET SectionID = @SectionID, SchoolYear = @SchoolYear, " +
+                        "UPDATE Enrollments SET SectionID = NULL, SchoolYear = @SchoolYear, " +
                         "       Semester = @Semester, EnrollmentStatus = @Status " +
                         "WHERE EnrollmentID = @ID", conn, tx);
                     header.Parameters.AddRange(HeaderParameters());
@@ -454,7 +535,7 @@ namespace SUBAY.Forms_Transactions
             }
 
             if (MessageBox.Show("Delete this enrollment and all its classes?\n\n" +
-                                cboStudent.Text + "\n" + cboSection.Text,
+                                cboStudent.Text + "\n" + cboEnrollSY.Text + " • " + cboEnrollSem.Text,
                     "SUBAY - Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                 return;
 
@@ -485,19 +566,28 @@ namespace SUBAY.Forms_Transactions
                 return Warn("This student is " + academicStatus + " and can't be enrolled.\n" +
                             "Change the student's Academic Status in the Students screen first.", cboStudent);
 
-            DataRowView section = cboSection.SelectedItem as DataRowView;
-            if (section == null)
-                return Warn("Please choose a Section.", cboSection);
+            if (cboEnrollSY.SelectedItem == null || cboEnrollSem.SelectedItem == null)
+                return Warn("Please choose an Academic Term.", cboEnrollSY);
 
             if (cboStatus.SelectedIndex < 0)
                 return Warn("Please choose a Status.", cboStatus);
 
             List<DataRow> picked = CheckedClasses();
-            if (dgvClasses.Rows.Count == 0)
-                return Warn("This section has no classes yet.\nAdd them in the Class Schedules screen first.", cboSection);
+            if (termClassesTable == null || termClassesTable.Rows.Count == 0)
+                return Warn("No classes are scheduled for " + cboEnrollSY.Text + " (" + cboEnrollSem.Text + ").\nAdd them in Class Schedules first.", cboEnrollSY);
             if (picked.Count == 0)
                 return Warn("Please tick at least one class on the right.", dgvClasses);
 
+            // Prevent enrolling in the same subject twice across different sections
+            HashSet<int> seenSubjects = new HashSet<int>();
+            foreach (DataRow r in picked)
+            {
+                int subId = Convert.ToInt32(r["SubjectID"]);
+                if (!seenSubjects.Add(subId))
+                    return Warn("You ticked " + r["Subject"] + " more than once.\nUntick duplicate schedules for the same subject.", dgvClasses);
+            }
+
+            // Check time conflicts across all selected classes
             for (int i = 0; i < picked.Count; i++)
             {
                 for (int j = i + 1; j < picked.Count; j++)
@@ -509,15 +599,26 @@ namespace SUBAY.Forms_Transactions
                     TimeSpan bStart = (TimeSpan)b["TimeStart"], bEnd = (TimeSpan)b["TimeEnd"];
                     if (aStart < bEnd && aEnd > bStart)
                         return Warn("Time conflict between the ticked classes:\n\n" +
-                                    a["Subject"] + "  " + a["Day"] + " " + a["Time"] + "\n" +
-                                    b["Subject"] + "  " + b["Day"] + " " + b["Time"] + "\n\n" +
+                                    a["Subject"] + " (" + a["Section"] + ")  " + a["Day"] + " " + a["Time"] + "\n" +
+                                    b["Subject"] + " (" + b["Section"] + ")  " + b["Day"] + " " + b["Time"] + "\n\n" +
                                     "Untick one of them.", dgvClasses);
                 }
             }
 
-            int studentId = Convert.ToInt32(student["StudentID"]);
-            int sectionId = Convert.ToInt32(section["SectionID"]);
+            // Check per-class section capacity when Enrolled
+            if (cboStatus.SelectedItem.ToString() == "Enrolled")
+            {
+                foreach (DataRow r in picked)
+                {
+                    int used = Convert.ToInt32(r["UsedSlots"]);
+                    int max = Convert.ToInt32(r["MaxCapacity"]);
+                    if (used >= max)
+                        return Warn("Class " + r["Subject"] + " (" + r["Section"] + ") is FULL (" + used + " / " + max + ").\n" +
+                                    "Choose another section or raise its Max Capacity in Sections.", dgvClasses);
+                }
+            }
 
+            int studentId = Convert.ToInt32(student["StudentID"]);
             object duplicate = DatabaseHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM Enrollments " +
                 "WHERE StudentID = @StudentID AND SchoolYear = @SchoolYear AND Semester = @Semester " +
@@ -525,29 +626,13 @@ namespace SUBAY.Forms_Transactions
                 new[]
                 {
                     new SqlParameter("@StudentID", studentId),
-                    new SqlParameter("@SchoolYear", section["SchoolYear"].ToString()),
-                    new SqlParameter("@Semester", section["Semester"].ToString()),
+                    new SqlParameter("@SchoolYear", cboEnrollSY.SelectedItem.ToString()),
+                    new SqlParameter("@Semester", cboEnrollSem.SelectedItem.ToString()),
                     new SqlParameter("@ID", selectedEnrollmentId)
                 });
             if (Convert.ToInt32(duplicate ?? 0) > 0)
-                return Warn("This student is already enrolled for " + section["SchoolYear"] + ", " +
-                            section["Semester"] + ".\nFind that enrollment in the list and edit it instead.", cboSection);
-
-            if (cboStatus.SelectedItem.ToString() == "Enrolled")
-            {
-                object used = DatabaseHelper.ExecuteScalar(
-                    "SELECT COUNT(*) FROM Enrollments " +
-                    "WHERE SectionID = @SectionID AND EnrollmentStatus = 'Enrolled' AND EnrollmentID <> @ID",
-                    new[]
-                    {
-                        new SqlParameter("@SectionID", sectionId),
-                        new SqlParameter("@ID", selectedEnrollmentId)
-                    });
-                int max = Convert.ToInt32(section["MaxCapacity"]);
-                if (Convert.ToInt32(used ?? 0) >= max)
-                    return Warn("This section is FULL (" + max + " / " + max + ").\n" +
-                                "Choose another section, or raise its Max Capacity in the Sections screen.", cboSection);
-            }
+                return Warn("This student already has an enrollment for " + cboEnrollSY.Text + ", " +
+                            cboEnrollSem.Text + ".\nFind that enrollment in the list and edit it instead.", cboEnrollSY);
 
             return true;
         }
@@ -566,11 +651,6 @@ namespace SUBAY.Forms_Transactions
                 "SUBAY - SQL Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
-        private int SelectedSectionId()
-        {
-            return cboSection.SelectedValue == null ? 0 : Convert.ToInt32(cboSection.SelectedValue);
-        }
-
         private List<int> CheckedScheduleIds()
         {
             List<int> ids = new List<int>();
@@ -581,14 +661,12 @@ namespace SUBAY.Forms_Transactions
 
         private SqlParameter[] HeaderParameters()
         {
-            DataRowView section = (DataRowView)cboSection.SelectedItem;
             return new[]
             {
                 new SqlParameter("@ID", selectedEnrollmentId),
                 new SqlParameter("@StudentID", Convert.ToInt32(cboStudent.SelectedValue)),
-                new SqlParameter("@SectionID", Convert.ToInt32(section["SectionID"])),
-                new SqlParameter("@SchoolYear", section["SchoolYear"].ToString()),
-                new SqlParameter("@Semester", section["Semester"].ToString()),
+                new SqlParameter("@SchoolYear", cboEnrollSY.SelectedItem.ToString()),
+                new SqlParameter("@Semester", cboEnrollSem.SelectedItem.ToString()),
                 new SqlParameter("@Status", cboStatus.SelectedItem.ToString())
             };
         }
@@ -651,10 +729,15 @@ namespace SUBAY.Forms_Transactions
         {
             selectedEnrollmentId = 0;
             cboStudent.SelectedIndex = -1;
-            cboSection.DataSource = null;
-            cboSection.Items.Clear();
-            ShowSectionInfo();
-            LoadClasses(0, 0);
+
+            if (!cboEnrollSY.Items.Contains(ActiveTerm.SchoolYear))
+                cboEnrollSY.Items.Add(ActiveTerm.SchoolYear);
+            cboEnrollSY.SelectedItem = ActiveTerm.SchoolYear;
+            cboEnrollSem.SelectedItem = ActiveTerm.Semester;
+
+            LoadSectionFilterDropdown(ActiveTerm.SchoolYear, ActiveTerm.Semester);
+            LoadClassesForTerm(ActiveTerm.SchoolYear, ActiveTerm.Semester, 0);
+
             cboStatus.SelectedIndex = 0;
             dgvEnrollments.ClearSelection();
             SetEditMode(false);
@@ -668,6 +751,8 @@ namespace SUBAY.Forms_Transactions
             AppTheme.SetButtonEnabled(btnDelete, editing, AppTheme.ButtonDelete);
 
             cboStudent.Enabled = !editing;
+            cboEnrollSY.Enabled = !editing;
+            cboEnrollSem.Enabled = !editing;
             lblFormTitle.Text = editing ? "Edit Enrollment" : "New Enrollment";
             AppTheme.UpdateFormModeBadge(pnlForm, lblFormTitle, editing);
         }

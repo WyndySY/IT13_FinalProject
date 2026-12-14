@@ -90,8 +90,11 @@ namespace SUBAY.Forms_Core
                 "       CASE sec.YearLevel WHEN 1 THEN 'st' WHEN 2 THEN 'nd' WHEN 3 THEN 'rd' ELSE 'th' END " +
                 "       + ' Year' AS [Year], " +
                 "       sec.SchoolYear AS [School Year], sec.Semester, " +
-                "       CAST((SELECT COUNT(*) FROM Enrollments e " +
-                "             WHERE e.SectionID = sec.SectionID AND e.EnrollmentStatus = 'Enrolled') AS VARCHAR(10)) " +
+                "       CAST((SELECT COUNT(DISTINCT e.StudentID) " +
+                "             FROM EnrollmentDetails d " +
+                "             INNER JOIN ClassSchedules cs ON d.ScheduleID = cs.ScheduleID " +
+                "             INNER JOIN Enrollments e ON d.EnrollmentID = e.EnrollmentID " +
+                "             WHERE cs.SectionID = sec.SectionID AND e.EnrollmentStatus = 'Enrolled') AS VARCHAR(10)) " +
                 "       + ' / ' + CAST(sec.MaxCapacity AS VARCHAR(10)) AS [Students] " +
                 "FROM Sections sec " +
                 "INNER JOIN Programs p ON sec.ProgramID = p.ProgramID " +
@@ -309,8 +312,10 @@ namespace SUBAY.Forms_Core
             txtSectionName.Clear();
             cboProgram.SelectedIndex = -1;
             cboYearLevel.SelectedIndex = 0;
-            cboSemester.SelectedIndex = 0;
-            cboSchoolYear.SelectedItem = SchoolYear.Current();
+            cboSemester.SelectedItem = ActiveTerm.Semester;
+            if (!cboSchoolYear.Items.Contains(ActiveTerm.SchoolYear))
+                cboSchoolYear.Items.Add(ActiveTerm.SchoolYear);
+            cboSchoolYear.SelectedItem = ActiveTerm.SchoolYear;
             nudCapacity.Value = 40;
             dgvSections.ClearSelection();
             SetEditMode(false);

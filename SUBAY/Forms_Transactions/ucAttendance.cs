@@ -65,11 +65,13 @@ namespace SUBAY.Forms_Transactions
             cboFilterSchoolYear.Items.Add("All Years");
             foreach (string sy in SchoolYear.Choices())
                 cboFilterSchoolYear.Items.Add(sy);
-            cboFilterSchoolYear.SelectedIndex = 0;
+            if (!cboFilterSchoolYear.Items.Contains(ActiveTerm.SchoolYear))
+                cboFilterSchoolYear.Items.Add(ActiveTerm.SchoolYear);
+            cboFilterSchoolYear.SelectedItem = ActiveTerm.SchoolYear;
 
             cboFilterSemester = AppTheme.AddFilterDropdown(bar, "Semester:", 118, 145, (s, e) => OnTermFilterChanged());
             cboFilterSemester.Items.AddRange(new object[] { "All Semesters", "1st Semester", "2nd Semester", "Summer" });
-            cboFilterSemester.SelectedIndex = 0;
+            cboFilterSemester.SelectedItem = ActiveTerm.Semester;
         }
 
         private void OnTermFilterChanged()
@@ -115,10 +117,20 @@ namespace SUBAY.Forms_Transactions
 
         private void LoadClassDropdown()
         {
+            if (CurrentUser.IsInstructor && !CurrentUser.InstructorID.HasValue)
+            {
+                cboClass.DataSource = null;
+                cboClass.Items.Clear();
+                lblInfo.Text = "Your account is not linked to an Instructor profile yet. Contact an Admin.";
+                return;
+            }
+
             string filterSY = cboFilterSchoolYear != null && cboFilterSchoolYear.SelectedIndex > 0
                 ? cboFilterSchoolYear.SelectedItem.ToString() : "";
             string filterSem = cboFilterSemester != null && cboFilterSemester.SelectedIndex > 0
                 ? cboFilterSemester.SelectedItem.ToString() : "";
+            int instructorId = CurrentUser.IsInstructor && CurrentUser.InstructorID.HasValue
+                ? CurrentUser.InstructorID.Value : 0;
 
             DataTable classes = DatabaseHelper.ExecuteQuery(
                 "SELECT cs.ScheduleID, cs.DayOfWeek, " +
@@ -132,13 +144,15 @@ namespace SUBAY.Forms_Transactions
                 "INNER JOIN Subjects sub  ON cs.SubjectID = sub.SubjectID " +
                 "WHERE (@SchoolYear = '' OR sec.SchoolYear = @SchoolYear) " +
                 "  AND (@Semester = '' OR sec.Semester = @Semester) " +
+                "  AND (@InstructorID = 0 OR cs.InstructorID = @InstructorID) " +
                 "ORDER BY sec.SchoolYear DESC, sec.Semester, sub.SubjectCode, p.ProgramCode, sec.SectionName, " +
                 "         CASE cs.DayOfWeek WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3 " +
                 "                           WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 ELSE 6 END, cs.TimeStart",
                 new[]
                 {
                     new SqlParameter("@SchoolYear", filterSY),
-                    new SqlParameter("@Semester", filterSem)
+                    new SqlParameter("@Semester", filterSem),
+                    new SqlParameter("@InstructorID", instructorId)
                 });
 
             cboClass.DataSource = classes;

@@ -144,9 +144,12 @@ namespace SUBAY.Forms_Core
 
         private void LoadDashboardData()
         {
-            string sy = SchoolYear.Current();
+            string sy = ActiveTerm.SchoolYear;
+            string sem = ActiveTerm.Semester;
 
-            lblRecentBadge.Text = "SY " + sy;
+            lblRecentBadge.Text = ActiveTerm.Label;
+            lblRecentBadge.Size = new Size(195, 24);
+            lblRecentBadge.Location = new Point(pnlRecent.ClientSize.Width - lblRecentBadge.Width - 16, 18);
             lblRecentBadge.BackColor = Color.FromArgb(219, 234, 254);
             lblRecentBadge.ForeColor = Color.FromArgb(29, 78, 216);
 
@@ -154,8 +157,12 @@ namespace SUBAY.Forms_Core
             lblInstructorsValue.Text = ScalarCount("SELECT COUNT(*) FROM Instructors WHERE Status = 'Active'");
             lblProgramsValue.Text = ScalarCount("SELECT COUNT(*) FROM Programs WHERE Status = 'Active'");
             lblEnrolledValue.Text = ScalarCount(
-                "SELECT COUNT(*) FROM Enrollments WHERE SchoolYear = @SY AND EnrollmentStatus = 'Enrolled'",
-                new[] { new SqlParameter("@SY", sy) });
+                "SELECT COUNT(*) FROM Enrollments WHERE SchoolYear = @SY AND Semester = @Sem AND EnrollmentStatus = 'Enrolled'",
+                new[]
+                {
+                    new SqlParameter("@SY", sy),
+                    new SqlParameter("@Sem", sem)
+                });
 
             string query =
                 "SELECT TOP 10 " +

@@ -117,7 +117,7 @@ namespace SUBAY
                 // @Username is a "parameter". We NEVER glue user input directly
                 // into SQL text, because that allows "SQL injection" attacks.
                 string query =
-                    "SELECT UserID, Username, PasswordHash, FullName, Role, Status " +
+                    "SELECT UserID, Username, PasswordHash, FullName, Role, Status, InstructorID " +
                     "FROM Users WHERE Username = @Username";
 
                 SqlParameter[] parameters =
@@ -166,12 +166,17 @@ namespace SUBAY
                         });
                 }
 
+                int? instructorId = user["InstructorID"] == DBNull.Value
+                    ? (int?)null
+                    : Convert.ToInt32(user["InstructorID"]);
+
                 // ---- STEP 6: Success! Remember who logged in, then close ----
                 CurrentUser.SignIn(
                     userId,
                     user["Username"].ToString(),
                     user["FullName"].ToString(),
-                    user["Role"].ToString());
+                    user["Role"].ToString(),
+                    instructorId);
 
                 DialogResult = DialogResult.OK;   // tells Program.cs "login worked"
                 Close();

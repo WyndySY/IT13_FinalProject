@@ -25,8 +25,25 @@ namespace SUBAY.Forms_Core
                 pnlForm, pnlList, lblFormTitle,
                 txtSearch, "Search by username, full name, or role...",
                 dgvUsers, btnAdd, btnUpdate, btnDelete, btnClear);
+            LoadInstructorDropdown();
             ClearForm();
             LoadUsers();
+        }
+
+        private void LoadInstructorDropdown()
+        {
+            DataTable instructors = DatabaseHelper.ExecuteQuery(
+                "SELECT InstructorID, EmployeeNo + ' - ' + LastName + ', ' + FirstName AS Display " +
+                "FROM Instructors ORDER BY LastName, FirstName");
+            AppTheme.BindAllOption(cboLinkedInstructor, instructors, "InstructorID", "Display", "-- None (Not Linked) --");
+        }
+
+        private void cboRole_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            bool isInstructor = cboRole.Text == "Instructor";
+            cboLinkedInstructor.Enabled = isInstructor;
+            if (!isInstructor && cboLinkedInstructor.Items.Count > 0)
+                cboLinkedInstructor.SelectedIndex = 0;
         }
 
         private void LoadUsers()
@@ -34,11 +51,14 @@ namespace SUBAY.Forms_Core
             string search = txtSearch.Text.Trim();
 
             string query =
-                "SELECT UserID, Username, FullName AS [Full Name], Role, Status, " +
-                "       CONVERT(VARCHAR(10), CreatedAt, 120) AS [Created] " +
-                "FROM Users " +
-                "WHERE @Search = '' OR Username LIKE @Like OR FullName LIKE @Like OR Role LIKE @Like " +
-                "ORDER BY CASE Role WHEN 'Admin' THEN 1 WHEN 'Registrar' THEN 2 ELSE 3 END, Username";
+                "SELECT u.UserID, u.InstructorID, u.Username, u.FullName AS [Full Name], u.Role, " +
+                "       ISNULL(i.LastName + ', ' + i.FirstName, '-') AS [Linked Instructor], " +
+                "       u.Status, " +
+                "       CONVERT(VARCHAR(10), u.CreatedAt, 120) AS [Created] " +
+                "FROM Users u " +
+                "LEFT JOIN Instructors i ON u.InstructorID = i.InstructorID " +
+                "WHERE @Search = '' OR u.Username LIKE @Like OR u.FullName LIKE @Like OR u.Role LIKE @Like " +
+                "ORDER BY CASE u.Role WHEN 'Admin' THEN 1 WHEN 'Registrar' THEN 2 ELSE 3 END, u.Username";
 
             dgvUsers.DataSource = DatabaseHelper.ExecuteQuery(query, new[]
             {
@@ -46,14 +66,18 @@ namespace SUBAY.Forms_Core
                 new SqlParameter("@Like", "%" + search + "%")
             });
 
-            if (dgvUsers.Columns.Contains("UserID"))
+            foreach (string col in new[] { "UserID", "InstructorID" })
+                if (dgvUsers.Columns.Contains(col))
+                    dgvUsers.Columns[col].Visible = false;
+
+            if (dgvUsers.Columns.Contains("Username"))
             {
-                dgvUsers.Columns["UserID"].Visible = false;
-                dgvUsers.Columns["Username"].FillWeight = 90;
-                dgvUsers.Columns["Full Name"].FillWeight = 140;
-                dgvUsers.Columns["Role"].FillWeight = 75;
-                dgvUsers.Columns["Status"].FillWeight = 65;
-                dgvUsers.Columns["Created"].FillWeight = 75;
+                dgvUsers.Columns["Username"].FillWeight = 85;
+                dgvUsers.Columns["Full Name"].FillWeight = 125;
+                dgvUsers.Columns["Role"].FillWeight = 70;
+                dgvUsers.Columns["Linked Instructor"].FillWeight = 110;
+                dgvUsers.Columns["Status"].FillWeight = 60;
+                dgvUsers.Columns["Created"].FillWeight = 70;
             }
 
             lblCount.Text = dgvUsers.Rows.Count + " record(s)";
@@ -79,6 +103,11 @@ namespace SUBAY.Forms_Core
             txtFullName.Text = row.Cells["Full Name"].Value.ToString();
             cboRole.SelectedItem = row.Cells["Role"].Value.ToString();
             cboStatus.SelectedItem = row.Cells["Status"].Value.ToString();
+            object instVal = row.Cells["InstructorID"].Value;
+            if (cboRole.Text == "Instructor" && instVal != null && instVal != DBNull.Value)
+                cboLinkedInstructor.SelectedValue = Convert.ToInt32(instVal);
+            else if (cboLinkedInstructor.Items.Count > 0)
+                cboLinkedInstructor.SelectedIndex = 0;
             txtPassword.Clear();
             txtConfirm.Clear();
 
@@ -90,8 +119,8 @@ namespace SUBAY.Forms_Core
             if (!ValidateInput()) return;
 
             int rows = DatabaseHelper.ExecuteNonQuery(
-                "INSERT INTO Users (Username, PasswordHash, FullName, Role, Status) " +
-                "VALUES (@Username, @Password, @FullName, @Role, @Status)",
+                "INSERT INTO Users (Username, PasswordHash, FullName, Role, InstructorID, Status) " +
+                "VALUES (@Username, @Password, @FullName, @Role, @InstructorID, @Status)",
                 BuildParameters());
 
             if (rows > 0)
@@ -110,7 +139,8 @@ namespace SUBAY.Forms_Core
 
             bool changePassword = txtPassword.Text != "";
             string query =
-                "UPDATE Users SET Username = @Username, FullName = @FullName, Role = @Role, Status = @Status" +
+                "UPDATE Users SET Username = @Username, FullName = @FullName, Role = @Role, " +
+                "       InstructorID = @InstructorID, Status = @Status" +
                 (changePassword ? ", PasswordHash = @Password" : "") +
                 " WHERE UserID = @ID";
 
@@ -118,7 +148,11 @@ namespace SUBAY.Forms_Core
             if (rows > 0)
             {
                 if (selectedUserId == CurrentUser.UserID)
-                    CurrentUser.SignIn(selectedUserId, txtUsername.Text.Trim(), txtFullName.Text.Trim(), cboRole.Text);
+                {
+                    int linkedId = AppTheme.SelectedIntValue(cboLinkedInstructor);
+                    int? instId = (cboRole.Text == "Instructor" && linkedId > 0) ? linkedId : (int?)null;
+                    CurrentUser.SignIn(selectedUserId, txtUsername.Text.Trim(), txtFullName.Text.Trim(), cboRole.Text, instId);
+                }
 
                 MessageBox.Show("Account updated." + (changePassword ? "\nThe password was changed." : ""),
                     "SUBAY", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -251,6 +285,11 @@ namespace SUBAY.Forms_Core
                 ? ""
                 : PasswordHasher.Hash(txtPassword.Text);
 
+            int linkedId = AppTheme.SelectedIntValue(cboLinkedInstructor);
+            object instructorParam = (cboRole.Text == "Instructor" && linkedId > 0)
+                ? (object)linkedId
+                : DBNull.Value;
+
             return new[]
             {
                 new SqlParameter("@ID", selectedUserId),
@@ -258,6 +297,7 @@ namespace SUBAY.Forms_Core
                 new SqlParameter("@Password", hashedPassword),
                 new SqlParameter("@FullName", txtFullName.Text.Trim()),
                 new SqlParameter("@Role", cboRole.Text),
+                new SqlParameter("@InstructorID", instructorParam),
                 new SqlParameter("@Status", cboStatus.Text)
             };
         }
@@ -275,6 +315,9 @@ namespace SUBAY.Forms_Core
             txtFullName.Clear();
             cboRole.SelectedIndex = 1;
             cboStatus.SelectedIndex = 0;
+            if (cboLinkedInstructor.Items.Count > 0)
+                cboLinkedInstructor.SelectedIndex = 0;
+            cboRole_SelectedIndexChanged(cboRole, EventArgs.Empty);
             txtPassword.Clear();
             txtConfirm.Clear();
             chkShowPassword.Checked = false;

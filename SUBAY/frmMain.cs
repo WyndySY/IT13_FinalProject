@@ -19,6 +19,7 @@ namespace SUBAY
     {
         private Button activeButton;
         private Button hoveredButton;
+        private Button btnActiveTerm;
         private string userInitials = "U";
 
         /// <summary>
@@ -44,12 +45,103 @@ namespace SUBAY
             AppTheme.EnableDoubleBuffer(pnlUserChip);
             AppTheme.EnableDoubleBuffer(pnlAvatar);
 
+            ActiveTerm.Load();
+            SetupActiveTermBadge();
             SetupSidebarButtons();
             LoadUserProfileChip();
             ApplyRolePermissions();
 
             // Open the Dashboard when the app starts.
             NavButton_Click(btnDashboard, EventArgs.Empty);
+        }
+
+        private void SetupActiveTermBadge()
+        {
+            if (btnActiveTerm != null) return;
+
+            bool canEdit = CurrentUser.IsAdmin || CurrentUser.IsRegistrar;
+            btnActiveTerm = new Button
+            {
+                Name = "btnActiveTerm",
+                Text = "SY " + ActiveTerm.Label,
+                Size = new Size(215, 34),
+                Location = new Point(pnlUserChip.Left - 227, 15),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(239, 246, 255),
+                ForeColor = Color.FromArgb(29, 78, 216),
+                Font = AppTheme.FontSmallBold,
+                Cursor = canEdit ? Cursors.Hand : Cursors.Default,
+                UseVisualStyleBackColor = false,
+                TabStop = false
+            };
+            btnActiveTerm.FlatAppearance.BorderSize = 1;
+            btnActiveTerm.FlatAppearance.BorderColor = Color.FromArgb(191, 219, 254);
+            btnActiveTerm.FlatAppearance.MouseOverBackColor = canEdit
+                ? Color.FromArgb(219, 234, 254)
+                : Color.FromArgb(239, 246, 255);
+
+            if (canEdit)
+            {
+                ToolTip tip = new ToolTip();
+                tip.SetToolTip(btnActiveTerm, "Click to change the active Academic Term");
+                btnActiveTerm.Click += btnActiveTerm_Click;
+            }
+
+            pnlHeader.Controls.Add(btnActiveTerm);
+        }
+
+        private void btnActiveTerm_Click(object sender, EventArgs e)
+        {
+            using (Form dlg = new Form())
+            {
+                dlg.Text = "Set Active Academic Term";
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.ClientSize = new Size(340, 200);
+                dlg.BackColor = Color.White;
+                dlg.Icon = BrandAssets.GetAppIcon();
+
+                Label lblSY = new Label { Text = "School Year", Location = new Point(20, 18), AutoSize = true, Font = AppTheme.FontBold, ForeColor = AppTheme.TextDark };
+                ComboBox cboSY = new ComboBox { Location = new Point(20, 42), Size = new Size(300, 28), DropDownStyle = ComboBoxStyle.DropDownList, Font = AppTheme.FontNormal };
+                foreach (string sy in SchoolYear.Choices()) cboSY.Items.Add(sy);
+                if (!cboSY.Items.Contains(ActiveTerm.SchoolYear)) cboSY.Items.Add(ActiveTerm.SchoolYear);
+                cboSY.SelectedItem = ActiveTerm.SchoolYear;
+
+                Label lblSem = new Label { Text = "Semester", Location = new Point(20, 82), AutoSize = true, Font = AppTheme.FontBold, ForeColor = AppTheme.TextDark };
+                ComboBox cboSem = new ComboBox { Location = new Point(20, 106), Size = new Size(300, 28), DropDownStyle = ComboBoxStyle.DropDownList, Font = AppTheme.FontNormal };
+                cboSem.Items.AddRange(new object[] { "1st Semester", "2nd Semester", "Summer" });
+                cboSem.SelectedItem = ActiveTerm.Semester;
+
+                Button btnSave = new Button { Text = "Set Active", Location = new Point(146, 150), Size = new Size(100, 34), Font = AppTheme.FontBold };
+                AppTheme.StyleButton(btnSave, AppTheme.Accent, AppTheme.AccentHover);
+                btnSave.Click += (s2, e2) => { dlg.DialogResult = DialogResult.OK; dlg.Close(); };
+
+                Button btnCancel = new Button { Text = "Cancel", Location = new Point(254, 150), Size = new Size(66, 34), Font = AppTheme.FontNormal, DialogResult = DialogResult.Cancel };
+                AppTheme.StyleButton(btnCancel, Color.White, Color.FromArgb(241, 245, 249), isSecondary: true);
+
+                dlg.Controls.AddRange(new Control[] { lblSY, cboSY, lblSem, cboSem, btnSave, btnCancel });
+                dlg.AcceptButton = btnSave;
+                dlg.CancelButton = btnCancel;
+
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    try
+                    {
+                        ActiveTerm.SetActive(cboSY.SelectedItem.ToString(), cboSem.SelectedItem.ToString());
+                        btnActiveTerm.Text = "SY " + ActiveTerm.Label;
+                        if (activeButton != null)
+                            NavButton_Click(activeButton, EventArgs.Empty);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Could not update active term.\n\n" + ex.Message,
+                            "SUBAY - Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
         }
 
         private void SetupSidebarButtons()

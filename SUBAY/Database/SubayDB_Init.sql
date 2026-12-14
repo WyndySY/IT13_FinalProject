@@ -13,8 +13,18 @@ CREATE TABLE Users (
     PasswordHash VARCHAR(255) NOT NULL,
     FullName VARCHAR(100) NOT NULL,
     Role VARCHAR(20) NOT NULL CHECK (Role IN ('Admin', 'Registrar', 'Instructor')),
+    InstructorID INT NULL,
     Status VARCHAR(15) NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Inactive')),
     CreatedAt DATETIME DEFAULT GETDATE()
+);
+
+-- 1b. ACADEMIC TERMS
+CREATE TABLE AcademicTerms (
+    TermID INT IDENTITY(1,1) PRIMARY KEY,
+    SchoolYear VARCHAR(20) NOT NULL,
+    Semester VARCHAR(20) NOT NULL CHECK (Semester IN ('1st Semester', '2nd Semester', 'Summer')),
+    IsActive BIT NOT NULL DEFAULT 0,
+    CONSTRAINT UQ_AcademicTerms_Term UNIQUE (SchoolYear, Semester)
 );
 
 -- 2. PROGRAMS / COURSES (e.g., BSIT, BSCS)
@@ -26,6 +36,9 @@ CREATE TABLE Programs (
     Description VARCHAR(255) NULL,
     Status VARCHAR(15) NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Inactive'))
 );
+
+ALTER TABLE Users
+ADD CONSTRAINT FK_Users_Instructors FOREIGN KEY (InstructorID) REFERENCES Instructors(InstructorID) ON DELETE SET NULL;
 
 -- 3. STUDENTS (Registration & Profile)
 
@@ -59,6 +72,9 @@ CREATE TABLE Instructors (
     ContactNo VARCHAR(20) NULL,
     Status VARCHAR(15) NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Inactive'))
 );
+
+ALTER TABLE Users
+ADD CONSTRAINT FK_Users_Instructors FOREIGN KEY (InstructorID) REFERENCES Instructors(InstructorID) ON DELETE SET NULL;
 
 -- 5. SUBJECTS
 
@@ -109,7 +125,7 @@ CREATE TABLE ClassSchedules (
 CREATE TABLE Enrollments (
     EnrollmentID INT IDENTITY(1,1) PRIMARY KEY,
     StudentID INT NOT NULL,
-    SectionID INT NOT NULL,
+    SectionID INT NULL,
     SchoolYear VARCHAR(20) NOT NULL,
     Semester VARCHAR(20) NOT NULL,
     DateEnrolled DATETIME DEFAULT GETDATE(),
@@ -197,6 +213,7 @@ SELECT
     p.ProgramName,
     s.YearLevel,
     sec.SectionName,
+    cp.ProgramCode AS SectionProgramCode,
     e.SchoolYear,
     e.Semester,
     e.DateEnrolled,
@@ -211,9 +228,10 @@ SELECT
 FROM Enrollments e
 INNER JOIN Students s ON e.StudentID = s.StudentID
 INNER JOIN Programs p ON s.ProgramID = p.ProgramID
-INNER JOIN Sections sec ON e.SectionID = sec.SectionID
 INNER JOIN EnrollmentDetails ed ON e.EnrollmentID = ed.EnrollmentID
 INNER JOIN ClassSchedules cs ON ed.ScheduleID = cs.ScheduleID
+INNER JOIN Sections sec ON cs.SectionID = sec.SectionID
+INNER JOIN Programs cp ON sec.ProgramID = cp.ProgramID
 INNER JOIN Subjects sub ON cs.SubjectID = sub.SubjectID
 INNER JOIN Instructors i ON cs.InstructorID = i.InstructorID;
 GO

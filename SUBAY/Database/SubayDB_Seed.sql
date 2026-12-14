@@ -86,6 +86,29 @@ IF NOT EXISTS (SELECT 1 FROM Instructors WHERE EmployeeNo = 'EMP-2024-006')
     VALUES ('EMP-2024-006', 'Patricia', 'Navarro', 'Information Systems', 'p.navarro@subay.edu.ph', '09211234506', 'Active');
 GO
 
+-- Link instructor user accounts & seed active term
+IF COL_LENGTH('dbo.Users', 'InstructorID') IS NOT NULL
+BEGIN
+    UPDATE u SET u.InstructorID = i.InstructorID
+    FROM Users u INNER JOIN Instructors i ON i.EmployeeNo = 'EMP-2021-001'
+    WHERE u.Username = 'instructor' AND u.InstructorID IS NULL;
+
+    UPDATE u SET u.InstructorID = i.InstructorID
+    FROM Users u INNER JOIN Instructors i ON i.EmployeeNo = 'EMP-2021-002'
+    WHERE u.Username = 'a.reyes' AND u.InstructorID IS NULL;
+END
+
+IF OBJECT_ID('dbo.AcademicTerms', 'U') IS NOT NULL
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM AcademicTerms WHERE SchoolYear = '2026-2027' AND Semester = '1st Semester')
+        INSERT INTO AcademicTerms (SchoolYear, Semester, IsActive) VALUES ('2026-2027', '1st Semester', 1);
+    IF NOT EXISTS (SELECT 1 FROM AcademicTerms WHERE SchoolYear = '2026-2027' AND Semester = '2nd Semester')
+        INSERT INTO AcademicTerms (SchoolYear, Semester, IsActive) VALUES ('2026-2027', '2nd Semester', 0);
+    IF NOT EXISTS (SELECT 1 FROM AcademicTerms WHERE SchoolYear = '2026-2027' AND Semester = 'Summer')
+        INSERT INTO AcademicTerms (SchoolYear, Semester, IsActive) VALUES ('2026-2027', 'Summer', 0);
+END
+GO
+
 -- =========================================================================
 -- 4. SUBJECTS
 -- =========================================================================

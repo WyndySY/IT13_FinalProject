@@ -6,18 +6,20 @@ namespace SUBAY.Helpers
         public static string Username { get; private set; }
         public static string FullName { get; private set; }
         public static string Role { get; private set; }
+        public static int? InstructorID { get; private set; }
 
         public static bool IsLoggedIn  { get { return UserID > 0; } }
         public static bool IsAdmin     { get { return Role == "Admin"; } }
         public static bool IsRegistrar { get { return Role == "Registrar"; } }
         public static bool IsInstructor{ get { return Role == "Instructor"; } }
 
-        public static void SignIn(int userId, string username, string fullName, string role)
+        public static void SignIn(int userId, string username, string fullName, string role, int? instructorId = null)
         {
             UserID = userId;
             Username = username;
             FullName = fullName;
             Role = role;
+            InstructorID = instructorId;
         }
 
         public static void SignOut()
@@ -26,6 +28,7 @@ namespace SUBAY.Helpers
             Username = null;
             FullName = null;
             Role = null;
+            InstructorID = null;
         }
     }
 }
