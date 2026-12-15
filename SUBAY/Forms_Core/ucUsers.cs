@@ -19,31 +19,57 @@ namespace SUBAY.Forms_Core
             InitializeComponent();
         }
 
+        private string loadedProfileRole = "";
+
         private void ucUsers_Load(object sender, EventArgs e)
         {
             AppTheme.StyleMasterScreen(
                 pnlForm, pnlList, lblFormTitle,
                 txtSearch, "Search by username, full name, or role...",
                 dgvUsers, btnAdd, btnUpdate, btnDelete, btnClear);
-            LoadInstructorDropdown();
             ClearForm();
             LoadUsers();
         }
 
-        private void LoadInstructorDropdown()
+        private void LoadProfileDropdown(string role)
         {
-            DataTable instructors = DatabaseHelper.ExecuteQuery(
-                "SELECT InstructorID, EmployeeNo + ' - ' + LastName + ', ' + FirstName AS Display " +
-                "FROM Instructors ORDER BY LastName, FirstName");
-            AppTheme.BindAllOption(cboLinkedInstructor, instructors, "InstructorID", "Display", "-- None (Not Linked) --");
+            if (loadedProfileRole == role && cboLinkedInstructor.DataSource != null)
+                return;
+
+            loadedProfileRole = role;
+
+            if (role == "Instructor")
+            {
+                lblLinkedInstructor.Text = "Linked Instructor";
+                cboLinkedInstructor.Enabled = true;
+                DataTable instructors = DatabaseHelper.ExecuteQuery(
+                    "SELECT InstructorID AS ProfileID, EmployeeNo + ' - ' + LastName + ', ' + FirstName AS Display " +
+                    "FROM Instructors ORDER BY LastName, FirstName");
+                AppTheme.BindAllOption(cboLinkedInstructor, instructors, "ProfileID", "Display", "-- None (Not Linked) --");
+            }
+            else if (role == "Student")
+            {
+                lblLinkedInstructor.Text = "Linked Student";
+                cboLinkedInstructor.Enabled = true;
+                DataTable students = DatabaseHelper.ExecuteQuery(
+                    "SELECT StudentID AS ProfileID, StudentNo + ' - ' + LastName + ', ' + FirstName AS Display " +
+                    "FROM Students ORDER BY LastName, FirstName");
+                AppTheme.BindAllOption(cboLinkedInstructor, students, "ProfileID", "Display", "-- None (Not Linked) --");
+            }
+            else
+            {
+                lblLinkedInstructor.Text = "Linked Profile";
+                cboLinkedInstructor.Enabled = false;
+                DataTable empty = new DataTable();
+                empty.Columns.Add("ProfileID", typeof(int));
+                empty.Columns.Add("Display", typeof(string));
+                AppTheme.BindAllOption(cboLinkedInstructor, empty, "ProfileID", "Display", "-- None (Not Applicable) --");
+            }
         }
 
         private void cboRole_SelectedIndexChanged(object sender, EventArgs e)
         {
-            bool isInstructor = cboRole.Text == "Instructor";
-            cboLinkedInstructor.Enabled = isInstructor;
-            if (!isInstructor && cboLinkedInstructor.Items.Count > 0)
-                cboLinkedInstructor.SelectedIndex = 0;
+            LoadProfileDropdown(cboRole.Text);
         }
 
         private void LoadUsers()
@@ -51,14 +77,19 @@ namespace SUBAY.Forms_Core
             string search = txtSearch.Text.Trim();
 
             string query =
-                "SELECT u.UserID, u.InstructorID, u.Username, u.FullName AS [Full Name], u.Role, " +
-                "       ISNULL(i.LastName + ', ' + i.FirstName, '-') AS [Linked Instructor], " +
+                "SELECT u.UserID, u.InstructorID, u.StudentID, u.Username, u.FullName AS [Full Name], u.Role, " +
+                "       CASE " +
+                "           WHEN u.Role = 'Instructor' AND i.InstructorID IS NOT NULL THEN i.LastName + ', ' + i.FirstName " +
+                "           WHEN u.Role = 'Student' AND st.StudentID IS NOT NULL THEN st.StudentNo + ' - ' + st.LastName + ', ' + st.FirstName " +
+                "           ELSE '-' " +
+                "       END AS [Linked Profile], " +
                 "       u.Status, " +
                 "       CONVERT(VARCHAR(10), u.CreatedAt, 120) AS [Created] " +
                 "FROM Users u " +
                 "LEFT JOIN Instructors i ON u.InstructorID = i.InstructorID " +
+                "LEFT JOIN Students st ON u.StudentID = st.StudentID " +
                 "WHERE @Search = '' OR u.Username LIKE @Like OR u.FullName LIKE @Like OR u.Role LIKE @Like " +
-                "ORDER BY CASE u.Role WHEN 'Admin' THEN 1 WHEN 'Registrar' THEN 2 ELSE 3 END, u.Username";
+                "ORDER BY CASE u.Role WHEN 'Admin' THEN 1 WHEN 'Registrar' THEN 2 WHEN 'Instructor' THEN 3 ELSE 4 END, u.Username";
 
             dgvUsers.DataSource = DatabaseHelper.ExecuteQuery(query, new[]
             {
@@ -66,16 +97,16 @@ namespace SUBAY.Forms_Core
                 new SqlParameter("@Like", "%" + search + "%")
             });
 
-            foreach (string col in new[] { "UserID", "InstructorID" })
+            foreach (string col in new[] { "UserID", "InstructorID", "StudentID" })
                 if (dgvUsers.Columns.Contains(col))
                     dgvUsers.Columns[col].Visible = false;
 
             if (dgvUsers.Columns.Contains("Username"))
             {
                 dgvUsers.Columns["Username"].FillWeight = 85;
-                dgvUsers.Columns["Full Name"].FillWeight = 125;
-                dgvUsers.Columns["Role"].FillWeight = 70;
-                dgvUsers.Columns["Linked Instructor"].FillWeight = 110;
+                dgvUsers.Columns["Full Name"].FillWeight = 120;
+                dgvUsers.Columns["Role"].FillWeight = 65;
+                dgvUsers.Columns["Linked Profile"].FillWeight = 120;
                 dgvUsers.Columns["Status"].FillWeight = 60;
                 dgvUsers.Columns["Created"].FillWeight = 70;
             }
@@ -103,9 +134,13 @@ namespace SUBAY.Forms_Core
             txtFullName.Text = row.Cells["Full Name"].Value.ToString();
             cboRole.SelectedItem = row.Cells["Role"].Value.ToString();
             cboStatus.SelectedItem = row.Cells["Status"].Value.ToString();
-            object instVal = row.Cells["InstructorID"].Value;
-            if (cboRole.Text == "Instructor" && instVal != null && instVal != DBNull.Value)
-                cboLinkedInstructor.SelectedValue = Convert.ToInt32(instVal);
+            object profileVal = cboRole.Text == "Instructor"
+                ? row.Cells["InstructorID"].Value
+                : (cboRole.Text == "Student" ? row.Cells["StudentID"].Value : DBNull.Value);
+
+            if ((cboRole.Text == "Instructor" || cboRole.Text == "Student") &&
+                profileVal != null && profileVal != DBNull.Value)
+                cboLinkedInstructor.SelectedValue = Convert.ToInt32(profileVal);
             else if (cboLinkedInstructor.Items.Count > 0)
                 cboLinkedInstructor.SelectedIndex = 0;
             txtPassword.Clear();
@@ -119,8 +154,8 @@ namespace SUBAY.Forms_Core
             if (!ValidateInput()) return;
 
             int rows = DatabaseHelper.ExecuteNonQuery(
-                "INSERT INTO Users (Username, PasswordHash, FullName, Role, InstructorID, Status) " +
-                "VALUES (@Username, @Password, @FullName, @Role, @InstructorID, @Status)",
+                "INSERT INTO Users (Username, PasswordHash, FullName, Role, InstructorID, StudentID, Status) " +
+                "VALUES (@Username, @Password, @FullName, @Role, @InstructorID, @StudentID, @Status)",
                 BuildParameters());
 
             if (rows > 0)
@@ -140,7 +175,7 @@ namespace SUBAY.Forms_Core
             bool changePassword = txtPassword.Text != "";
             string query =
                 "UPDATE Users SET Username = @Username, FullName = @FullName, Role = @Role, " +
-                "       InstructorID = @InstructorID, Status = @Status" +
+                "       InstructorID = @InstructorID, StudentID = @StudentID, Status = @Status" +
                 (changePassword ? ", PasswordHash = @Password" : "") +
                 " WHERE UserID = @ID";
 
@@ -151,7 +186,8 @@ namespace SUBAY.Forms_Core
                 {
                     int linkedId = AppTheme.SelectedIntValue(cboLinkedInstructor);
                     int? instId = (cboRole.Text == "Instructor" && linkedId > 0) ? linkedId : (int?)null;
-                    CurrentUser.SignIn(selectedUserId, txtUsername.Text.Trim(), txtFullName.Text.Trim(), cboRole.Text, instId);
+                    int? stuId = (cboRole.Text == "Student" && linkedId > 0) ? linkedId : (int?)null;
+                    CurrentUser.SignIn(selectedUserId, txtUsername.Text.Trim(), txtFullName.Text.Trim(), cboRole.Text, instId, stuId);
                 }
 
                 MessageBox.Show("Account updated." + (changePassword ? "\nThe password was changed." : ""),
@@ -213,8 +249,8 @@ namespace SUBAY.Forms_Core
                 return Warn("Please enter a Username.", txtUsername);
             if (username.Length < 4)
                 return Warn("Username must be at least 4 characters.", txtUsername);
-            if (!Regex.IsMatch(username, @"^[A-Za-z0-9._]+$"))
-                return Warn("Username may only contain letters, numbers, dots (.) and underscores (_).\nNo spaces.", txtUsername);
+            if (!Regex.IsMatch(username, @"^[A-Za-z0-9._-]+$"))
+                return Warn("Username may only contain letters, numbers, dots (.), underscores (_), and hyphens (-).\nNo spaces.", txtUsername);
 
             if (fullName == "")
                 return Warn("Please enter the Full Name.", txtFullName);
@@ -242,6 +278,19 @@ namespace SUBAY.Forms_Core
                 new[] { new SqlParameter("@Username", username), new SqlParameter("@ID", selectedUserId) });
             if (Convert.ToInt32(count ?? 0) > 0)
                 return Warn("The username \"" + username + "\" is already taken.", txtUsername);
+
+            if (cboRole.Text == "Student")
+            {
+                int linkedStudentId = AppTheme.SelectedIntValue(cboLinkedInstructor);
+                if (linkedStudentId > 0)
+                {
+                    object stuTaken = DatabaseHelper.ExecuteScalar(
+                        "SELECT COUNT(*) FROM Users WHERE StudentID = @StudentID AND UserID <> @ID",
+                        new[] { new SqlParameter("@StudentID", linkedStudentId), new SqlParameter("@ID", selectedUserId) });
+                    if (Convert.ToInt32(stuTaken ?? 0) > 0)
+                        return Warn("That student is already linked to another user account.", cboLinkedInstructor);
+                }
+            }
 
             bool staysActiveAdmin = cboRole.Text == "Admin" && cboStatus.Text == "Active";
 
@@ -289,6 +338,9 @@ namespace SUBAY.Forms_Core
             object instructorParam = (cboRole.Text == "Instructor" && linkedId > 0)
                 ? (object)linkedId
                 : DBNull.Value;
+            object studentParam = (cboRole.Text == "Student" && linkedId > 0)
+                ? (object)linkedId
+                : DBNull.Value;
 
             return new[]
             {
@@ -298,6 +350,7 @@ namespace SUBAY.Forms_Core
                 new SqlParameter("@FullName", txtFullName.Text.Trim()),
                 new SqlParameter("@Role", cboRole.Text),
                 new SqlParameter("@InstructorID", instructorParam),
+                new SqlParameter("@StudentID", studentParam),
                 new SqlParameter("@Status", cboStatus.Text)
             };
         }

@@ -29,22 +29,49 @@ namespace SUBAY.Forms_Core
             lblDate.Text = DateTime.Now.ToString("ddd, MMM d, yyyy");
             StyleDatePill();
 
-            StyleKpiCard(
-                pnlCardStudents, pnlStudentsAccent, "students",
-                Color.FromArgb(37, 99, 235), Color.FromArgb(219, 234, 254),
-                "Registered profiles");
-            StyleKpiCard(
-                pnlCardInstructors, pnlInstructorsAccent, "instructors",
-                Color.FromArgb(22, 163, 74), Color.FromArgb(220, 252, 231),
-                "Active faculty");
-            StyleKpiCard(
-                pnlCardPrograms, pnlProgramsAccent, "programs",
-                Color.FromArgb(217, 119, 6), Color.FromArgb(254, 243, 199),
-                "Academic programs");
-            StyleKpiCard(
-                pnlCardEnrolled, pnlEnrolledAccent, "enrolled",
-                Color.FromArgb(147, 51, 234), Color.FromArgb(243, 232, 255),
-                "Current semester");
+            if (CurrentUser.IsStudent)
+            {
+                lblStudentsTitle.Text = "Enrolled Subjects";
+                lblInstructorsTitle.Text = "Total Units";
+                lblProgramsTitle.Text = "Attendance Rate";
+                lblEnrolledTitle.Text = "Current Average";
+
+                StyleKpiCard(
+                    pnlCardStudents, pnlStudentsAccent, "subjects",
+                    Color.FromArgb(37, 99, 235), Color.FromArgb(219, 234, 254),
+                    "Active term");
+                StyleKpiCard(
+                    pnlCardInstructors, pnlInstructorsAccent, "schedules",
+                    Color.FromArgb(22, 163, 74), Color.FromArgb(220, 252, 231),
+                    "Current term load");
+                StyleKpiCard(
+                    pnlCardPrograms, pnlProgramsAccent, "attendance",
+                    Color.FromArgb(217, 119, 6), Color.FromArgb(254, 243, 199),
+                    "Present + Late");
+                StyleKpiCard(
+                    pnlCardEnrolled, pnlEnrolledAccent, "grades",
+                    Color.FromArgb(147, 51, 234), Color.FromArgb(243, 232, 255),
+                    "Weighted GWA");
+            }
+            else
+            {
+                StyleKpiCard(
+                    pnlCardStudents, pnlStudentsAccent, "students",
+                    Color.FromArgb(37, 99, 235), Color.FromArgb(219, 234, 254),
+                    "Registered profiles");
+                StyleKpiCard(
+                    pnlCardInstructors, pnlInstructorsAccent, "instructors",
+                    Color.FromArgb(22, 163, 74), Color.FromArgb(220, 252, 231),
+                    "Active faculty");
+                StyleKpiCard(
+                    pnlCardPrograms, pnlProgramsAccent, "programs",
+                    Color.FromArgb(217, 119, 6), Color.FromArgb(254, 243, 199),
+                    "Academic programs");
+                StyleKpiCard(
+                    pnlCardEnrolled, pnlEnrolledAccent, "enrolled",
+                    Color.FromArgb(147, 51, 234), Color.FromArgb(243, 232, 255),
+                    "Current semester");
+            }
 
             AppTheme.StyleCard(pnlRecent);
             pnlRecent.Paint += (s, ev) =>
@@ -57,7 +84,10 @@ namespace SUBAY.Forms_Core
             };
 
             AppTheme.StyleGrid(dgvRecent);
-            LoadDashboardData();
+            if (CurrentUser.IsStudent)
+                LoadStudentDashboard();
+            else
+                LoadDashboardData();
         }
 
         private void StyleDatePill()
@@ -188,6 +218,160 @@ namespace SUBAY.Forms_Core
                 dgvRecent.Columns["Status"].FillWeight = 75;
                 dgvRecent.Columns["Date Registered"].FillWeight = 95;
             }
+        }
+
+        private void LoadStudentDashboard()
+        {
+            string sy = ActiveTerm.SchoolYear;
+            string sem = ActiveTerm.Semester;
+
+            lblRecentBadge.Text = ActiveTerm.Label;
+            lblRecentBadge.Size = new Size(195, 24);
+            lblRecentBadge.Location = new Point(pnlRecent.ClientSize.Width - lblRecentBadge.Width - 16, 18);
+            lblRecentBadge.BackColor = Color.FromArgb(219, 234, 254);
+            lblRecentBadge.ForeColor = Color.FromArgb(29, 78, 216);
+            lblRecentTitle.Text = "My Current Term Classes";
+
+            if (!CurrentUser.StudentID.HasValue)
+            {
+                lblSubtitle.Text = "Your account is not linked to a Student profile yet. Contact the Registrar.";
+                lblStudentsValue.Text = "0";
+                lblInstructorsValue.Text = "0.0";
+                lblProgramsValue.Text = "-";
+                lblEnrolledValue.Text = "-";
+                dgvRecent.DataSource = null;
+                return;
+            }
+
+            int studentId = CurrentUser.StudentID.Value;
+            DataTable profile = DatabaseHelper.ExecuteQuery(
+                "SELECT s.StudentNo, p.ProgramCode, s.YearLevel, s.AcademicStatus " +
+                "FROM Students s INNER JOIN Programs p ON s.ProgramID = p.ProgramID " +
+                "WHERE s.StudentID = @StudentID",
+                new[] { new SqlParameter("@StudentID", studentId) });
+
+            if (profile.Rows.Count > 0)
+            {
+                DataRow r = profile.Rows[0];
+                lblSubtitle.Text = "Student No: " + r["StudentNo"] +
+                                   "   •   " + r["ProgramCode"] +
+                                   " (Year " + r["YearLevel"] + ")" +
+                                   "   •   " + r["AcademicStatus"];
+            }
+
+            string classesQuery =
+                "SELECT sub.SubjectCode AS [Subject Code], " +
+                "       sub.SubjectTitle AS [Subject Title], " +
+                "       sub.Units, " +
+                "       cp.ProgramCode + ' ' + sec.SectionName AS [Block / Section], " +
+                "       cs.DayOfWeek AS [Day], " +
+                "       FORMAT(CAST(cs.TimeStart AS DATETIME), 'hh:mm tt') + ' - ' + " +
+                "       FORMAT(CAST(cs.TimeEnd AS DATETIME), 'hh:mm tt') AS [Time], " +
+                "       cs.Room, " +
+                "       i.LastName + ', ' + i.FirstName AS [Instructor] " +
+                "FROM Enrollments e " +
+                "INNER JOIN EnrollmentDetails ed ON e.EnrollmentID = ed.EnrollmentID " +
+                "INNER JOIN ClassSchedules cs    ON ed.ScheduleID = cs.ScheduleID " +
+                "INNER JOIN Sections sec         ON cs.SectionID = sec.SectionID " +
+                "INNER JOIN Programs cp          ON sec.ProgramID = cp.ProgramID " +
+                "INNER JOIN Subjects sub         ON cs.SubjectID = sub.SubjectID " +
+                "INNER JOIN Instructors i        ON cs.InstructorID = i.InstructorID " +
+                "WHERE e.StudentID = @StudentID AND e.SchoolYear = @SY AND e.Semester = @Sem " +
+                "ORDER BY sub.SubjectCode, cs.DayOfWeek, cs.TimeStart";
+
+            DataTable classes = DatabaseHelper.ExecuteQuery(classesQuery, new[]
+            {
+                new SqlParameter("@StudentID", studentId),
+                new SqlParameter("@SY", sy),
+                new SqlParameter("@Sem", sem)
+            });
+
+            dgvRecent.DataSource = classes;
+            if (dgvRecent.Columns.Contains("Subject Code"))
+            {
+                dgvRecent.Columns["Subject Code"].FillWeight = 78;
+                dgvRecent.Columns["Subject Title"].FillWeight = 150;
+                dgvRecent.Columns["Units"].FillWeight = 45;
+                dgvRecent.Columns["Block / Section"].FillWeight = 85;
+                dgvRecent.Columns["Day"].FillWeight = 70;
+                dgvRecent.Columns["Time"].FillWeight = 115;
+                dgvRecent.Columns["Room"].FillWeight = 65;
+                dgvRecent.Columns["Instructor"].FillWeight = 105;
+            }
+
+            DataTable loadStats = DatabaseHelper.ExecuteQuery(
+                "SELECT COUNT(DISTINCT sub.SubjectID) AS SubjCount, ISNULL(SUM(DISTINCT_UNITS.Units), 0) AS TotalUnits " +
+                "FROM ( " +
+                "    SELECT DISTINCT sub.SubjectID, sub.Units " +
+                "    FROM Enrollments e " +
+                "    INNER JOIN EnrollmentDetails ed ON e.EnrollmentID = ed.EnrollmentID " +
+                "    INNER JOIN ClassSchedules cs    ON ed.ScheduleID = cs.ScheduleID " +
+                "    INNER JOIN Subjects sub         ON cs.SubjectID = sub.SubjectID " +
+                "    WHERE e.StudentID = @StudentID AND e.SchoolYear = @SY AND e.Semester = @Sem " +
+                ") DISTINCT_UNITS " +
+                "LEFT JOIN Subjects sub ON sub.SubjectID = DISTINCT_UNITS.SubjectID",
+                new[]
+                {
+                    new SqlParameter("@StudentID", studentId),
+                    new SqlParameter("@SY", sy),
+                    new SqlParameter("@Sem", sem)
+                });
+
+            if (loadStats.Rows.Count > 0)
+            {
+                lblStudentsValue.Text = loadStats.Rows[0]["SubjCount"].ToString();
+                lblInstructorsValue.Text = Convert.ToDecimal(loadStats.Rows[0]["TotalUnits"]).ToString("0.0");
+            }
+
+            DataTable attStats = DatabaseHelper.ExecuteQuery(
+                "SELECT COUNT(*) AS Total, " +
+                "       SUM(CASE WHEN a.Status IN ('Present','Late') THEN 1 ELSE 0 END) AS Attended " +
+                "FROM Attendance a " +
+                "INNER JOIN EnrollmentDetails ed ON a.DetailID = ed.DetailID " +
+                "INNER JOIN Enrollments e        ON ed.EnrollmentID = e.EnrollmentID " +
+                "WHERE e.StudentID = @StudentID AND e.SchoolYear = @SY AND e.Semester = @Sem",
+                new[]
+                {
+                    new SqlParameter("@StudentID", studentId),
+                    new SqlParameter("@SY", sy),
+                    new SqlParameter("@Sem", sem)
+                });
+
+            if (attStats.Rows.Count > 0 && Convert.ToInt32(attStats.Rows[0]["Total"]) > 0)
+            {
+                int total = Convert.ToInt32(attStats.Rows[0]["Total"]);
+                int attended = Convert.ToInt32(attStats.Rows[0]["Attended"]);
+                lblProgramsValue.Text = Math.Round(100.0 * attended / total).ToString("0") + "%";
+            }
+            else
+            {
+                lblProgramsValue.Text = "-";
+            }
+
+            DataTable gradeStats = DatabaseHelper.ExecuteQuery(
+                "SELECT g.FinalGrade, sub.Units " +
+                "FROM Grades g " +
+                "INNER JOIN EnrollmentDetails ed ON g.DetailID = ed.DetailID " +
+                "INNER JOIN Enrollments e        ON ed.EnrollmentID = e.EnrollmentID " +
+                "INNER JOIN ClassSchedules cs    ON ed.ScheduleID = cs.ScheduleID " +
+                "INNER JOIN Subjects sub         ON cs.SubjectID = sub.SubjectID " +
+                "WHERE e.StudentID = @StudentID AND e.SchoolYear = @SY AND e.Semester = @Sem " +
+                "  AND g.FinalGrade IS NOT NULL",
+                new[]
+                {
+                    new SqlParameter("@StudentID", studentId),
+                    new SqlParameter("@SY", sy),
+                    new SqlParameter("@Sem", sem)
+                });
+
+            decimal weighted = 0, gradedUnits = 0;
+            foreach (DataRow row in gradeStats.Rows)
+            {
+                decimal u = Convert.ToDecimal(row["Units"]);
+                weighted += Convert.ToDecimal(row["FinalGrade"]) * u;
+                gradedUnits += u;
+            }
+            lblEnrolledValue.Text = gradedUnits == 0 ? "-" : (weighted / gradedUnits).ToString("0.00");
         }
     }
 }

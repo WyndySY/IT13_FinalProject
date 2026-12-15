@@ -111,6 +111,15 @@
     <Compile Include="Forms_Reports\ucReports.Designer.cs">
       <DependentUpon>ucReports.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms_Student\ucStudentAttendance.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Student\ucStudentGrades.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Student\ucStudentSchedule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Forms_Core\ucPrograms.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -152,6 +161,9 @@
     </Compile>
     <Compile Include="frmLogin.Designer.cs">
       <DependentUpon>frmLogin.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmStudentActivate.cs">
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="Helpers\ActiveTerm.cs" />
     <Compile Include="Helpers\AppTheme.cs" />
@@ -204,6 +216,7 @@
   <ItemGroup>
     <Content Include="Database\SubayDB_Init.sql" />
     <Content Include="Database\SubayDB_Migrate_v2.sql" />
+    <Content Include="Database\SubayDB_Migrate_v3.sql" />
     <Content Include="Database\SubayDB_Seed.sql" />
     <Content Include="Database\Fix_UniqueEmails.sql" />
     <Content Include="Reports\rptCOR.rpt">

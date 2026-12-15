@@ -12,8 +12,9 @@ CREATE TABLE Users (
     Username VARCHAR(50) NOT NULL UNIQUE,
     PasswordHash VARCHAR(255) NOT NULL,
     FullName VARCHAR(100) NOT NULL,
-    Role VARCHAR(20) NOT NULL CHECK (Role IN ('Admin', 'Registrar', 'Instructor')),
+    Role VARCHAR(20) NOT NULL CONSTRAINT CK_Users_Role CHECK (Role IN ('Admin', 'Registrar', 'Instructor', 'Student')),
     InstructorID INT NULL,
+    StudentID INT NULL,
     Status VARCHAR(15) NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Inactive')),
     CreatedAt DATETIME DEFAULT GETDATE()
 );
@@ -37,9 +38,6 @@ CREATE TABLE Programs (
     Status VARCHAR(15) NOT NULL DEFAULT 'Active' CHECK (Status IN ('Active', 'Inactive'))
 );
 
-ALTER TABLE Users
-ADD CONSTRAINT FK_Users_Instructors FOREIGN KEY (InstructorID) REFERENCES Instructors(InstructorID) ON DELETE SET NULL;
-
 -- 3. STUDENTS (Registration & Profile)
 
 CREATE TABLE Students (
@@ -59,6 +57,9 @@ CREATE TABLE Students (
     DateRegistered DATETIME DEFAULT GETDATE(),
     CONSTRAINT FK_Students_Programs FOREIGN KEY (ProgramID) REFERENCES Programs(ProgramID)
 );
+
+ALTER TABLE Users
+ADD CONSTRAINT FK_Users_Students FOREIGN KEY (StudentID) REFERENCES Students(StudentID) ON DELETE SET NULL;
 
 -- 4. INSTRUCTORS
 
@@ -178,6 +179,7 @@ SET QUOTED_IDENTIFIER ON;
 GO
 CREATE UNIQUE INDEX UX_Students_Email ON dbo.Students(Email) WHERE Email IS NOT NULL;
 CREATE UNIQUE INDEX UX_Instructors_Email ON dbo.Instructors(Email) WHERE Email IS NOT NULL;
+CREATE UNIQUE INDEX UX_Users_StudentID ON dbo.Users(StudentID) WHERE StudentID IS NOT NULL;
 GO
 
 -- PRE-BUILT SQL VIEWS (For DataGrids & Crystal Reports)

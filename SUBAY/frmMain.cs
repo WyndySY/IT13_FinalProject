@@ -4,6 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using SUBAY.Forms_Core;
 using SUBAY.Forms_Reports;
+using SUBAY.Forms_Student;
 using SUBAY.Forms_Transactions;
 using SUBAY.Helpers;
 
@@ -193,6 +194,11 @@ namespace SUBAY
                 lblRoleBadge.BackColor = Color.FromArgb(207, 250, 254);
                 lblRoleBadge.ForeColor = Color.FromArgb(14, 116, 144);
             }
+            else if (role.Equals("Student", StringComparison.OrdinalIgnoreCase))
+            {
+                lblRoleBadge.BackColor = Color.FromArgb(243, 232, 255);
+                lblRoleBadge.ForeColor = Color.FromArgb(126, 34, 206);
+            }
             else
             {
                 lblRoleBadge.BackColor = Color.FromArgb(220, 252, 231);
@@ -216,6 +222,36 @@ namespace SUBAY
         /// </summary>
         private void ApplyRolePermissions()
         {
+            if (CurrentUser.IsStudent)
+            {
+                lblSecOverview.Text = "MY PORTAL";
+                btnDashboard.Text = "My Dashboard";
+
+                lblSecAcademic.Visible = false;
+                btnStudents.Visible = false;
+                btnPrograms.Visible = false;
+                btnInstructors.Visible = false;
+                btnSubjects.Visible = false;
+                btnSections.Visible = false;
+
+                lblSecTransactions.Text = "ACADEMICS";
+                lblSecTransactions.Visible = true;
+                btnSchedules.Text = "My Subjects & Schedule";
+                btnSchedules.Visible = true;
+                btnEnrollment.Visible = false;
+                btnGrades.Text = "My Grades";
+                btnGrades.Visible = true;
+                btnAttendance.Text = "My Attendance";
+                btnAttendance.Visible = true;
+
+                lblSecSystem.Visible = false;
+                btnReports.Visible = false;
+                btnUsers.Visible = false;
+
+                LayoutSidebarNav();
+                return;
+            }
+
             bool records = CurrentUser.IsAdmin || CurrentUser.IsRegistrar;
             bool classroom = CurrentUser.IsAdmin || CurrentUser.IsInstructor;
 
@@ -291,14 +327,14 @@ namespace SUBAY
             else if (clicked == btnStudents)
                 ShowScreen(new ucStudents());
             else if (clicked == btnSchedules)
-                ShowScreen(new ucClassSchedules());
+                ShowScreen(CurrentUser.IsStudent ? (UserControl)new ucStudentSchedule() : new ucClassSchedules());
             else if (clicked == btnEnrollment)
                 ShowScreen(new ucEnrollment());
             else if (clicked == btnAttendance)
-                ShowScreen(new ucAttendance());
+                ShowScreen(CurrentUser.IsStudent ? (UserControl)new ucStudentAttendance() : new ucAttendance());
             else if (clicked == btnGrades)
-                ShowScreen(new ucGrades());
-            else if (clicked == btnReports)
+                ShowScreen(CurrentUser.IsStudent ? (UserControl)new ucStudentGrades() : new ucGrades());
+            else if (clicked == btnReports && !CurrentUser.IsStudent)
                 ShowScreen(new ucReports());
             else if (clicked == btnUsers && CurrentUser.IsAdmin)
                 ShowScreen(new ucUsers());
@@ -308,6 +344,15 @@ namespace SUBAY
 
         private string GetPageSubtitle(Button button)
         {
+            if (CurrentUser.IsStudent)
+            {
+                if (button == btnDashboard) return "Your academic overview & current term classes";
+                if (button == btnSchedules) return "View your enrolled subjects, block/section & schedule";
+                if (button == btnAttendance) return "View your daily attendance records & summary";
+                if (button == btnGrades) return "View your prelim, midterm, final grades & GWA";
+                return "Student Portal";
+            }
+
             if (button == btnDashboard) return "Overview & quick summary";
             if (button == btnStudents) return "Manage student registration & profiles";
             if (button == btnPrograms) return "Manage academic programs & offerings";

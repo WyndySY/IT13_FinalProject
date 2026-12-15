@@ -43,6 +43,7 @@ namespace SUBAY
             this.lblError = new System.Windows.Forms.Label();
             this.btnLogin = new System.Windows.Forms.Button();
             this.btnExit = new System.Windows.Forms.Button();
+            this.lnkStudentActivate = new System.Windows.Forms.LinkLabel();
             this.pnlBrand.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picLogo)).BeginInit();
             this.SuspendLayout();
@@ -233,6 +234,21 @@ namespace SUBAY
             this.btnExit.Text = "Exit";
             this.btnExit.UseVisualStyleBackColor = false;
             // 
+            // lnkStudentActivate
+            // 
+            this.lnkStudentActivate.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(78)))), ((int)(((byte)(216)))));
+            this.lnkStudentActivate.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.lnkStudentActivate.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.lnkStudentActivate.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
+            this.lnkStudentActivate.Location = new System.Drawing.Point(405, 456);
+            this.lnkStudentActivate.Name = "lnkStudentActivate";
+            this.lnkStudentActivate.Size = new System.Drawing.Size(375, 24);
+            this.lnkStudentActivate.TabIndex = 11;
+            this.lnkStudentActivate.TabStop = true;
+            this.lnkStudentActivate.Text = "Student? Activate your portal account";
+            this.lnkStudentActivate.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lnkStudentActivate.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkStudentActivate_LinkClicked);
+            // 
             // frmLogin
             // 
             this.AcceptButton = this.btnLogin;
@@ -241,6 +257,7 @@ namespace SUBAY
             this.BackColor = System.Drawing.Color.White;
             this.CancelButton = this.btnExit;
             this.ClientSize = new System.Drawing.Size(840, 520);
+            this.Controls.Add(this.lnkStudentActivate);
             this.Controls.Add(this.btnExit);
             this.Controls.Add(this.btnLogin);
             this.Controls.Add(this.lblError);
@@ -282,5 +299,6 @@ namespace SUBAY
         private System.Windows.Forms.Label lblError;
         private System.Windows.Forms.Button btnLogin;
         private System.Windows.Forms.Button btnExit;
+        private System.Windows.Forms.LinkLabel lnkStudentActivate;
     }
 }

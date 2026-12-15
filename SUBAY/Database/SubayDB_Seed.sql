@@ -259,6 +259,18 @@ IF NOT EXISTS (SELECT 1 FROM Students WHERE StudentNo = '2025-0017')
 IF NOT EXISTS (SELECT 1 FROM Students WHERE StudentNo = '2025-0018')
     INSERT INTO Students (StudentNo, FirstName, MiddleName, LastName, Gender, BirthDate, Email, ContactNo, Address, ProgramID, YearLevel, AcademicStatus)
     VALUES ('2025-0018', 'Joshua', 'Soriano', 'Castro', 'Male', '2005-08-04', 'joshua.castro@student.subay.edu.ph', '09235550115', '39 Matina Crossing, Davao City', @BSIS, 2, 'Irregular');
+
+-- Demo Student Portal account (linked to 2026-0001)
+IF COL_LENGTH('dbo.Users', 'StudentID') IS NOT NULL
+BEGIN
+    DECLARE @DemoStudentID INT = (SELECT StudentID FROM Students WHERE StudentNo = '2026-0001');
+    IF @DemoStudentID IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM Users WHERE Username = '2026-0001' OR StudentID = @DemoStudentID)
+    BEGIN
+        INSERT INTO Users (Username, PasswordHash, FullName, Role, StudentID, Status)
+        VALUES ('2026-0001', 'student123', 'Juan Dela Cruz', 'Student', @DemoStudentID, 'Active');
+    END
+END
 GO
 
 -- =========================================================================

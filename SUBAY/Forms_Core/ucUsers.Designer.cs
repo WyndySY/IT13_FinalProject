@@ -134,7 +134,8 @@ namespace SUBAY.Forms_Core
             this.cboRole.Items.AddRange(new object[] {
             "Admin",
             "Registrar",
-            "Instructor"});
+            "Instructor",
+            "Student"});
             this.cboRole.Location = new System.Drawing.Point(20, 192);
             this.cboRole.Name = "cboRole";
             this.cboRole.Size = new System.Drawing.Size(140, 28);

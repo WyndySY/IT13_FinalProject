@@ -30,7 +30,7 @@ namespace SUBAY
             AppTheme.EnableDoubleBuffer(pnlBrand);
 
             picLogo.Image = BrandAssets.GetLogoImage();
-            AppTheme.SetPlaceholder(txtUsername, "Enter your username");
+            AppTheme.SetPlaceholder(txtUsername, "Enter username or student no");
             AppTheme.SetPlaceholder(txtPassword, "Enter your password");
             AppTheme.StyleInputBorders(this);
             AppTheme.StyleButton(btnLogin, AppTheme.Accent, AppTheme.AccentHover);
@@ -117,7 +117,7 @@ namespace SUBAY
                 // @Username is a "parameter". We NEVER glue user input directly
                 // into SQL text, because that allows "SQL injection" attacks.
                 string query =
-                    "SELECT UserID, Username, PasswordHash, FullName, Role, Status, InstructorID " +
+                    "SELECT UserID, Username, PasswordHash, FullName, Role, Status, InstructorID, StudentID " +
                     "FROM Users WHERE Username = @Username";
 
                 SqlParameter[] parameters =
@@ -169,6 +169,9 @@ namespace SUBAY
                 int? instructorId = user["InstructorID"] == DBNull.Value
                     ? (int?)null
                     : Convert.ToInt32(user["InstructorID"]);
+                int? studentId = user.Table.Columns.Contains("StudentID") && user["StudentID"] != DBNull.Value
+                    ? Convert.ToInt32(user["StudentID"])
+                    : (int?)null;
 
                 // ---- STEP 6: Success! Remember who logged in, then close ----
                 CurrentUser.SignIn(
@@ -176,7 +179,8 @@ namespace SUBAY
                     user["Username"].ToString(),
                     user["FullName"].ToString(),
                     user["Role"].ToString(),
-                    instructorId);
+                    instructorId,
+                    studentId);
 
                 DialogResult = DialogResult.OK;   // tells Program.cs "login worked"
                 Close();
@@ -232,8 +236,21 @@ namespace SUBAY
             focusBox.Focus();
         }
 
-        // TODO (later, for better security): store a HASH of the password
-        // instead of the password itself, e.g. using SHA-256 or BCrypt, and
-        // compare hashes here. The column is already named PasswordHash for this.
+        private void lnkStudentActivate_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            using (frmStudentActivate dlg = new frmStudentActivate())
+            {
+                if (dlg.ShowDialog(this) == DialogResult.OK && !string.IsNullOrEmpty(dlg.ActivatedUsername))
+                {
+                    txtUsername.Text = dlg.ActivatedUsername;
+                    txtPassword.Clear();
+                    lblError.BackColor = Color.FromArgb(240, 253, 244);
+                    lblError.ForeColor = Color.FromArgb(21, 128, 61);
+                    lblError.Text = "Account activated! Enter your password to sign in.";
+                    lblError.Visible = true;
+                    txtPassword.Focus();
+                }
+            }
+        }
     }
 }
