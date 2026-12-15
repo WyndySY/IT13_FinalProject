@@ -201,7 +201,6 @@ namespace SUBAY.Forms_Reports
                 new[] { new SqlParameter("@ID", enrollmentId) });
 
             DataTable rows = NormalizeRows(raw, "Code", "SubjectTitle", "Units", "Section", "Day", "Time", "Room", "Instructor");
-            // Map SubjectCode -> Code
             for (int i = 0; i < raw.Rows.Count; i++)
                 rows.Rows[i]["Code"] = raw.Rows[i]["SubjectCode"].ToString();
 

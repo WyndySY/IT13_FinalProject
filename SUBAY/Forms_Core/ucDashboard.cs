@@ -9,10 +9,6 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Core
 {
-    /// <summary>
-    /// The Dashboard screen: 4 summary cards + a table of recent students.
-    /// For now it shows SAMPLE data so we can focus on the design first.
-    /// </summary>
     public partial class ucDashboard : UserControl
     {
         public ucDashboard()
@@ -128,7 +124,6 @@ namespace SUBAY.Forms_Core
                 SmoothingMode prev = g.SmoothingMode;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
 
-                // Inset 4px rounded accent bar on the left
                 Rectangle bar = new Rectangle(8, 16, 4, card.Height - 32);
                 using (GraphicsPath barPath = AppTheme.CreateRoundedPath(bar, 2))
                 using (SolidBrush barBrush = new SolidBrush(accentColor))
@@ -136,7 +131,6 @@ namespace SUBAY.Forms_Core
                     g.FillPath(barBrush, barPath);
                 }
 
-                // Soft-tinted 38x38 rounded icon badge on the top-right
                 Rectangle badge = new Rectangle(card.Width - 54, 16, 38, 38);
                 using (GraphicsPath badgePath = AppTheme.CreateRoundedPath(badge, 10))
                 using (SolidBrush badgeBrush = new SolidBrush(iconBgColor))
@@ -149,7 +143,6 @@ namespace SUBAY.Forms_Core
                     new Rectangle(badge.X + 10, badge.Y + 10, 18, 18),
                     accentColor);
 
-                // Subtle caption at bottom-left
                 using (Font capFont = new Font("Segoe UI", 8.5F))
                 {
                     TextRenderer.DrawText(
@@ -172,16 +165,23 @@ namespace SUBAY.Forms_Core
             return Convert.ToInt32(val).ToString();
         }
 
+        private void ShowTermBadge()
+        {
+            lblRecentBadge.AutoSize = true;
+            lblRecentBadge.Padding = new Padding(10, 4, 10, 4);
+            lblRecentBadge.Text = ActiveTerm.Label;
+            lblRecentBadge.BackColor = Color.FromArgb(219, 234, 254);
+            lblRecentBadge.ForeColor = Color.FromArgb(29, 78, 216);
+            lblRecentBadge.Location = new Point(pnlRecent.ClientSize.Width - lblRecentBadge.Width - 16, 18);
+            lblRecentBadge.BringToFront();
+        }
+
         private void LoadDashboardData()
         {
             string sy = ActiveTerm.SchoolYear;
             string sem = ActiveTerm.Semester;
 
-            lblRecentBadge.Text = ActiveTerm.Label;
-            lblRecentBadge.Size = new Size(195, 24);
-            lblRecentBadge.Location = new Point(pnlRecent.ClientSize.Width - lblRecentBadge.Width - 16, 18);
-            lblRecentBadge.BackColor = Color.FromArgb(219, 234, 254);
-            lblRecentBadge.ForeColor = Color.FromArgb(29, 78, 216);
+            ShowTermBadge();
 
             lblStudentsValue.Text = ScalarCount("SELECT COUNT(*) FROM Students");
             lblInstructorsValue.Text = ScalarCount("SELECT COUNT(*) FROM Instructors WHERE Status = 'Active'");
@@ -225,11 +225,7 @@ namespace SUBAY.Forms_Core
             string sy = ActiveTerm.SchoolYear;
             string sem = ActiveTerm.Semester;
 
-            lblRecentBadge.Text = ActiveTerm.Label;
-            lblRecentBadge.Size = new Size(195, 24);
-            lblRecentBadge.Location = new Point(pnlRecent.ClientSize.Width - lblRecentBadge.Width - 16, 18);
-            lblRecentBadge.BackColor = Color.FromArgb(219, 234, 254);
-            lblRecentBadge.ForeColor = Color.FromArgb(29, 78, 216);
+            ShowTermBadge();
             lblRecentTitle.Text = "My Current Term Classes";
 
             if (!CurrentUser.StudentID.HasValue)

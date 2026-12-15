@@ -9,9 +9,6 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Student
 {
-    /// <summary>
-    /// Read-only view of the logged-in student's enrolled subjects, block/sections, and schedules.
-    /// </summary>
     public partial class ucStudentSchedule : UserControl
     {
         private ComboBox cboFilterSY;

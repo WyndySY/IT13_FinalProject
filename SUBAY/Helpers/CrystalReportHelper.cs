@@ -5,10 +5,6 @@ using CrystalDecisions.CrystalReports.Engine;
 
 namespace SUBAY.Helpers
 {
-    /// <summary>
-    /// Loads .rpt Crystal Report templates from Reports\ and binds an in-memory
-    /// DataSet ("SubayReportDS" / table "Rows") plus report header/footer parameters.
-    /// </summary>
     public static class CrystalReportHelper
     {
         public static ReportDocument BuildReport(
@@ -46,7 +42,6 @@ namespace SUBAY.Helpers
             }
             catch
             {
-                // Ignore if a custom template omits an optional parameter.
             }
         }
     }

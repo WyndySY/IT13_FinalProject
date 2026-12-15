@@ -8,9 +8,6 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Student
 {
-    /// <summary>
-    /// Read-only view of the logged-in student's grades and General Weighted Average (GWA).
-    /// </summary>
     public partial class ucStudentGrades : UserControl
     {
         private const decimal PassingGrade = 75m;

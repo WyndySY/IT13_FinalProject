@@ -2,15 +2,8 @@ namespace SUBAY
 {
     partial class frmMain
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace SUBAY
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             this.pnlSidebar = new System.Windows.Forms.Panel();
@@ -66,9 +55,6 @@ namespace SUBAY
             this.pnlHeader.SuspendLayout();
             this.pnlUserChip.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // pnlSidebar
-            // 
             this.pnlSidebar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
             this.pnlSidebar.Controls.Add(this.pnlNav);
             this.pnlSidebar.Controls.Add(this.btnLogout);
@@ -78,11 +64,6 @@ namespace SUBAY
             this.pnlSidebar.Name = "pnlSidebar";
             this.pnlSidebar.Size = new System.Drawing.Size(245, 700);
             this.pnlSidebar.TabIndex = 0;
-            // 
-            // pnlNav
-            // 
-            this.pnlNav.AutoScroll = true;
-            this.pnlNav.AutoScrollMinSize = new System.Drawing.Size(0, 610);
             this.pnlNav.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
             this.pnlNav.Controls.Add(this.btnUsers);
             this.pnlNav.Controls.Add(this.btnReports);
@@ -105,9 +86,7 @@ namespace SUBAY
             this.pnlNav.Name = "pnlNav";
             this.pnlNav.Size = new System.Drawing.Size(245, 566);
             this.pnlNav.TabIndex = 1;
-            // 
-            // lblSecOverview
-            // 
+            this.pnlNav.Resize += new System.EventHandler(this.pnlNav_Resize);
             this.lblSecOverview.AutoSize = true;
             this.lblSecOverview.Font = new System.Drawing.Font("Segoe UI", 7.5F, System.Drawing.FontStyle.Bold);
             this.lblSecOverview.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -116,9 +95,6 @@ namespace SUBAY
             this.lblSecOverview.Size = new System.Drawing.Size(60, 12);
             this.lblSecOverview.TabIndex = 0;
             this.lblSecOverview.Text = "OVERVIEW";
-            // 
-            // btnDashboard
-            // 
             this.btnDashboard.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnDashboard.FlatAppearance.BorderSize = 0;
             this.btnDashboard.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -133,9 +109,6 @@ namespace SUBAY
             this.btnDashboard.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnDashboard.UseVisualStyleBackColor = false;
             this.btnDashboard.Click += new System.EventHandler(this.NavButton_Click);
-            // 
-            // lblSecAcademic
-            // 
             this.lblSecAcademic.AutoSize = true;
             this.lblSecAcademic.Font = new System.Drawing.Font("Segoe UI", 7.5F, System.Drawing.FontStyle.Bold);
             this.lblSecAcademic.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -144,9 +117,6 @@ namespace SUBAY
             this.lblSecAcademic.Size = new System.Drawing.Size(110, 12);
             this.lblSecAcademic.TabIndex = 2;
             this.lblSecAcademic.Text = "ACADEMIC RECORDS";
-            // 
-            // btnStudents
-            // 
             this.btnStudents.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnStudents.FlatAppearance.BorderSize = 0;
             this.btnStudents.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -161,9 +131,6 @@ namespace SUBAY
             this.btnStudents.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnStudents.UseVisualStyleBackColor = false;
             this.btnStudents.Click += new System.EventHandler(this.NavButton_Click);
-            // 
-            // btnPrograms
-            // 
             this.btnPrograms.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnPrograms.FlatAppearance.BorderSize = 0;
             this.btnPrograms.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -178,9 +145,6 @@ namespace SUBAY
             this.btnPrograms.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnPrograms.UseVisualStyleBackColor = false;
             this.btnPrograms.Click += new System.EventHandler(this.NavButton_Click);
-            // 
-            // btnInstructors
-            // 
             this.btnInstructors.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnInstructors.FlatAppearance.BorderSize = 0;
             this.btnInstructors.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -195,9 +159,6 @@ namespace SUBAY
             this.btnInstructors.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnInstructors.UseVisualStyleBackColor = false;
             this.btnInstructors.Click += new System.EventHandler(this.NavButton_Click);
-            // 
-            // btnSubjects
-            // 
             this.btnSubjects.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnSubjects.FlatAppearance.BorderSize = 0;
             this.btnSubjects.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -212,9 +173,6 @@ namespace SUBAY
             this.btnSubjects.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnSubjects.UseVisualStyleBackColor = false;
             this.btnSubjects.Click += new System.EventHandler(this.NavButton_Click);
-            // 
-            // btnSections
-            // 
             this.btnSections.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnSections.FlatAppearance.BorderSize = 0;
             this.btnSections.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -229,9 +187,6 @@ namespace SUBAY
             this.btnSections.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnSections.UseVisualStyleBackColor = false;
             this.btnSections.Click += new System.EventHandler(this.NavButton_Click);
-            // 
-            // lblSecTransactions
-            // 
             this.lblSecTransactions.AutoSize = true;
             this.lblSecTransactions.Font = new System.Drawing.Font("Segoe UI", 7.5F, System.Drawing.FontStyle.Bold);
             this.lblSecTransactions.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -240,9 +195,6 @@ namespace SUBAY
             this.lblSecTransactions.Size = new System.Drawing.Size(87, 12);
             this.lblSecTransactions.TabIndex = 8;
             this.lblSecTransactions.Text = "TRANSACTIONS";
-            // 
-            // btnSchedules
-            // 
             this.btnSchedules.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnSchedules.FlatAppearance.BorderSize = 0;
             this.btnSchedules.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -257,9 +209,6 @@ namespace SUBAY
             this.btnSchedules.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnSchedules.UseVisualStyleBackColor = false;
             this.btnSchedules.Click += new System.EventHandler(this.NavButton_Click);
-            // 
-            // btnEnrollment
-            // 
             this.btnEnrollment.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnEnrollment.FlatAppearance.BorderSize = 0;
             this.btnEnrollment.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -274,9 +223,6 @@ namespace SUBAY
             this.btnEnrollment.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnEnrollment.UseVisualStyleBackColor = false;
             this.btnEnrollment.Click += new System.EventHandler(this.NavButton_Click);
-            // 
-            // btnAttendance
-            // 
             this.btnAttendance.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnAttendance.FlatAppearance.BorderSize = 0;
             this.btnAttendance.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -291,9 +237,6 @@ namespace SUBAY
             this.btnAttendance.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnAttendance.UseVisualStyleBackColor = false;
             this.btnAttendance.Click += new System.EventHandler(this.NavButton_Click);
-            // 
-            // btnGrades
-            // 
             this.btnGrades.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnGrades.FlatAppearance.BorderSize = 0;
             this.btnGrades.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -308,9 +251,6 @@ namespace SUBAY
             this.btnGrades.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnGrades.UseVisualStyleBackColor = false;
             this.btnGrades.Click += new System.EventHandler(this.NavButton_Click);
-            // 
-            // lblSecSystem
-            // 
             this.lblSecSystem.AutoSize = true;
             this.lblSecSystem.Font = new System.Drawing.Font("Segoe UI", 7.5F, System.Drawing.FontStyle.Bold);
             this.lblSecSystem.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -319,9 +259,6 @@ namespace SUBAY
             this.lblSecSystem.Size = new System.Drawing.Size(48, 12);
             this.lblSecSystem.TabIndex = 13;
             this.lblSecSystem.Text = "SYSTEM";
-            // 
-            // btnReports
-            // 
             this.btnReports.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnReports.FlatAppearance.BorderSize = 0;
             this.btnReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -336,9 +273,6 @@ namespace SUBAY
             this.btnReports.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnReports.UseVisualStyleBackColor = false;
             this.btnReports.Click += new System.EventHandler(this.NavButton_Click);
-            // 
-            // btnUsers
-            // 
             this.btnUsers.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnUsers.FlatAppearance.BorderSize = 0;
             this.btnUsers.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -353,9 +287,6 @@ namespace SUBAY
             this.btnUsers.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnUsers.UseVisualStyleBackColor = false;
             this.btnUsers.Click += new System.EventHandler(this.NavButton_Click);
-            // 
-            // btnLogout
-            // 
             this.btnLogout.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnLogout.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.btnLogout.FlatAppearance.BorderSize = 0;
@@ -371,9 +302,6 @@ namespace SUBAY
             this.btnLogout.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnLogout.UseVisualStyleBackColor = false;
             this.btnLogout.Click += new System.EventHandler(this.btnLogout_Click);
-            // 
-            // pnlLogo
-            // 
             this.pnlLogo.Controls.Add(this.lblLogoSub);
             this.pnlLogo.Controls.Add(this.lblLogo);
             this.pnlLogo.Controls.Add(this.picSidebarLogo);
@@ -383,9 +311,6 @@ namespace SUBAY
             this.pnlLogo.Size = new System.Drawing.Size(245, 84);
             this.pnlLogo.TabIndex = 0;
             this.pnlLogo.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlLogo_Paint);
-            // 
-            // picSidebarLogo
-            // 
             this.picSidebarLogo.BackColor = System.Drawing.Color.Transparent;
             this.picSidebarLogo.Location = new System.Drawing.Point(18, 22);
             this.picSidebarLogo.Name = "picSidebarLogo";
@@ -393,9 +318,6 @@ namespace SUBAY
             this.picSidebarLogo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.picSidebarLogo.TabIndex = 0;
             this.picSidebarLogo.TabStop = false;
-            // 
-            // lblLogo
-            // 
             this.lblLogo.AutoSize = true;
             this.lblLogo.Font = new System.Drawing.Font("Segoe UI", 17F, System.Drawing.FontStyle.Bold);
             this.lblLogo.ForeColor = System.Drawing.Color.White;
@@ -404,9 +326,6 @@ namespace SUBAY
             this.lblLogo.Size = new System.Drawing.Size(87, 31);
             this.lblLogo.TabIndex = 1;
             this.lblLogo.Text = "SUBAY";
-            // 
-            // lblLogoSub
-            // 
             this.lblLogoSub.AutoSize = true;
             this.lblLogoSub.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             this.lblLogoSub.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(148)))), ((int)(((byte)(163)))), ((int)(((byte)(184)))));
@@ -415,9 +334,6 @@ namespace SUBAY
             this.lblLogoSub.Size = new System.Drawing.Size(113, 13);
             this.lblLogoSub.TabIndex = 2;
             this.lblLogoSub.Text = "Information Tracking";
-            // 
-            // pnlHeader
-            // 
             this.pnlHeader.BackColor = System.Drawing.Color.White;
             this.pnlHeader.Controls.Add(this.pnlUserChip);
             this.pnlHeader.Controls.Add(this.lblPageSub);
@@ -428,31 +344,24 @@ namespace SUBAY
             this.pnlHeader.Size = new System.Drawing.Size(939, 64);
             this.pnlHeader.TabIndex = 1;
             this.pnlHeader.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlHeader_Paint);
-            // 
-            // lblPageTitle
-            // 
             this.lblPageTitle.AutoSize = true;
             this.lblPageTitle.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold);
             this.lblPageTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
             this.lblPageTitle.Location = new System.Drawing.Point(24, 10);
             this.lblPageTitle.Name = "lblPageTitle";
+            this.lblPageTitle.UseMnemonic = false;
             this.lblPageTitle.Size = new System.Drawing.Size(113, 28);
             this.lblPageTitle.TabIndex = 0;
             this.lblPageTitle.Text = "Dashboard";
-            // 
-            // lblPageSub
-            // 
             this.lblPageSub.AutoSize = true;
             this.lblPageSub.Font = new System.Drawing.Font("Segoe UI", 8.75F);
             this.lblPageSub.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
             this.lblPageSub.Location = new System.Drawing.Point(26, 38);
             this.lblPageSub.Name = "lblPageSub";
+            this.lblPageSub.UseMnemonic = false;
             this.lblPageSub.Size = new System.Drawing.Size(156, 15);
             this.lblPageSub.TabIndex = 1;
             this.lblPageSub.Text = "Overview & quick summary";
-            // 
-            // pnlUserChip
-            // 
             this.pnlUserChip.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlUserChip.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
             this.pnlUserChip.Controls.Add(this.lblRoleBadge);
@@ -462,18 +371,12 @@ namespace SUBAY
             this.pnlUserChip.Name = "pnlUserChip";
             this.pnlUserChip.Size = new System.Drawing.Size(294, 42);
             this.pnlUserChip.TabIndex = 2;
-            // 
-            // pnlAvatar
-            // 
             this.pnlAvatar.BackColor = System.Drawing.Color.Transparent;
             this.pnlAvatar.Location = new System.Drawing.Point(6, 5);
             this.pnlAvatar.Name = "pnlAvatar";
             this.pnlAvatar.Size = new System.Drawing.Size(32, 32);
             this.pnlAvatar.TabIndex = 0;
             this.pnlAvatar.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlAvatar_Paint);
-            // 
-            // lblUser
-            // 
             this.lblUser.AutoEllipsis = true;
             this.lblUser.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblUser.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -483,9 +386,6 @@ namespace SUBAY
             this.lblUser.TabIndex = 1;
             this.lblUser.Text = "System Administrator";
             this.lblUser.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblRoleBadge
-            // 
             this.lblRoleBadge.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(219)))), ((int)(((byte)(234)))), ((int)(((byte)(254)))));
             this.lblRoleBadge.Font = new System.Drawing.Font("Segoe UI", 7.5F, System.Drawing.FontStyle.Bold);
             this.lblRoleBadge.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(78)))), ((int)(((byte)(216)))));
@@ -495,9 +395,6 @@ namespace SUBAY
             this.lblRoleBadge.TabIndex = 2;
             this.lblRoleBadge.Text = "ADMIN";
             this.lblRoleBadge.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // pnlContent
-            // 
             this.pnlContent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
             this.pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlContent.Location = new System.Drawing.Point(245, 64);
@@ -505,9 +402,6 @@ namespace SUBAY
             this.pnlContent.Padding = new System.Windows.Forms.Padding(20);
             this.pnlContent.Size = new System.Drawing.Size(939, 636);
             this.pnlContent.TabIndex = 2;
-            // 
-            // frmMain
-            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1184, 700);

@@ -3,11 +3,6 @@ using System.Security.Cryptography;
 
 namespace SUBAY.Helpers
 {
-    /// <summary>
-    /// Hashes and verifies user passwords using PBKDF2 (HMAC-SHA1, 100,000 iterations)
-    /// with a 16-byte random salt. Also verifies legacy plain-text passwords so
-    /// existing accounts can be transparently upgraded on login.
-    /// </summary>
     public static class PasswordHasher
     {
         private const string Prefix = "PBKDF2";

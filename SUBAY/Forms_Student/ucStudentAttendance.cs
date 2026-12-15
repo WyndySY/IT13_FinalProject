@@ -8,9 +8,6 @@ using SUBAY.Helpers;
 
 namespace SUBAY.Forms_Student
 {
-    /// <summary>
-    /// Read-only view of the logged-in student's attendance summary and daily attendance log.
-    /// </summary>
     public partial class ucStudentAttendance : UserControl
     {
         private ComboBox cboFilterSY;

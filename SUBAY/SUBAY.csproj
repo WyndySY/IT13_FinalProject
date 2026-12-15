@@ -135,12 +135,6 @@
     <Compile Include="Forms_Core\ucPrograms.Designer.cs">
       <DependentUpon>ucPrograms.cs</DependentUpon>
     </Compile>
-    <Compile Include="Forms_Core\ucPlaceholder.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="Forms_Core\ucPlaceholder.Designer.cs">
-      <DependentUpon>ucPlaceholder.cs</DependentUpon>
-    </Compile>
     <Compile Include="Forms_Transactions\ucClassSchedules.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -183,7 +177,6 @@
     <Compile Include="Helpers\CrystalReportHelper.cs" />
     <Compile Include="Helpers\CurrentUser.cs" />
     <Compile Include="Helpers\PasswordHasher.cs" />
-    <Compile Include="Helpers\ReportPrinter.cs" />
     <Compile Include="Helpers\SchoolYear.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -230,7 +223,6 @@
     <Content Include="Database\SubayDB_Migrate_v2.sql" />
     <Content Include="Database\SubayDB_Migrate_v3.sql" />
     <Content Include="Database\SubayDB_Seed.sql" />
-    <Content Include="Database\Fix_UniqueEmails.sql" />
     <Content Include="Reports\rptCOR.rpt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

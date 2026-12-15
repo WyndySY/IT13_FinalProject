@@ -8,10 +8,6 @@ using SUBAY.Helpers;
 
 namespace SUBAY
 {
-    /// <summary>
-    /// Allows an already-registered student to verify their Student No,
-    /// Last Name, and Birth Date and set their own Student Portal password.
-    /// </summary>
     public partial class frmStudentActivate : Form
     {
         private const int MinPasswordLength = 6;

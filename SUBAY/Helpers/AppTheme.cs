@@ -8,26 +8,21 @@ using System.Windows.Forms;
 
 namespace SUBAY.Helpers
 {
-    /// <summary>
-    /// One place for SUBAY's colors, fonts, and reusable UI styling helpers,
-    /// so every screen shares a cohesive modern look.
-    /// </summary>
     public static class AppTheme
     {
-        // ---- Colors ----
-        public static readonly Color SidebarBack        = Color.FromArgb(15, 23, 42);    // deep navy
-        public static readonly Color SidebarHover       = Color.FromArgb(30, 41, 59);    // hover menu item
-        public static readonly Color SidebarActive      = Color.FromArgb(30, 41, 59);    // highlighted menu item
-        public static readonly Color SidebarText        = Color.FromArgb(148, 163, 184); // muted slate text
-        public static readonly Color SidebarSectionText = Color.FromArgb(100, 116, 139); // uppercase group headers
-        public static readonly Color SidebarDivider     = Color.FromArgb(30, 41, 59);    // subtle dark divider
-        public static readonly Color Accent             = Color.FromArgb(37, 99, 235);   // royal blue
-        public static readonly Color AccentHover        = Color.FromArgb(29, 78, 216);   // darker royal blue
-        public static readonly Color AccentCyan         = Color.FromArgb(6, 182, 212);   // tracking cyan
-        public static readonly Color ContentBack        = Color.FromArgb(241, 245, 249); // page background
+        public static readonly Color SidebarBack        = Color.FromArgb(15, 23, 42);
+        public static readonly Color SidebarHover       = Color.FromArgb(30, 41, 59);
+        public static readonly Color SidebarActive      = Color.FromArgb(30, 41, 59);
+        public static readonly Color SidebarText        = Color.FromArgb(148, 163, 184);
+        public static readonly Color SidebarSectionText = Color.FromArgb(100, 116, 139);
+        public static readonly Color SidebarDivider     = Color.FromArgb(30, 41, 59);
+        public static readonly Color Accent             = Color.FromArgb(37, 99, 235);
+        public static readonly Color AccentHover        = Color.FromArgb(29, 78, 216);
+        public static readonly Color AccentCyan         = Color.FromArgb(6, 182, 212);
+        public static readonly Color ContentBack        = Color.FromArgb(241, 245, 249);
         public static readonly Color CardBack           = Color.White;
-        public static readonly Color CardBorder         = Color.FromArgb(226, 232, 240); // soft slate border
-        public static readonly Color InputBorder        = Color.FromArgb(203, 213, 225); // input outline
+        public static readonly Color CardBorder         = Color.FromArgb(226, 232, 240);
+        public static readonly Color InputBorder        = Color.FromArgb(203, 213, 225);
         public static readonly Color TextDark           = Color.FromArgb(15, 23, 42);
         public static readonly Color TextMuted          = Color.FromArgb(100, 116, 139);
         public static readonly Color GridHeaderBack     = Color.FromArgb(15, 23, 42);
@@ -35,22 +30,19 @@ namespace SUBAY.Helpers
         public static readonly Color GridHoverRow       = Color.FromArgb(241, 245, 249);
         public static readonly Color GridSelection      = Color.FromArgb(219, 234, 254);
 
-        // Action buttons (Add / Update / Delete) and their "switched off" look
-        public static readonly Color ButtonAdd          = Color.FromArgb(37, 99, 235);   // blue
+        public static readonly Color ButtonAdd          = Color.FromArgb(37, 99, 235);
         public static readonly Color ButtonAddHover     = Color.FromArgb(29, 78, 216);
-        public static readonly Color ButtonUpdate       = Color.FromArgb(22, 163, 74);   // green
+        public static readonly Color ButtonUpdate       = Color.FromArgb(22, 163, 74);
         public static readonly Color ButtonUpdateHover  = Color.FromArgb(21, 128, 61);
-        public static readonly Color ButtonDelete       = Color.FromArgb(220, 38, 38);   // red
+        public static readonly Color ButtonDelete       = Color.FromArgb(220, 38, 38);
         public static readonly Color ButtonDeleteHover  = Color.FromArgb(185, 28, 28);
-        public static readonly Color ButtonDisabled     = Color.FromArgb(226, 232, 240); // light gray
+        public static readonly Color ButtonDisabled     = Color.FromArgb(226, 232, 240);
         public static readonly Color ButtonDisabledText = Color.FromArgb(148, 163, 184);
 
-        // ---- Fonts ----
         public static readonly Font FontNormal    = new Font("Segoe UI", 10F);
         public static readonly Font FontBold      = new Font("Segoe UI", 10F, FontStyle.Bold);
         public static readonly Font FontSmallBold = new Font("Segoe UI", 8.25F, FontStyle.Bold);
 
-        // ---- Guards to avoid hooking the same control twice ----
         private static readonly ConditionalWeakTable<Control, object> _hookedCards = new ConditionalWeakTable<Control, object>();
         private static readonly ConditionalWeakTable<Control, object> _hookedInputs = new ConditionalWeakTable<Control, object>();
         private static readonly ConditionalWeakTable<DataGridView, HoverState> _hookedGrids = new ConditionalWeakTable<DataGridView, HoverState>();
@@ -65,9 +57,6 @@ namespace SUBAY.Helpers
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
 
-        /// <summary>
-        /// Enables double-buffering on a WinForms control to prevent flicker.
-        /// </summary>
         public static void EnableDoubleBuffer(Control control)
         {
             if (control == null) return;
@@ -78,9 +67,6 @@ namespace SUBAY.Helpers
                 prop.SetValue(control, true, null);
         }
 
-        /// <summary>
-        /// Creates a rounded rectangle GraphicsPath.
-        /// </summary>
         public static GraphicsPath CreateRoundedPath(Rectangle rect, int radius)
         {
             GraphicsPath path = new GraphicsPath();
@@ -109,9 +95,6 @@ namespace SUBAY.Helpers
             return path;
         }
 
-        /// <summary>
-        /// Gives a Panel crisp anti-aliased rounded corners and a subtle 1px border.
-        /// </summary>
         public static void StyleCard(Panel panel, int radius = 10)
         {
             if (panel == null) return;
@@ -155,9 +138,6 @@ namespace SUBAY.Helpers
             };
         }
 
-        /// <summary>
-        /// Styles a flat action or secondary button with crisp hover/pressed states.
-        /// </summary>
         public static void StyleButton(Button button, Color normalColor, Color hoverColor, bool isSecondary = false)
         {
             if (button == null) return;
@@ -181,11 +161,6 @@ namespace SUBAY.Helpers
             }
         }
 
-        /// <summary>
-        /// Turns a colored button on or off AND makes it look that way
-        /// (Windows keeps the bright color on disabled flat buttons, which is confusing).
-        /// Usage:  AppTheme.SetButtonEnabled(btnDelete, false, AppTheme.ButtonDelete);
-        /// </summary>
         public static void SetButtonEnabled(Button button, bool enabled, Color normalColor)
         {
             if (button == null) return;
@@ -211,9 +186,6 @@ namespace SUBAY.Helpers
             }
         }
 
-        /// <summary>
-        /// Sets native Windows cue-banner placeholder text on a TextBox.
-        /// </summary>
         public static void SetPlaceholder(TextBox textBox, string placeholder)
         {
             if (textBox == null || string.IsNullOrEmpty(placeholder)) return;
@@ -230,10 +202,6 @@ namespace SUBAY.Helpers
             textBox.HandleCreated += (s, e) => apply();
         }
 
-        /// <summary>
-        /// Paints crisp slate/focus-blue borders around direct child TextBox controls
-        /// inside the given container without altering Designer layout coordinates.
-        /// </summary>
         public static void StyleInputBorders(Control container)
         {
             if (container == null) return;
@@ -275,11 +243,116 @@ namespace SUBAY.Helpers
             };
         }
 
-        /// <summary>
-        /// Gives any DataGridView (table) the SUBAY look, including double-buffering,
-        /// hover row highlighting, and color-coded status cells.
-        /// Usage:  AppTheme.StyleGrid(dgvStudents);
-        /// </summary>
+        public static void FitColumnHeaders(DataGridView dgv)
+        {
+            if (dgv == null || dgv.IsDisposed) return;
+            foreach (DataGridViewColumn col in dgv.Columns)
+            {
+                int needed = HeaderWidth(dgv, col);
+                if (col.MinimumWidth < needed)
+                    col.MinimumWidth = needed;
+            }
+        }
+
+        private static int HeaderWidth(DataGridView dgv, DataGridViewColumn col)
+        {
+            string text = col.HeaderText ?? "";
+            if (text.Length == 0) return 20;
+            Font font = dgv.ColumnHeadersDefaultCellStyle.Font ?? FontBold;
+            int textWidth = TextRenderer.MeasureText(text, font).Width;
+            return Math.Min(textWidth + dgv.ColumnHeadersDefaultCellStyle.Padding.Horizontal + 16, 65535);
+        }
+
+        private static readonly ConditionalWeakTable<DataGridView, object> _fitting =
+            new ConditionalWeakTable<DataGridView, object>();
+
+        public static void FitGridColumns(DataGridView dgv)
+        {
+            if (dgv == null || dgv.IsDisposed || dgv.Columns.Count == 0) return;
+            if (_fitting.TryGetValue(dgv, out _)) return;
+            int available = dgv.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
+            if (available <= 0) return;
+
+            _fitting.Add(dgv, null);
+            try
+            {
+                float scale;
+                using (Graphics g = dgv.CreateGraphics())
+                    scale = g.DpiX / 96f;
+                int maxCol = (int)(380 * scale);
+                int floorCol = (int)(170 * scale);
+
+                var cols = new System.Collections.Generic.List<DataGridViewColumn>();
+                var want = new System.Collections.Generic.Dictionary<DataGridViewColumn, int>();
+                var floor = new System.Collections.Generic.Dictionary<DataGridViewColumn, int>();
+                int total = 0;
+                foreach (DataGridViewColumn col in dgv.Columns)
+                {
+                    if (!col.Visible) continue;
+                    int header = HeaderWidth(dgv, col);
+                    int content = col.GetPreferredWidth(DataGridViewAutoSizeColumnMode.AllCells, true);
+                    int w = Math.Max(header, Math.Min(content, maxCol));
+                    cols.Add(col);
+                    want[col] = w;
+                    floor[col] = Math.Max(header, Math.Min(w, floorCol));
+                    total += w;
+                }
+
+                var full = new System.Collections.Generic.Dictionary<DataGridViewColumn, int>(want);
+                int fullTotal = total;
+
+                TrimToFit(cols, want, floor, ref total, available, scale);
+
+                if (total > available)
+                {
+                    var want2 = new System.Collections.Generic.Dictionary<DataGridViewColumn, int>(want);
+                    var floor2 = new System.Collections.Generic.Dictionary<DataGridViewColumn, int>();
+                    Font hf = dgv.ColumnHeadersDefaultCellStyle.Font ?? FontBold;
+                    foreach (var c in cols)
+                    {
+                        int tight = TextRenderer.MeasureText(c.HeaderText ?? "", hf).Width
+                                    + dgv.ColumnHeadersDefaultCellStyle.Padding.Horizontal + 2;
+                        int cells = c.GetPreferredWidth(DataGridViewAutoSizeColumnMode.AllCellsExceptHeader, true);
+                        floor2[c] = Math.Min(floor[c], Math.Max(tight, Math.Min(cells, floorCol)));
+                    }
+                    int total2 = total;
+                    TrimToFit(cols, want2, floor2, ref total2, available, scale);
+                    if (total2 <= available) { want = want2; total = total2; }
+                }
+
+                if (total > available) { want = full; total = fullTotal; }
+
+                dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                foreach (var c in cols)
+                {
+                    c.MinimumWidth = want[c];
+                    c.FillWeight = Math.Max(1f, want[c]);
+                }
+            }
+            finally
+            {
+                _fitting.Remove(dgv);
+            }
+        }
+
+        private static void TrimToFit(System.Collections.Generic.List<DataGridViewColumn> cols,
+            System.Collections.Generic.Dictionary<DataGridViewColumn, int> want,
+            System.Collections.Generic.Dictionary<DataGridViewColumn, int> floor,
+            ref int total, int available, float scale)
+        {
+            while (total > available)
+            {
+                DataGridViewColumn widest = null;
+                foreach (var c in cols)
+                    if (want[c] > floor[c] && (widest == null || want[c] > want[widest]))
+                        widest = c;
+                if (widest == null) break;
+                int cut = Math.Min(Math.Min(total - available, want[widest] - floor[widest]), Math.Max(4, (int)(10 * scale)));
+                want[widest] -= cut;
+                total -= cut;
+            }
+        }
+
         public static void StyleGrid(DataGridView dgv)
         {
             if (dgv == null) return;
@@ -298,8 +371,7 @@ namespace SUBAY.Helpers
             dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
 
-            // Header row
-            dgv.EnableHeadersVisualStyles = false;   // needed, or Windows ignores our header colors
+            dgv.EnableHeadersVisualStyles = false;
             dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
             dgv.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgv.ColumnHeadersHeight = 42;
@@ -308,8 +380,10 @@ namespace SUBAY.Helpers
             dgv.ColumnHeadersDefaultCellStyle.Font = FontBold;
             dgv.ColumnHeadersDefaultCellStyle.SelectionBackColor = GridHeaderBack;
             dgv.ColumnHeadersDefaultCellStyle.Padding = new Padding(10, 0, 10, 0);
+            dgv.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
+            dgv.ScrollBars = ScrollBars.Both;
+            dgv.ShowCellToolTips = true;
 
-            // Normal rows
             dgv.RowTemplate.Height = 38;
             dgv.DefaultCellStyle.Font = FontNormal;
             dgv.DefaultCellStyle.ForeColor = TextDark;
@@ -324,6 +398,16 @@ namespace SUBAY.Helpers
 
             HoverState hover = new HoverState();
             _hookedGrids.Add(dgv, hover);
+
+            dgv.DataBindingComplete += (s, e) =>
+            {
+                if (dgv.IsHandleCreated) dgv.BeginInvoke((Action)(() => FitGridColumns(dgv)));
+                else FitGridColumns(dgv);
+            };
+            dgv.ColumnAdded += (s, e) => FitColumnHeaders(dgv);
+            dgv.Resize += (s, e) => FitGridColumns(dgv);
+            dgv.VisibleChanged += (s, e) => { if (dgv.Visible) FitGridColumns(dgv); };
+            FitColumnHeaders(dgv);
 
             dgv.CellMouseEnter += (s, e) =>
             {
@@ -418,10 +502,6 @@ namespace SUBAY.Helpers
             };
         }
 
-        /// <summary>
-        /// Applies the unified SUBAY card, divider, input border, placeholder, button,
-        /// and DataGridView styling to a standard master-data UserControl.
-        /// </summary>
         public static void StyleMasterScreen(
             Panel pnlForm,
             Panel pnlList,
@@ -474,9 +554,6 @@ namespace SUBAY.Helpers
             StyleButton(btnClear, Color.White, Color.FromArgb(241, 245, 249), isSecondary: true);
         }
 
-        /// <summary>
-        /// Shows a compact "NEW" or "EDITING" pill badge on the top-right of the form card.
-        /// </summary>
         public static void UpdateFormModeBadge(Panel pnlForm, Label lblFormTitle, bool isEditing)
         {
             if (pnlForm == null || lblFormTitle == null) return;
@@ -520,11 +597,6 @@ namespace SUBAY.Helpers
                 Math.Max(0, color.B - amount));
         }
 
-        // ---- Reusable Filter Bar Helpers ----
-
-        /// <summary>
-        /// Creates a responsive wrapping filter strip docked right below pnlListTop.
-        /// </summary>
         public static FlowLayoutPanel CreateFilterBar(Panel pnlList, Control pnlListTop)
         {
             FlowLayoutPanel bar = new FlowLayoutPanel
@@ -554,9 +626,6 @@ namespace SUBAY.Helpers
             return bar;
         }
 
-        /// <summary>
-        /// Creates a compact right-aligned filter strip inside a top header panel (e.g. Attendance/Grades).
-        /// </summary>
         public static FlowLayoutPanel CreateTopRightFilterBar(Panel pnlTop)
         {
             FlowLayoutPanel bar = new FlowLayoutPanel
@@ -583,9 +652,12 @@ namespace SUBAY.Helpers
             return bar;
         }
 
-        /// <summary>
-        /// Adds a label + DropDownList ComboBox to a filter bar.
-        /// </summary>
+        public static int ScaleForScreen(Control c, int px)
+        {
+            using (Graphics g = c.CreateGraphics())
+                return (int)Math.Round(px * g.DpiX / 96f);
+        }
+
         public static ComboBox AddFilterDropdown(
             FlowLayoutPanel bar,
             string labelText,
@@ -601,6 +673,9 @@ namespace SUBAY.Helpers
                 ForeColor = TextMuted,
                 Margin = new Padding(0, 6, 4, 4)
             };
+
+            width = ScaleForScreen(bar, width);
+            dropDownWidth = ScaleForScreen(bar, dropDownWidth);
 
             ComboBox cbo = new ComboBox
             {
@@ -619,15 +694,13 @@ namespace SUBAY.Helpers
             return cbo;
         }
 
-        /// <summary>
-        /// Adds a compact Reset button to a filter bar.
-        /// </summary>
         public static Button AddFilterResetButton(FlowLayoutPanel bar, EventHandler onClick)
         {
             Button btn = new Button
             {
                 Text = "Reset",
-                Size = new Size(58, 25),
+                AutoSize = true,
+                MinimumSize = new Size(ScaleForScreen(bar, 58), 0),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = TextMuted,
                 BackColor = ContentBack,
@@ -647,10 +720,6 @@ namespace SUBAY.Helpers
             return btn;
         }
 
-        /// <summary>
-        /// Safely binds a filter ComboBox with a leading "(0, allLabel)" option,
-        /// even if the query failed and returned an empty DataTable.
-        /// </summary>
         public static void BindAllOption(
             ComboBox cbo,
             System.Data.DataTable table,
@@ -676,9 +745,6 @@ namespace SUBAY.Helpers
             cbo.SelectedIndex = 0;
         }
 
-        /// <summary>
-        /// Safely extracts an integer SelectedValue from a bound ComboBox (0 if unset/DataRowView).
-        /// </summary>
         public static int SelectedIntValue(ComboBox cbo)
         {
             if (cbo == null || cbo.SelectedValue == null || cbo.SelectedValue is System.Data.DataRowView)
