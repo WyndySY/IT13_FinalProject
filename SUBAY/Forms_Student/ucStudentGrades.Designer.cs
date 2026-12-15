@@ -27,9 +27,6 @@ namespace SUBAY.Forms_Student
             this.pnlGrid.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvGrades)).BeginInit();
             this.SuspendLayout();
-            //
-            // pnlTop
-            //
             this.pnlTop.BackColor = System.Drawing.Color.White;
             this.pnlTop.Controls.Add(this.lblSummary);
             this.pnlTop.Controls.Add(this.lblTitle);
@@ -38,9 +35,6 @@ namespace SUBAY.Forms_Student
             this.pnlTop.Name = "pnlTop";
             this.pnlTop.Size = new System.Drawing.Size(914, 74);
             this.pnlTop.TabIndex = 0;
-            //
-            // lblTitle
-            //
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -49,9 +43,6 @@ namespace SUBAY.Forms_Student
             this.lblTitle.Size = new System.Drawing.Size(88, 21);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "My Grades";
-            //
-            // lblSummary
-            //
             this.lblSummary.AutoSize = true;
             this.lblSummary.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.lblSummary.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -60,18 +51,12 @@ namespace SUBAY.Forms_Student
             this.lblSummary.Size = new System.Drawing.Size(160, 17);
             this.lblSummary.TabIndex = 1;
             this.lblSummary.Text = "Loading grade records...";
-            //
-            // pnlGap
-            //
             this.pnlGap.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
             this.pnlGap.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlGap.Location = new System.Drawing.Point(0, 74);
             this.pnlGap.Name = "pnlGap";
             this.pnlGap.Size = new System.Drawing.Size(914, 16);
             this.pnlGap.TabIndex = 1;
-            //
-            // pnlGrid
-            //
             this.pnlGrid.BackColor = System.Drawing.Color.White;
             this.pnlGrid.Controls.Add(this.dgvGrades);
             this.pnlGrid.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -80,9 +65,6 @@ namespace SUBAY.Forms_Student
             this.pnlGrid.Padding = new System.Windows.Forms.Padding(16);
             this.pnlGrid.Size = new System.Drawing.Size(914, 491);
             this.pnlGrid.TabIndex = 2;
-            //
-            // dgvGrades
-            //
             this.dgvGrades.AllowUserToAddRows = false;
             this.dgvGrades.AllowUserToDeleteRows = false;
             this.dgvGrades.AllowUserToResizeRows = false;
@@ -96,9 +78,6 @@ namespace SUBAY.Forms_Student
             this.dgvGrades.TabIndex = 0;
             this.dgvGrades.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvGrades_CellFormatting);
             this.dgvGrades.DataBindingComplete += new System.Windows.Forms.DataGridViewBindingCompleteEventHandler(this.dgvGrades_DataBindingComplete);
-            //
-            // ucStudentGrades
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));

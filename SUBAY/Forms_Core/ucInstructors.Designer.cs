@@ -42,6 +42,12 @@ namespace SUBAY.Forms_Core
             this.pnlList = new System.Windows.Forms.Panel();
             this.dgvInstructors = new System.Windows.Forms.DataGridView();
             this.lblCount = new System.Windows.Forms.Label();
+            this.pnlLoad = new System.Windows.Forms.Panel();
+            this.dgvTeachingLoad = new System.Windows.Forms.DataGridView();
+            this.pnlLoadTop = new System.Windows.Forms.Panel();
+            this.cboLoadTerm = new System.Windows.Forms.ComboBox();
+            this.lblLoadSub = new System.Windows.Forms.Label();
+            this.lblLoadTitle = new System.Windows.Forms.Label();
             this.pnlListTop = new System.Windows.Forms.Panel();
             this.txtSearch = new System.Windows.Forms.TextBox();
             this.lblSearch = new System.Windows.Forms.Label();
@@ -50,6 +56,9 @@ namespace SUBAY.Forms_Core
             this.pnlList.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvInstructors)).BeginInit();
             this.pnlListTop.SuspendLayout();
+            this.pnlLoad.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvTeachingLoad)).BeginInit();
+            this.pnlLoadTop.SuspendLayout();
             this.SuspendLayout();
             this.pnlForm.BackColor = System.Drawing.Color.White;
             this.pnlForm.Controls.Add(this.btnClear);
@@ -263,6 +272,7 @@ namespace SUBAY.Forms_Core
             this.pnlList.BackColor = System.Drawing.Color.White;
             this.pnlList.Controls.Add(this.dgvInstructors);
             this.pnlList.Controls.Add(this.lblCount);
+            this.pnlList.Controls.Add(this.pnlLoad);
             this.pnlList.Controls.Add(this.pnlListTop);
             this.pnlList.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlList.Location = new System.Drawing.Point(350, 0);
@@ -270,6 +280,7 @@ namespace SUBAY.Forms_Core
             this.pnlList.Padding = new System.Windows.Forms.Padding(16);
             this.pnlList.Size = new System.Drawing.Size(564, 581);
             this.pnlList.TabIndex = 2;
+            this.pnlList.Resize += new System.EventHandler(this.pnlList_Resize);
             this.pnlListTop.Controls.Add(this.txtSearch);
             this.pnlListTop.Controls.Add(this.lblSearch);
             this.pnlListTop.Controls.Add(this.lblListTitle);
@@ -306,17 +317,71 @@ namespace SUBAY.Forms_Core
             this.lblCount.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lblCount.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblCount.Location = new System.Drawing.Point(16, 537);
+            this.lblCount.Location = new System.Drawing.Point(16, 277);
             this.lblCount.Name = "lblCount";
             this.lblCount.Size = new System.Drawing.Size(532, 28);
             this.lblCount.TabIndex = 2;
             this.lblCount.Text = "0 record(s)";
             this.lblCount.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
+            this.pnlLoad.BackColor = System.Drawing.Color.White;
+            this.pnlLoad.Controls.Add(this.dgvTeachingLoad);
+            this.pnlLoad.Controls.Add(this.pnlLoadTop);
+            this.pnlLoad.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlLoad.Location = new System.Drawing.Point(16, 305);
+            this.pnlLoad.Name = "pnlLoad";
+            this.pnlLoad.Padding = new System.Windows.Forms.Padding(0, 12, 0, 0);
+            this.pnlLoad.Size = new System.Drawing.Size(532, 260);
+            this.pnlLoad.TabIndex = 3;
+            this.pnlLoad.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlLoad_Paint);
+            this.pnlLoadTop.BackColor = System.Drawing.Color.White;
+            this.pnlLoadTop.Controls.Add(this.cboLoadTerm);
+            this.pnlLoadTop.Controls.Add(this.lblLoadSub);
+            this.pnlLoadTop.Controls.Add(this.lblLoadTitle);
+            this.pnlLoadTop.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlLoadTop.Location = new System.Drawing.Point(0, 12);
+            this.pnlLoadTop.Name = "pnlLoadTop";
+            this.pnlLoadTop.Size = new System.Drawing.Size(532, 54);
+            this.pnlLoadTop.TabIndex = 0;
+            this.lblLoadTitle.AutoSize = true;
+            this.lblLoadTitle.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
+            this.lblLoadTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
+            this.lblLoadTitle.Location = new System.Drawing.Point(0, 4);
+            this.lblLoadTitle.Name = "lblLoadTitle";
+            this.lblLoadTitle.Size = new System.Drawing.Size(103, 19);
+            this.lblLoadTitle.TabIndex = 0;
+            this.lblLoadTitle.Text = "Teaching Load";
+            this.lblLoadSub.AutoSize = true;
+            this.lblLoadSub.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblLoadSub.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(29)))), ((int)(((byte)(78)))), ((int)(((byte)(216)))));
+            this.lblLoadSub.Location = new System.Drawing.Point(1, 28);
+            this.lblLoadSub.Name = "lblLoadSub";
+            this.lblLoadSub.Size = new System.Drawing.Size(230, 15);
+            this.lblLoadSub.TabIndex = 1;
+            this.lblLoadSub.Text = "Select an instructor above to see their subjects.";
+            this.cboLoadTerm.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.cboLoadTerm.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboLoadTerm.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.cboLoadTerm.FormattingEnabled = true;
+            this.cboLoadTerm.Items.AddRange(new object[] {
+            "Active Term",
+            "All Terms"});
+            this.cboLoadTerm.Location = new System.Drawing.Point(412, 8);
+            this.cboLoadTerm.Name = "cboLoadTerm";
+            this.cboLoadTerm.Size = new System.Drawing.Size(120, 23);
+            this.cboLoadTerm.TabIndex = 2;
+            this.cboLoadTerm.SelectionChangeCommitted += new System.EventHandler(this.cboLoadTerm_SelectionChangeCommitted);
+            this.dgvTeachingLoad.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvTeachingLoad.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvTeachingLoad.Location = new System.Drawing.Point(0, 66);
+            this.dgvTeachingLoad.Name = "dgvTeachingLoad";
+            this.dgvTeachingLoad.Size = new System.Drawing.Size(532, 194);
+            this.dgvTeachingLoad.TabIndex = 1;
+            this.dgvTeachingLoad.DataBindingComplete += new System.Windows.Forms.DataGridViewBindingCompleteEventHandler(this.dgvTeachingLoad_DataBindingComplete);
             this.dgvInstructors.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvInstructors.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvInstructors.Location = new System.Drawing.Point(16, 64);
             this.dgvInstructors.Name = "dgvInstructors";
-            this.dgvInstructors.Size = new System.Drawing.Size(532, 473);
+            this.dgvInstructors.Size = new System.Drawing.Size(532, 213);
             this.dgvInstructors.TabIndex = 1;
             this.dgvInstructors.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvInstructors_CellClick);
             this.dgvInstructors.DataBindingComplete += new System.Windows.Forms.DataGridViewBindingCompleteEventHandler(this.dgvInstructors_DataBindingComplete);
@@ -335,6 +400,10 @@ namespace SUBAY.Forms_Core
             ((System.ComponentModel.ISupportInitialize)(this.dgvInstructors)).EndInit();
             this.pnlListTop.ResumeLayout(false);
             this.pnlListTop.PerformLayout();
+            this.pnlLoad.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvTeachingLoad)).EndInit();
+            this.pnlLoadTop.ResumeLayout(false);
+            this.pnlLoadTop.PerformLayout();
             this.ResumeLayout(false);
         }
 
@@ -369,5 +438,11 @@ namespace SUBAY.Forms_Core
         private System.Windows.Forms.TextBox txtSearch;
         private System.Windows.Forms.Label lblCount;
         private System.Windows.Forms.DataGridView dgvInstructors;
+        private System.Windows.Forms.Panel pnlLoad;
+        private System.Windows.Forms.Panel pnlLoadTop;
+        private System.Windows.Forms.Label lblLoadTitle;
+        private System.Windows.Forms.Label lblLoadSub;
+        private System.Windows.Forms.ComboBox cboLoadTerm;
+        private System.Windows.Forms.DataGridView dgvTeachingLoad;
     }
 }

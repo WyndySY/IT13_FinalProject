@@ -34,9 +34,6 @@ namespace SUBAY
             this.btnActivate = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
             this.SuspendLayout();
-            //
-            // lblTitle
-            //
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold);
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -45,9 +42,6 @@ namespace SUBAY
             this.lblTitle.Size = new System.Drawing.Size(318, 28);
             this.lblTitle.TabIndex = 8;
             this.lblTitle.Text = "Activate Student Portal Account";
-            //
-            // lblSub
-            //
             this.lblSub.AutoSize = true;
             this.lblSub.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.lblSub.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -56,9 +50,6 @@ namespace SUBAY
             this.lblSub.Size = new System.Drawing.Size(354, 17);
             this.lblSub.TabIndex = 9;
             this.lblSub.Text = "Verify your official student record to create your login.";
-            //
-            // lblStudentNo
-            //
             this.lblStudentNo.AutoSize = true;
             this.lblStudentNo.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.lblStudentNo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
@@ -67,9 +58,6 @@ namespace SUBAY
             this.lblStudentNo.Size = new System.Drawing.Size(93, 19);
             this.lblStudentNo.TabIndex = 10;
             this.lblStudentNo.Text = "Student No *";
-            //
-            // txtStudentNo
-            //
             this.txtStudentNo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtStudentNo.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.txtStudentNo.Location = new System.Drawing.Point(30, 112);
@@ -77,9 +65,6 @@ namespace SUBAY
             this.txtStudentNo.Name = "txtStudentNo";
             this.txtStudentNo.Size = new System.Drawing.Size(380, 27);
             this.txtStudentNo.TabIndex = 0;
-            //
-            // lblLastName
-            //
             this.lblLastName.AutoSize = true;
             this.lblLastName.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.lblLastName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
@@ -88,9 +73,6 @@ namespace SUBAY
             this.lblLastName.Size = new System.Drawing.Size(88, 19);
             this.lblLastName.TabIndex = 11;
             this.lblLastName.Text = "Last Name *";
-            //
-            // txtLastName
-            //
             this.txtLastName.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtLastName.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.txtLastName.Location = new System.Drawing.Point(30, 172);
@@ -98,9 +80,6 @@ namespace SUBAY
             this.txtLastName.Name = "txtLastName";
             this.txtLastName.Size = new System.Drawing.Size(380, 27);
             this.txtLastName.TabIndex = 1;
-            //
-            // lblBirthDate
-            //
             this.lblBirthDate.AutoSize = true;
             this.lblBirthDate.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.lblBirthDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
@@ -109,9 +88,6 @@ namespace SUBAY
             this.lblBirthDate.Size = new System.Drawing.Size(88, 19);
             this.lblBirthDate.TabIndex = 12;
             this.lblBirthDate.Text = "Birth Date *";
-            //
-            // dtpBirthDate
-            //
             this.dtpBirthDate.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.dtpBirthDate.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpBirthDate.Location = new System.Drawing.Point(30, 232);
@@ -119,9 +95,6 @@ namespace SUBAY
             this.dtpBirthDate.Size = new System.Drawing.Size(380, 27);
             this.dtpBirthDate.TabIndex = 2;
             this.dtpBirthDate.Value = new System.DateTime(2005, 1, 1, 0, 0, 0, 0);
-            //
-            // lblPassword
-            //
             this.lblPassword.AutoSize = true;
             this.lblPassword.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.lblPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
@@ -130,9 +103,6 @@ namespace SUBAY
             this.lblPassword.Size = new System.Drawing.Size(115, 19);
             this.lblPassword.TabIndex = 13;
             this.lblPassword.Text = "New Password *";
-            //
-            // txtPassword
-            //
             this.txtPassword.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtPassword.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.txtPassword.Location = new System.Drawing.Point(30, 292);
@@ -141,9 +111,6 @@ namespace SUBAY
             this.txtPassword.Size = new System.Drawing.Size(380, 27);
             this.txtPassword.TabIndex = 3;
             this.txtPassword.UseSystemPasswordChar = true;
-            //
-            // lblConfirm
-            //
             this.lblConfirm.AutoSize = true;
             this.lblConfirm.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.lblConfirm.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
@@ -152,9 +119,6 @@ namespace SUBAY
             this.lblConfirm.Size = new System.Drawing.Size(139, 19);
             this.lblConfirm.TabIndex = 14;
             this.lblConfirm.Text = "Confirm Password *";
-            //
-            // txtConfirm
-            //
             this.txtConfirm.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtConfirm.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.txtConfirm.Location = new System.Drawing.Point(30, 352);
@@ -163,9 +127,6 @@ namespace SUBAY
             this.txtConfirm.Size = new System.Drawing.Size(380, 27);
             this.txtConfirm.TabIndex = 4;
             this.txtConfirm.UseSystemPasswordChar = true;
-            //
-            // chkShowPassword
-            //
             this.chkShowPassword.AutoSize = true;
             this.chkShowPassword.Cursor = System.Windows.Forms.Cursors.Hand;
             this.chkShowPassword.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -177,9 +138,6 @@ namespace SUBAY
             this.chkShowPassword.Text = "Show password";
             this.chkShowPassword.UseVisualStyleBackColor = true;
             this.chkShowPassword.CheckedChanged += new System.EventHandler(this.chkShowPassword_CheckedChanged);
-            //
-            // lblError
-            //
             this.lblError.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(254)))), ((int)(((byte)(242)))), ((int)(((byte)(242)))));
             this.lblError.Font = new System.Drawing.Font("Segoe UI", 8.75F);
             this.lblError.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(185)))), ((int)(((byte)(28)))), ((int)(((byte)(28)))));
@@ -190,9 +148,6 @@ namespace SUBAY
             this.lblError.TabIndex = 15;
             this.lblError.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblError.Visible = false;
-            //
-            // btnActivate
-            //
             this.btnActivate.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
             this.btnActivate.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnActivate.FlatAppearance.BorderSize = 0;
@@ -206,9 +161,6 @@ namespace SUBAY
             this.btnActivate.Text = "Activate Account";
             this.btnActivate.UseVisualStyleBackColor = false;
             this.btnActivate.Click += new System.EventHandler(this.btnActivate_Click);
-            //
-            // btnCancel
-            //
             this.btnCancel.BackColor = System.Drawing.Color.White;
             this.btnCancel.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
@@ -220,9 +172,6 @@ namespace SUBAY
             this.btnCancel.TabIndex = 7;
             this.btnCancel.Text = "Cancel";
             this.btnCancel.UseVisualStyleBackColor = false;
-            //
-            // frmStudentActivate
-            //
             this.AcceptButton = this.btnActivate;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

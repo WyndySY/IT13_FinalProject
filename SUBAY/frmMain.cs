@@ -10,12 +10,6 @@ using SUBAY.Helpers;
 
 namespace SUBAY
 {
-    /// <summary>
-    /// The main window ("shell") of SUBAY.
-    ///   - pnlSidebar : the dark navy navigation menu on the left
-    ///   - pnlHeader  : the top bar (page title, subtitle, and user profile chip)
-    ///   - pnlContent : the canvas where each screen (UserControl) is shown
-    /// </summary>
     public partial class frmMain : Form
     {
         private Button activeButton;
@@ -23,10 +17,6 @@ namespace SUBAY
         private Button btnActiveTerm;
         private string userInitials = "U";
 
-        /// <summary>
-        /// True when the window closed because the user clicked Logout.
-        /// Program.cs reads this to decide: show login again, or quit.
-        /// </summary>
         public bool LoggedOut { get; private set; }
 
         public frmMain()
@@ -52,7 +42,6 @@ namespace SUBAY
             LoadUserProfileChip();
             ApplyRolePermissions();
 
-            // Open the Dashboard when the app starts.
             NavButton_Click(btnDashboard, EventArgs.Empty);
         }
 
@@ -216,10 +205,6 @@ namespace SUBAY
             return (parts[0].Substring(0, 1) + parts[parts.Length - 1].Substring(0, 1)).ToUpperInvariant();
         }
 
-        /// <summary>
-        /// Hides menu items and empty section headers a role should not use,
-        /// then compacts the remaining visible items vertically.
-        /// </summary>
         private void ApplyRolePermissions()
         {
             if (CurrentUser.IsStudent)
@@ -283,7 +268,30 @@ namespace SUBAY
                 lblSecSystem, btnReports, btnUsers
             };
 
-            int y = 12;
+            float k = btnLogout.Height / 50f;
+            int labelCount = 0, buttonCount = 0;
+            foreach (Control item in items)
+            {
+                if (!item.Visible) continue;
+                if (item is Label) labelCount++; else buttonCount++;
+            }
+
+            int fixedSpace = (int)((12 + labelCount * 18 + Math.Max(0, labelCount - 1) * 10 + 8) * k);
+            int step = buttonCount == 0 ? 0 : (pnlNav.Height - fixedSpace) / buttonCount;
+            step = Math.Max((int)(34 * k), Math.Min((int)(40 * k), step));
+            int buttonHeight = step - (int)(2 * k);
+
+            bool needsScroll = fixedSpace + buttonCount * step > pnlNav.Height;
+            int buttonWidth = pnlNav.Width - (needsScroll ? SystemInformation.VerticalScrollBarWidth : 0);
+
+            pnlNav.AutoScroll = false;
+            pnlNav.AutoScrollPosition = Point.Empty;
+            pnlNav.HorizontalScroll.Enabled = false;
+            pnlNav.HorizontalScroll.Visible = false;
+            pnlNav.HorizontalScroll.Maximum = 0;
+            pnlNav.AutoScrollMinSize = Size.Empty;
+
+            int y = (int)(12 * k);
             bool firstSection = true;
 
             foreach (Control item in items)
@@ -292,19 +300,30 @@ namespace SUBAY
 
                 if (item is Label)
                 {
-                    if (!firstSection) y += 10;
+                    if (!firstSection) y += (int)(10 * k);
                     firstSection = false;
-                    item.Location = new Point(18, y);
-                    y += 18;
+                    item.Location = new Point((int)(18 * k), y);
+                    y += (int)(18 * k);
                 }
                 else
                 {
                     item.Location = new Point(0, y);
-                    y += 40;
+                    item.Size = new Size(buttonWidth, buttonHeight);
+                    y += step;
                 }
             }
 
-            pnlNav.AutoScrollMinSize = new Size(0, y + 16);
+            if (needsScroll)
+            {
+                pnlNav.AutoScrollMinSize = new Size(0, y + (int)(8 * k));
+                pnlNav.AutoScroll = true;
+            }
+        }
+
+        private void pnlNav_Resize(object sender, EventArgs e)
+        {
+            if (lblSecOverview != null && IsHandleCreated)
+                LayoutSidebarNav();
         }
 
         private void NavButton_Click(object sender, EventArgs e)
@@ -338,8 +357,6 @@ namespace SUBAY
                 ShowScreen(new ucReports());
             else if (clicked == btnUsers && CurrentUser.IsAdmin)
                 ShowScreen(new ucUsers());
-            else
-                ShowScreen(new ucPlaceholder(clicked.Text));
         }
 
         private string GetPageSubtitle(Button button)

@@ -34,9 +34,6 @@ namespace SUBAY.Forms_Student
             this.pnlLog.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvLog)).BeginInit();
             this.SuspendLayout();
-            //
-            // pnlTop
-            //
             this.pnlTop.BackColor = System.Drawing.Color.White;
             this.pnlTop.Controls.Add(this.lblInfo);
             this.pnlTop.Controls.Add(this.lblTitle);
@@ -45,9 +42,6 @@ namespace SUBAY.Forms_Student
             this.pnlTop.Name = "pnlTop";
             this.pnlTop.Size = new System.Drawing.Size(914, 74);
             this.pnlTop.TabIndex = 0;
-            //
-            // lblTitle
-            //
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -56,9 +50,6 @@ namespace SUBAY.Forms_Student
             this.lblTitle.Size = new System.Drawing.Size(119, 21);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "My Attendance";
-            //
-            // lblInfo
-            //
             this.lblInfo.AutoSize = true;
             this.lblInfo.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.lblInfo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
@@ -67,18 +58,12 @@ namespace SUBAY.Forms_Student
             this.lblInfo.Size = new System.Drawing.Size(193, 17);
             this.lblInfo.TabIndex = 1;
             this.lblInfo.Text = "Loading attendance records...";
-            //
-            // pnlGapTop
-            //
             this.pnlGapTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
             this.pnlGapTop.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlGapTop.Location = new System.Drawing.Point(0, 74);
             this.pnlGapTop.Name = "pnlGapTop";
             this.pnlGapTop.Size = new System.Drawing.Size(914, 14);
             this.pnlGapTop.TabIndex = 1;
-            //
-            // pnlSummary
-            //
             this.pnlSummary.BackColor = System.Drawing.Color.White;
             this.pnlSummary.Controls.Add(this.dgvSummary);
             this.pnlSummary.Controls.Add(this.lblSummaryTitle);
@@ -89,9 +74,6 @@ namespace SUBAY.Forms_Student
             this.pnlSummary.Size = new System.Drawing.Size(914, 195);
             this.pnlSummary.TabIndex = 2;
             this.pnlSummary.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlSummary_Paint);
-            //
-            // lblSummaryTitle
-            //
             this.lblSummaryTitle.AutoSize = true;
             this.lblSummaryTitle.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
             this.lblSummaryTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -100,9 +82,6 @@ namespace SUBAY.Forms_Student
             this.lblSummaryTitle.Size = new System.Drawing.Size(223, 19);
             this.lblSummaryTitle.TabIndex = 0;
             this.lblSummaryTitle.Text = "Attendance Summary by Subject";
-            //
-            // dgvSummary
-            //
             this.dgvSummary.AllowUserToAddRows = false;
             this.dgvSummary.AllowUserToDeleteRows = false;
             this.dgvSummary.AllowUserToResizeRows = false;
@@ -115,18 +94,12 @@ namespace SUBAY.Forms_Student
             this.dgvSummary.Size = new System.Drawing.Size(882, 139);
             this.dgvSummary.TabIndex = 1;
             this.dgvSummary.DataBindingComplete += new System.Windows.Forms.DataGridViewBindingCompleteEventHandler(this.dgvSummary_DataBindingComplete);
-            //
-            // pnlGapMid
-            //
             this.pnlGapMid.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
             this.pnlGapMid.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlGapMid.Location = new System.Drawing.Point(0, 283);
             this.pnlGapMid.Name = "pnlGapMid";
             this.pnlGapMid.Size = new System.Drawing.Size(914, 14);
             this.pnlGapMid.TabIndex = 3;
-            //
-            // pnlLog
-            //
             this.pnlLog.BackColor = System.Drawing.Color.White;
             this.pnlLog.Controls.Add(this.dgvLog);
             this.pnlLog.Controls.Add(this.lblLogTitle);
@@ -137,9 +110,6 @@ namespace SUBAY.Forms_Student
             this.pnlLog.Size = new System.Drawing.Size(914, 284);
             this.pnlLog.TabIndex = 4;
             this.pnlLog.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlLog_Paint);
-            //
-            // lblLogTitle
-            //
             this.lblLogTitle.AutoSize = true;
             this.lblLogTitle.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
             this.lblLogTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
@@ -148,9 +118,6 @@ namespace SUBAY.Forms_Student
             this.lblLogTitle.Size = new System.Drawing.Size(155, 19);
             this.lblLogTitle.TabIndex = 0;
             this.lblLogTitle.Text = "Daily Attendance Log";
-            //
-            // dgvLog
-            //
             this.dgvLog.AllowUserToAddRows = false;
             this.dgvLog.AllowUserToDeleteRows = false;
             this.dgvLog.AllowUserToResizeRows = false;
@@ -164,9 +131,6 @@ namespace SUBAY.Forms_Student
             this.dgvLog.TabIndex = 1;
             this.dgvLog.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvLog_CellFormatting);
             this.dgvLog.DataBindingComplete += new System.Windows.Forms.DataGridViewBindingCompleteEventHandler(this.dgvLog_DataBindingComplete);
-            //
-            // ucStudentAttendance
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));

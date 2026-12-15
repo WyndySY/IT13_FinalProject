@@ -26,7 +26,6 @@ namespace SUBAY.DataAccess
             return new SqlConnection(GetConnectionString());
         }
 
-        // use for SELECT queries (DataGridViews, ComboBoxes, Login checks)
         public static DataTable ExecuteQuery(string query, SqlParameter[] parameters = null)
         {
             DataTable dt = new DataTable();
@@ -55,7 +54,6 @@ namespace SUBAY.DataAccess
             return dt;
         }
 
-        // use for INSERT, UPDATE, DELETE queries
         public static int ExecuteNonQuery(string query, SqlParameter[] parameters = null)
         {
             int rowsAffected = 0;
@@ -82,7 +80,6 @@ namespace SUBAY.DataAccess
             return rowsAffected;
         }
 
-        // use for COUNT(*) or single-value lookups (Dashboard KPIs, ID checks)
         public static object ExecuteScalar(string query, SqlParameter[] parameters = null)
         {
             object result = null;
@@ -113,16 +110,16 @@ namespace SUBAY.DataAccess
         {
             switch (ex.Number)
             {
-                case -1:    // Network / instance not found
-                case -2:    // Timeout expired
-                case 2:     // SQL Server not reachable
-                case 53:    // Named pipes / network path not found
-                case 233:   // No process on the other end of the pipe
-                case 4060:  // Cannot open database requested by login
-                case 18456: // Login failed
-                case 10054: // Connection forcibly closed
-                case 10060: // Connection timed out
-                case 10061: // Connection refused
+                case -1:
+                case -2:
+                case 2:
+                case 53:
+                case 233:
+                case 4060:
+                case 18456:
+                case 10054:
+                case 10060:
+                case 10061:
                     return true;
                 default:
                     return false;

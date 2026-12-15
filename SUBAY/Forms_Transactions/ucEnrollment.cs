@@ -16,7 +16,6 @@ namespace SUBAY.Forms_Transactions
         private ComboBox cboFilterSemester;
         private ComboBox cboFilterSection;
 
-        // Per-subject enrollment controls
         private ComboBox cboEnrollSY;
         private ComboBox cboEnrollSem;
         private DataTable termClassesTable;
@@ -46,6 +45,9 @@ namespace SUBAY.Forms_Transactions
             LoadEnrollments();
         }
 
+        private Point P(int x, int y) { return new Point(AppTheme.ScaleForScreen(this, x), AppTheme.ScaleForScreen(this, y)); }
+        private Size Sz(int w, int h) { return new Size(AppTheme.ScaleForScreen(this, w), AppTheme.ScaleForScreen(this, h)); }
+
         private void SetupPerSubjectControls()
         {
             lblTerm.Visible = false;
@@ -56,7 +58,7 @@ namespace SUBAY.Forms_Transactions
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9.75F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(51, 65, 85),
-                Location = new Point(18, 116),
+                Location = P(18, 116),
                 Text = "Academic Term *"
             };
 
@@ -64,8 +66,8 @@ namespace SUBAY.Forms_Transactions
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Font = new Font("Segoe UI", 10.5F),
-                Location = new Point(20, 138),
-                Size = new Size(140, 27)
+                Location = P(20, 138),
+                Size = Sz(140, 27)
             };
             foreach (string sy in SchoolYear.Choices())
                 cboEnrollSY.Items.Add(sy);
@@ -75,8 +77,8 @@ namespace SUBAY.Forms_Transactions
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Font = new Font("Segoe UI", 10.5F),
-                Location = new Point(170, 138),
-                Size = new Size(140, 27)
+                Location = P(170, 138),
+                Size = Sz(140, 27)
             };
             cboEnrollSem.Items.AddRange(new object[] { "1st Semester", "2nd Semester", "Summer" });
             cboEnrollSem.SelectionChangeCommitted += (s, e) => OnEnrollmentTermChanged();
@@ -86,17 +88,17 @@ namespace SUBAY.Forms_Transactions
             pnlForm.Controls.Add(cboEnrollSem);
 
             lblSection.Text = "Filter Classes by Section";
-            lblSection.Location = new Point(18, 176);
-            cboSection.Location = new Point(20, 198);
+            lblSection.Location = P(18, 176);
+            cboSection.Location = P(20, 198);
 
-            lblStatus.Location = new Point(18, 238);
-            cboStatus.Location = new Point(20, 260);
-            lblSummary.Location = new Point(18, 300);
-            lblRequired.Location = new Point(18, 328);
-            btnEnroll.Location = new Point(20, 354);
-            btnUpdate.Location = new Point(170, 354);
-            btnDelete.Location = new Point(20, 400);
-            btnClear.Location = new Point(170, 400);
+            lblStatus.Location = P(18, 238);
+            cboStatus.Location = P(20, 260);
+            lblSummary.Location = P(18, 300);
+            lblRequired.Location = P(18, 328);
+            btnEnroll.Location = P(20, 354);
+            btnUpdate.Location = P(170, 354);
+            btnDelete.Location = P(20, 400);
+            btnClear.Location = P(170, 400);
         }
 
         private void SetupFilters()
@@ -167,7 +169,6 @@ namespace SUBAY.Forms_Transactions
 
         private void cboStudent_SelectionChangeCommitted(object sender, EventArgs e)
         {
-            // No home section required in per-subject enrollment mode.
         }
 
         private void cboSection_SelectionChangeCommitted(object sender, EventArgs e)
@@ -578,7 +579,6 @@ namespace SUBAY.Forms_Transactions
             if (picked.Count == 0)
                 return Warn("Please tick at least one class on the right.", dgvClasses);
 
-            // Prevent enrolling in the same subject twice across different sections
             HashSet<int> seenSubjects = new HashSet<int>();
             foreach (DataRow r in picked)
             {
@@ -587,7 +587,6 @@ namespace SUBAY.Forms_Transactions
                     return Warn("You ticked " + r["Subject"] + " more than once.\nUntick duplicate schedules for the same subject.", dgvClasses);
             }
 
-            // Check time conflicts across all selected classes
             for (int i = 0; i < picked.Count; i++)
             {
                 for (int j = i + 1; j < picked.Count; j++)
@@ -605,7 +604,6 @@ namespace SUBAY.Forms_Transactions
                 }
             }
 
-            // Check per-class section capacity when Enrolled
             if (cboStatus.SelectedItem.ToString() == "Enrolled")
             {
                 foreach (DataRow r in picked)

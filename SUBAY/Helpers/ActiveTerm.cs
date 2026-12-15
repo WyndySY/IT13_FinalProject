@@ -5,9 +5,6 @@ using SUBAY.DataAccess;
 
 namespace SUBAY.Helpers
 {
-    /// <summary>
-    /// Stores and updates the currently active School Year and Semester from AcademicTerms.
-    /// </summary>
     public static class ActiveTerm
     {
         public static string SchoolYear { get; private set; } = Helpers.SchoolYear.Current();

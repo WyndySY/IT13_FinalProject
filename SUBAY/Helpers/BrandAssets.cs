@@ -6,10 +6,6 @@ using System.Reflection;
 
 namespace SUBAY.Helpers
 {
-    /// <summary>
-    /// Loads embedded brand assets (logo &amp; app icon) and draws crisp
-    /// anti-aliased vector icons for navigation and KPI badges.
-    /// </summary>
     public static class BrandAssets
     {
         private static Image _logoImage;
@@ -36,7 +32,6 @@ namespace SUBAY.Helpers
             }
             catch
             {
-                // Keep Designer safe if resource is unavailable at design time.
             }
 
             return _logoImage;
@@ -60,15 +55,11 @@ namespace SUBAY.Helpers
             }
             catch
             {
-                // Keep Designer safe if resource is unavailable at design time.
             }
 
             return _appIcon;
         }
 
-        /// <summary>
-        /// Draws a crisp vector line icon inside the given bounds.
-        /// </summary>
         public static void DrawNavIcon(Graphics g, string iconKey, Rectangle bounds, Color color)
         {
             if (g == null || bounds.Width <= 0 || bounds.Height <= 0)
@@ -93,7 +84,6 @@ namespace SUBAY.Helpers
                 switch (key)
                 {
                     case "dashboard":
-                        // 4-tile grid
                         g.DrawRectangle(pen, x + w * 0.10f, y + h * 0.10f, w * 0.32f, h * 0.32f);
                         g.DrawRectangle(pen, x + w * 0.58f, y + h * 0.10f, w * 0.32f, h * 0.32f);
                         g.DrawRectangle(pen, x + w * 0.10f, y + h * 0.58f, w * 0.32f, h * 0.32f);
@@ -101,13 +91,11 @@ namespace SUBAY.Helpers
                         break;
 
                     case "students":
-                        // Person silhouette
                         g.DrawEllipse(pen, x + w * 0.30f, y + h * 0.10f, w * 0.40f, h * 0.40f);
                         g.DrawArc(pen, x + w * 0.14f, y + h * 0.58f, w * 0.72f, h * 0.60f, 180, 180);
                         break;
 
                     case "programs":
-                        // Open book
                         g.DrawLine(pen, x + w * 0.50f, y + h * 0.25f, x + w * 0.50f, y + h * 0.85f);
                         g.DrawLines(pen, new[]
                         {
@@ -122,14 +110,12 @@ namespace SUBAY.Helpers
                         break;
 
                     case "instructors":
-                        // Faculty badge / person with collar
                         g.DrawEllipse(pen, x + w * 0.32f, y + h * 0.10f, w * 0.36f, h * 0.36f);
                         g.DrawRectangle(pen, x + w * 0.16f, y + h * 0.54f, w * 0.68f, h * 0.34f);
                         g.DrawLine(pen, x + w * 0.34f, y + h * 0.71f, x + w * 0.66f, y + h * 0.71f);
                         break;
 
                     case "subjects":
-                        // Document with lines
                         g.DrawRectangle(pen, x + w * 0.18f, y + h * 0.10f, w * 0.64f, h * 0.80f);
                         g.DrawLine(pen, x + w * 0.32f, y + h * 0.34f, x + w * 0.68f, y + h * 0.34f);
                         g.DrawLine(pen, x + w * 0.32f, y + h * 0.52f, x + w * 0.68f, y + h * 0.52f);
@@ -137,7 +123,6 @@ namespace SUBAY.Helpers
                         break;
 
                     case "sections":
-                        // Stacked layers / groups
                         g.DrawPolygon(pen, new[]
                         {
                             new PointF(x + w * 0.50f, y + h * 0.10f),
@@ -160,7 +145,6 @@ namespace SUBAY.Helpers
                         break;
 
                     case "schedules":
-                        // Calendar
                         g.DrawRectangle(pen, x + w * 0.12f, y + h * 0.22f, w * 0.76f, h * 0.66f);
                         g.DrawLine(pen, x + w * 0.12f, y + h * 0.44f, x + w * 0.88f, y + h * 0.44f);
                         g.DrawLine(pen, x + w * 0.32f, y + h * 0.10f, x + w * 0.32f, y + h * 0.28f);
@@ -168,7 +152,6 @@ namespace SUBAY.Helpers
                         break;
 
                     case "enrollment":
-                        // Clipboard check
                         g.DrawRectangle(pen, x + w * 0.18f, y + h * 0.18f, w * 0.64f, h * 0.72f);
                         g.DrawRectangle(pen, x + w * 0.36f, y + h * 0.08f, w * 0.28f, h * 0.14f);
                         g.DrawLines(pen, new[]
@@ -181,7 +164,6 @@ namespace SUBAY.Helpers
 
                     case "attendance":
                     case "enrolled":
-                        // Check circle
                         g.DrawEllipse(pen, x + w * 0.10f, y + h * 0.10f, w * 0.80f, h * 0.80f);
                         g.DrawLines(pen, new[]
                         {
@@ -192,7 +174,6 @@ namespace SUBAY.Helpers
                         break;
 
                     case "grades":
-                        // Bar chart
                         g.DrawLine(pen, x + w * 0.14f, y + h * 0.86f, x + w * 0.86f, y + h * 0.86f);
                         g.DrawLine(pen, x + w * 0.26f, y + h * 0.86f, x + w * 0.26f, y + h * 0.52f);
                         g.DrawLine(pen, x + w * 0.50f, y + h * 0.86f, x + w * 0.50f, y + h * 0.22f);
@@ -200,7 +181,6 @@ namespace SUBAY.Helpers
                         break;
 
                     case "reports":
-                        // Trend chart / report
                         g.DrawRectangle(pen, x + w * 0.14f, y + h * 0.14f, w * 0.72f, h * 0.72f);
                         g.DrawLines(pen, new[]
                         {
@@ -212,7 +192,6 @@ namespace SUBAY.Helpers
                         break;
 
                     case "users":
-                        // Shield
                         g.DrawPolygon(pen, new[]
                         {
                             new PointF(x + w * 0.50f, y + h * 0.10f),
@@ -225,7 +204,6 @@ namespace SUBAY.Helpers
                         break;
 
                     case "logout":
-                        // Door + exit arrow
                         g.DrawLines(pen, new[]
                         {
                             new PointF(x + w * 0.46f, y + h * 0.16f),

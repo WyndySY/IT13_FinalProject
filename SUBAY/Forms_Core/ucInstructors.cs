@@ -13,11 +13,6 @@ namespace SUBAY.Forms_Core
     public partial class ucInstructors : UserControl
     {
         private int selectedInstructorId = 0;
-        private Label lblLoadTitle;
-        private Label lblLoadUnits;
-        private ComboBox cboLoadTerm;
-        private DataGridView dgvTeachingLoad;
-
         public ucInstructors()
         {
             InitializeComponent();
@@ -35,103 +30,72 @@ namespace SUBAY.Forms_Core
             LoadInstructors();
         }
 
+        private int Scaled(int px)
+        {
+            using (Graphics g = CreateGraphics())
+                return (int)(px * g.DpiX / 96f);
+        }
+
         private void SetupTeachingLoadPanel()
         {
-            Panel pnlLoadWrap = new Panel
-            {
-                Dock = DockStyle.Bottom,
-                Height = 220,
-                BackColor = Color.White,
-                Padding = new Padding(0, 12, 0, 0)
-            };
-            pnlLoadWrap.Paint += (s, e) =>
-            {
-                using (Pen p = new Pen(AppTheme.CardBorder, 1F))
-                    e.Graphics.DrawLine(p, 0, 4, pnlLoadWrap.Width, 4);
-            };
-
-            Panel pnlLoadTop = new Panel
-            {
-                Dock = DockStyle.Top,
-                Height = 36,
-                BackColor = Color.White
-            };
-
-            lblLoadTitle = new Label
-            {
-                AutoSize = true,
-                Text = "Teaching Load — select an instructor above",
-                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
-                ForeColor = AppTheme.TextDark,
-                Location = new Point(0, 7)
-            };
-
-            lblLoadUnits = new Label
-            {
-                AutoSize = false,
-                Size = new Size(165, 24),
-                Text = "0 subject(s) • 0.0 units",
-                Font = AppTheme.FontSmallBold,
-                BackColor = Color.FromArgb(219, 234, 254),
-                ForeColor = Color.FromArgb(29, 78, 216),
-                TextAlign = ContentAlignment.MiddleCenter,
-                Anchor = AnchorStyles.Top | AnchorStyles.Right
-            };
-
-            cboLoadTerm = new ComboBox
-            {
-                DropDownStyle = ComboBoxStyle.DropDownList,
-                Font = new Font("Segoe UI", 9F),
-                Size = new Size(120, 24),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right
-            };
-            cboLoadTerm.Items.AddRange(new object[] { "Active Term", "All Terms" });
-            cboLoadTerm.SelectedIndex = 0;
-            cboLoadTerm.SelectionChangeCommitted += (s, e) => LoadTeachingLoad();
-
-            Action positionTop = () =>
-            {
-                cboLoadTerm.Location = new Point(pnlLoadTop.ClientSize.Width - cboLoadTerm.Width, 5);
-                lblLoadUnits.Location = new Point(cboLoadTerm.Left - lblLoadUnits.Width - 10, 5);
-            };
-            pnlLoadTop.Controls.AddRange(new Control[] { lblLoadTitle, lblLoadUnits, cboLoadTerm });
-            pnlLoadTop.Resize += (s, e) => positionTop();
-            positionTop();
-
-            dgvTeachingLoad = new DataGridView { Dock = DockStyle.Fill };
             AppTheme.StyleGrid(dgvTeachingLoad);
-            dgvTeachingLoad.DataBindingComplete += (s, e) => dgvTeachingLoad.ClearSelection();
+            dgvTeachingLoad.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            dgvTeachingLoad.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            dgvTeachingLoad.DefaultCellStyle.Padding = new Padding(0, 6, 0, 6);
+            cboLoadTerm.SelectedIndex = 0;
+            ResizeTeachingLoadPanel();
+        }
 
-            pnlLoadWrap.Controls.Add(dgvTeachingLoad);
-            pnlLoadWrap.Controls.Add(pnlLoadTop);
+        private void pnlList_Resize(object sender, EventArgs e)
+        {
+            ResizeTeachingLoadPanel();
+        }
 
-            pnlList.Controls.Add(pnlLoadWrap);
-            pnlList.Controls.SetChildIndex(pnlLoadWrap, pnlList.Controls.IndexOf(dgvInstructors) + 1);
+        private void ResizeTeachingLoadPanel()
+        {
+            int half = pnlList.ClientSize.Height * 45 / 100;
+            pnlLoad.Height = Math.Max(Scaled(240), half);
+        }
+
+        private void pnlLoad_Paint(object sender, PaintEventArgs e)
+        {
+            using (Pen p = new Pen(AppTheme.CardBorder, 1F))
+                e.Graphics.DrawLine(p, 0, 4, pnlLoad.Width, 4);
+        }
+
+        private void cboLoadTerm_SelectionChangeCommitted(object sender, EventArgs e)
+        {
+            LoadTeachingLoad();
+        }
+
+        private void dgvTeachingLoad_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+        {
+            dgvTeachingLoad.ClearSelection();
         }
 
         private void LoadTeachingLoad()
         {
-            if (dgvTeachingLoad == null) return;
-
             if (selectedInstructorId == 0)
             {
-                lblLoadTitle.Text = "Teaching Load — select an instructor above";
-                lblLoadUnits.Text = "0 subject(s) • 0.0 units";
+                lblLoadTitle.Text = "Teaching Load";
+                lblLoadSub.Text = "Select an instructor above to see their subjects.";
                 dgvTeachingLoad.DataSource = null;
                 return;
             }
 
-            bool activeOnly = cboLoadTerm == null || cboLoadTerm.SelectedIndex == 0;
+            bool activeOnly = cboLoadTerm.SelectedIndex <= 0;
             string sy = activeOnly ? ActiveTerm.SchoolYear : "";
             string sem = activeOnly ? ActiveTerm.Semester : "";
 
             string query =
-                "SELECT sub.SubjectID, sub.SubjectCode AS [Code], sub.SubjectTitle AS [Subject Title], " +
-                "       sub.Units, p.ProgramCode + ' ' + sec.SectionName AS [Section], " +
-                "       cs.DayOfWeek AS [Day], " +
-                "       FORMAT(CAST(cs.TimeStart AS DATETIME), 'hh:mm tt') + ' - ' + " +
-                "       FORMAT(CAST(cs.TimeEnd AS DATETIME), 'hh:mm tt') AS [Time], " +
-                "       cs.Room, sec.SchoolYear + ' ' + sec.Semester AS [Term] " +
+                "SELECT sub.SubjectID, " +
+                "       sub.SubjectCode + ' - ' + sub.SubjectTitle AS [Subject], " +
+                "       p.ProgramCode + ' ' + sec.SectionName AS [Section], " +
+                "       LEFT(cs.DayOfWeek, 3) + ' ' + " +
+                "       FORMAT(CAST(cs.TimeStart AS DATETIME), 'h:mm tt') + ' - ' + " +
+                "       FORMAT(CAST(cs.TimeEnd AS DATETIME), 'h:mm tt') AS [Schedule], " +
+                "       cs.Room, sub.Units, " +
+                "       sec.SchoolYear + ' ' + sec.Semester AS [Term] " +
                 "FROM ClassSchedules cs " +
                 "INNER JOIN Sections sec ON cs.SectionID = sec.SectionID " +
                 "INNER JOIN Programs p   ON sec.ProgramID = p.ProgramID " +
@@ -150,19 +114,24 @@ namespace SUBAY.Forms_Core
             });
 
             dgvTeachingLoad.DataSource = dt;
-            if (dgvTeachingLoad.Columns.Contains("SubjectID"))
-                dgvTeachingLoad.Columns["SubjectID"].Visible = false;
 
-            if (dgvTeachingLoad.Columns.Contains("Code"))
+            if (dgvTeachingLoad.Columns.Contains("Subject"))
             {
-                dgvTeachingLoad.Columns["Code"].FillWeight = 65;
-                dgvTeachingLoad.Columns["Subject Title"].FillWeight = 140;
-                dgvTeachingLoad.Columns["Units"].FillWeight = 45;
-                dgvTeachingLoad.Columns["Section"].FillWeight = 75;
-                dgvTeachingLoad.Columns["Day"].FillWeight = 70;
-                dgvTeachingLoad.Columns["Time"].FillWeight = 115;
-                dgvTeachingLoad.Columns["Room"].FillWeight = 60;
-                dgvTeachingLoad.Columns["Term"].FillWeight = 115;
+                dgvTeachingLoad.Columns["SubjectID"].Visible = false;
+                dgvTeachingLoad.Columns["Term"].Visible = !activeOnly;
+
+                dgvTeachingLoad.Columns["Subject"].FillWeight = 200;
+                dgvTeachingLoad.Columns["Section"].FillWeight = 80;
+                dgvTeachingLoad.Columns["Schedule"].FillWeight = 140;
+                dgvTeachingLoad.Columns["Room"].FillWeight = 70;
+                dgvTeachingLoad.Columns["Units"].FillWeight = 50;
+                dgvTeachingLoad.Columns["Term"].FillWeight = 110;
+
+                dgvTeachingLoad.Columns["Subject"].MinimumWidth = Scaled(160);
+                dgvTeachingLoad.Columns["Schedule"].MinimumWidth = Scaled(130);
+                dgvTeachingLoad.Columns["Units"].MinimumWidth = Scaled(55);
+                AppTheme.FitColumnHeaders(dgvTeachingLoad);
+                dgvTeachingLoad.Columns["Units"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             }
 
             Dictionary<int, decimal> distinctSubjects = new Dictionary<int, decimal>();
@@ -172,9 +141,9 @@ namespace SUBAY.Forms_Core
             decimal totalUnits = 0;
             foreach (decimal u in distinctSubjects.Values) totalUnits += u;
 
-            lblLoadTitle.Text = "Teaching Load: " + txtFirstName.Text + " " + txtLastName.Text +
-                                (activeOnly ? " (" + ActiveTerm.Label + ")" : " (All Terms)");
-            lblLoadUnits.Text = distinctSubjects.Count + " subject(s) • " + totalUnits.ToString("0.0") + " units";
+            lblLoadTitle.Text = "Teaching Load: " + txtFirstName.Text + " " + txtLastName.Text;
+            lblLoadSub.Text = (activeOnly ? ActiveTerm.Label : "All Terms") + "   •   " +
+                              distinctSubjects.Count + " subject(s), " + totalUnits.ToString("0.0") + " units";
         }
 
         private void LoadInstructors()
@@ -205,12 +174,12 @@ namespace SUBAY.Forms_Core
 
             if (dgvInstructors.Columns.Contains("Full Name"))
             {
-                dgvInstructors.Columns["Employee No"].FillWeight = 70;
+                dgvInstructors.Columns["Employee No"].FillWeight = 100;
                 dgvInstructors.Columns["Full Name"].FillWeight = 120;
                 dgvInstructors.Columns["Department"].FillWeight = 110;
                 dgvInstructors.Columns["Email"].FillWeight = 130;
-                dgvInstructors.Columns["Contact No"].FillWeight = 80;
-                dgvInstructors.Columns["Status"].FillWeight = 55;
+                dgvInstructors.Columns["Contact No"].FillWeight = 85;
+                dgvInstructors.Columns["Status"].FillWeight = 60;
             }
 
             lblCount.Text = dgvInstructors.Rows.Count + " record(s)";
