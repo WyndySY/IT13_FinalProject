@@ -114,11 +114,20 @@
     <Compile Include="Forms_Student\ucStudentAttendance.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Forms_Student\ucStudentAttendance.Designer.cs">
+      <DependentUpon>ucStudentAttendance.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms_Student\ucStudentGrades.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Forms_Student\ucStudentGrades.Designer.cs">
+      <DependentUpon>ucStudentGrades.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms_Student\ucStudentSchedule.cs">
       <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms_Student\ucStudentSchedule.Designer.cs">
+      <DependentUpon>ucStudentSchedule.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms_Core\ucPrograms.cs">
       <SubType>UserControl</SubType>
@@ -164,6 +173,9 @@
     </Compile>
     <Compile Include="frmStudentActivate.cs">
       <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmStudentActivate.Designer.cs">
+      <DependentUpon>frmStudentActivate.cs</DependentUpon>
     </Compile>
     <Compile Include="Helpers\ActiveTerm.cs" />
     <Compile Include="Helpers\AppTheme.cs" />

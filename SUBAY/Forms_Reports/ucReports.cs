@@ -73,6 +73,7 @@ namespace SUBAY.Forms_Reports
             if (CurrentUser.IsInstructor)
             {
                 rbTeachingLoad.Checked = true;
+                rbTranscript.Visible = false;
             }
         }
 
@@ -111,6 +112,16 @@ namespace SUBAY.Forms_Reports
                     "WHERE (@InstID = 0 OR EXISTS (SELECT 1 FROM ClassSchedules cs WHERE cs.SectionID = sec.SectionID AND cs.InstructorID = @InstID)) " +
                     "ORDER BY Display DESC",
                     new[] { new SqlParameter("@InstID", instFilter) });
+            }
+            else if (rbTranscript.Checked)
+            {
+                lblParam.Text = "2. Choose a student";
+                choices = DatabaseHelper.ExecuteQuery(
+                    "SELECT s.StudentID AS ID, " +
+                    "       s.StudentNo + ' - ' + s.LastName + ', ' + s.FirstName AS Display " +
+                    "FROM Students s " +
+                    "WHERE EXISTS (SELECT 1 FROM Enrollments e WHERE e.StudentID = s.StudentID) " +
+                    "ORDER BY s.LastName, s.FirstName");
             }
             else if (rbTeachingLoad.Checked)
             {
@@ -159,6 +170,7 @@ namespace SUBAY.Forms_Reports
                 else if (rbRoster.Checked) BuildRoster(Convert.ToInt32(value));
                 else if (rbSchedule.Checked) BuildSchedule(Convert.ToInt32(value));
                 else if (rbTeachingLoad.Checked) BuildTeachingLoad(Convert.ToInt32(value));
+                else if (rbTranscript.Checked) BuildTranscript(Convert.ToInt32(value));
                 else
                 {
                     string[] term = value.ToString().Split('|');
@@ -256,6 +268,88 @@ namespace SUBAY.Forms_Reports
             string footer = "General Weighted Average (GWA): " +
                             (gradedUnits == 0 ? "-" : (weighted / gradedUnits).ToString("0.00")) +
                             "      |      Units earned: " + earnedUnits.ToString("0.0") + " of " + totalUnits.ToString("0.0");
+
+            return ShowCrystalReport("rptGradeReport.rpt", rows, reportTitle, string.Join("\n", info), footer);
+        }
+
+        public ReportDocument BuildTranscript(int studentId)
+        {
+            reportTitle = "Transcript of Records";
+
+            DataTable student = DatabaseHelper.ExecuteQuery(
+                "SELECT s.StudentNo, s.LastName + ', ' + s.FirstName + ISNULL(' ' + NULLIF(s.MiddleName, ''), '') AS FullName, " +
+                "       p.ProgramCode, p.ProgramName, s.YearLevel " +
+                "FROM Students s INNER JOIN Programs p ON s.ProgramID = p.ProgramID " +
+                "WHERE s.StudentID = @ID",
+                new[] { new SqlParameter("@ID", studentId) });
+
+            List<string> info = new List<string>();
+            if (student.Rows.Count > 0)
+            {
+                DataRow s = student.Rows[0];
+                info.Add("Student No:  " + s["StudentNo"] + "          Name:  " + s["FullName"]);
+                info.Add("Program:  " + s["ProgramCode"] + " - " + s["ProgramName"] +
+                         "          Current Year Level:  " + s["YearLevel"]);
+            }
+
+            DataTable raw = DatabaseHelper.ExecuteQuery(
+                "SELECT e.SchoolYear, e.Semester, sub.SubjectCode, sub.SubjectTitle, sub.Units, " +
+                "       g.Prelim, g.Midterm, g.Finals, g.FinalGrade, " +
+                "       CASE WHEN e.EnrollmentStatus = 'Dropped' THEN 'Dropped' " +
+                "            ELSE ISNULL(g.Remarks, 'No grade yet') END AS Remarks " +
+                "FROM Enrollments e " +
+                "INNER JOIN EnrollmentDetails d ON e.EnrollmentID = d.EnrollmentID " +
+                "INNER JOIN ClassSchedules cs ON d.ScheduleID = cs.ScheduleID " +
+                "INNER JOIN Subjects sub ON cs.SubjectID = sub.SubjectID " +
+                "LEFT JOIN Grades g ON d.DetailID = g.DetailID " +
+                "WHERE e.StudentID = @ID " +
+                "ORDER BY e.SchoolYear, " +
+                "         CASE e.Semester WHEN '1st Semester' THEN 1 WHEN '2nd Semester' THEN 2 ELSE 3 END, " +
+                "         sub.SubjectCode",
+                new[] { new SqlParameter("@ID", studentId) });
+
+            DataTable rows = CreateSchema("Code", "SubjectTitle", "Units", "Prelim", "Midterm", "Finals", "FinalGrade", "Remarks");
+            HashSet<string> seen = new HashSet<string>();
+            HashSet<string> terms = new HashSet<string>();
+            decimal weighted = 0, gradedUnits = 0, earnedUnits = 0;
+
+            foreach (DataRow r in raw.Rows)
+            {
+                string term = r["SchoolYear"] + " " + r["Semester"];
+                string key = term + "|" + r["SubjectCode"];
+                if (!seen.Add(key)) continue;
+                terms.Add(term);
+
+                decimal units = Convert.ToDecimal(r["Units"]);
+                string remarks = r["Remarks"].ToString();
+                if (r["FinalGrade"] != DBNull.Value && remarks != "Dropped")
+                {
+                    weighted += Convert.ToDecimal(r["FinalGrade"]) * units;
+                    gradedUnits += units;
+                }
+                if (remarks == "Passed") earnedUnits += units;
+
+                string sy = r["SchoolYear"].ToString();
+                if (sy.Length == 9) sy = sy.Substring(0, 5) + sy.Substring(7, 2);
+                string shortTerm = sy + " " + r["Semester"].ToString().Replace(" Semester", " Sem");
+
+                rows.Rows.Add(
+                    r["SubjectCode"].ToString(),
+                    "[" + shortTerm + "] " + r["SubjectTitle"],
+                    units.ToString("0.0"),
+                    FmtDec(r["Prelim"]),
+                    FmtDec(r["Midterm"]),
+                    FmtDec(r["Finals"]),
+                    FmtDec(r["FinalGrade"]),
+                    remarks);
+            }
+
+            info.Add("Terms on record:  " + terms.Count + "          Subjects taken:  " + rows.Rows.Count);
+
+            string footer = "Cumulative GWA: " +
+                            (gradedUnits == 0 ? "-" : (weighted / gradedUnits).ToString("0.00")) +
+                            "      |      Total units earned: " + earnedUnits.ToString("0.0") +
+                            "      |      Registrar's Signature: ______________________";
 
             return ShowCrystalReport("rptGradeReport.rpt", rows, reportTitle, string.Join("\n", info), footer);
         }

@@ -11,109 +11,42 @@ namespace SUBAY.Forms_Student
     /// <summary>
     /// Read-only view of the logged-in student's attendance summary and daily attendance log.
     /// </summary>
-    public class ucStudentAttendance : UserControl
+    public partial class ucStudentAttendance : UserControl
     {
-        private Panel pnlTop;
-        private Panel pnlGapTop;
-        private Panel pnlSummary;
-        private Panel pnlGapMid;
-        private Panel pnlLog;
-
-        private Label lblTitle;
-        private Label lblInfo;
-        private Label lblSummaryTitle;
-        private Label lblLogTitle;
-
         private ComboBox cboFilterSY;
         private ComboBox cboFilterSem;
         private ComboBox cboFilterSubject;
 
-        private DataGridView dgvSummary;
-        private DataGridView dgvLog;
-
         public ucStudentAttendance()
         {
-            InitializeUi();
+            InitializeComponent();
         }
 
-        private void InitializeUi()
+        private void dgvSummary_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
         {
-            BackColor = AppTheme.ContentBack;
-            Size = new Size(914, 581);
-
-            pnlTop = new Panel { Dock = DockStyle.Top, Height = 74, BackColor = Color.White };
-            lblTitle = new Label
-            {
-                Text = "My Attendance",
-                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
-                ForeColor = AppTheme.TextDark,
-                Location = new Point(18, 12),
-                AutoSize = true
-            };
-            lblInfo = new Label
-            {
-                Text = "Loading attendance records...",
-                Font = new Font("Segoe UI", 9.5F),
-                ForeColor = AppTheme.TextMuted,
-                Location = new Point(18, 40),
-                AutoSize = true
-            };
-            pnlTop.Controls.Add(lblTitle);
-            pnlTop.Controls.Add(lblInfo);
-
-            pnlGapTop = new Panel { Dock = DockStyle.Top, Height = 14, BackColor = AppTheme.ContentBack };
-
-            pnlSummary = new Panel { Dock = DockStyle.Top, Height = 195, BackColor = Color.White, Padding = new Padding(16, 44, 16, 12) };
-            lblSummaryTitle = new Label
-            {
-                Text = "Attendance Summary by Subject",
-                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
-                ForeColor = AppTheme.TextDark,
-                Location = new Point(16, 12),
-                AutoSize = true
-            };
-            dgvSummary = CreateReadOnlyGrid();
-            pnlSummary.Controls.Add(dgvSummary);
-            pnlSummary.Controls.Add(lblSummaryTitle);
-
-            pnlGapMid = new Panel { Dock = DockStyle.Top, Height = 14, BackColor = AppTheme.ContentBack };
-
-            pnlLog = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(16, 44, 16, 14) };
-            lblLogTitle = new Label
-            {
-                Text = "Daily Attendance Log",
-                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
-                ForeColor = AppTheme.TextDark,
-                Location = new Point(16, 12),
-                AutoSize = true
-            };
-            dgvLog = CreateReadOnlyGrid();
-            dgvLog.CellFormatting += dgvLog_CellFormatting;
-            pnlLog.Controls.Add(dgvLog);
-            pnlLog.Controls.Add(lblLogTitle);
-
-            Controls.Add(pnlLog);
-            Controls.Add(pnlGapMid);
-            Controls.Add(pnlSummary);
-            Controls.Add(pnlGapTop);
-            Controls.Add(pnlTop);
-
-            Load += ucStudentAttendance_Load;
+            dgvSummary.ClearSelection();
         }
 
-        private static DataGridView CreateReadOnlyGrid()
+        private void dgvLog_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
         {
-            DataGridView grid = new DataGridView
-            {
-                Dock = DockStyle.Fill,
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                RowHeadersVisible = false
-            };
-            grid.DataBindingComplete += (s, e) => grid.ClearSelection();
-            return grid;
+            dgvLog.ClearSelection();
+        }
+
+        private void pnlSummary_Paint(object sender, PaintEventArgs e)
+        {
+            DrawHeaderDivider(pnlSummary, lblSummaryTitle, e.Graphics);
+        }
+
+        private void pnlLog_Paint(object sender, PaintEventArgs e)
+        {
+            DrawHeaderDivider(pnlLog, lblLogTitle, e.Graphics);
+        }
+
+        private static void DrawHeaderDivider(Panel card, Label title, Graphics g)
+        {
+            int y = title.Bottom + 6;
+            using (Pen div = new Pen(AppTheme.CardBorder, 1F))
+                g.DrawLine(div, 16, y, card.ClientSize.Width - 16, y);
         }
 
         private void ucStudentAttendance_Load(object sender, EventArgs e)
@@ -123,9 +56,6 @@ namespace SUBAY.Forms_Student
             AppTheme.StyleCard(pnlLog);
             AppTheme.StyleGrid(dgvSummary);
             AppTheme.StyleGrid(dgvLog);
-
-            HookHeaderDivider(pnlSummary, lblSummaryTitle);
-            HookHeaderDivider(pnlLog, lblLogTitle);
 
             FlowLayoutPanel bar = AppTheme.CreateTopRightFilterBar(pnlTop);
             cboFilterSY = AppTheme.AddFilterDropdown(bar, "SY:", 98, 120, (s, ev) => OnTermChanged());
@@ -144,16 +74,6 @@ namespace SUBAY.Forms_Student
 
             LoadSubjectFilter();
             LoadAttendance();
-        }
-
-        private static void HookHeaderDivider(Panel card, Label title)
-        {
-            card.Paint += (s, ev) =>
-            {
-                int y = title.Bottom + 6;
-                using (Pen div = new Pen(AppTheme.CardBorder, 1F))
-                    ev.Graphics.DrawLine(div, 16, y, card.ClientSize.Width - 16, y);
-            };
         }
 
         private void OnTermChanged()

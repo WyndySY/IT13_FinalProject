@@ -24,6 +24,7 @@ namespace SUBAY.Forms_Reports
             this.btnGenerate = new System.Windows.Forms.Button();
             this.cboParam = new System.Windows.Forms.ComboBox();
             this.lblParam = new System.Windows.Forms.Label();
+            this.rbTranscript = new System.Windows.Forms.RadioButton();
             this.rbSummary = new System.Windows.Forms.RadioButton();
             this.rbTeachingLoad = new System.Windows.Forms.RadioButton();
             this.rbSchedule = new System.Windows.Forms.RadioButton();
@@ -50,6 +51,7 @@ namespace SUBAY.Forms_Reports
             this.pnlOptions.Controls.Add(this.btnGenerate);
             this.pnlOptions.Controls.Add(this.cboParam);
             this.pnlOptions.Controls.Add(this.lblParam);
+            this.pnlOptions.Controls.Add(this.rbTranscript);
             this.pnlOptions.Controls.Add(this.rbSummary);
             this.pnlOptions.Controls.Add(this.rbTeachingLoad);
             this.pnlOptions.Controls.Add(this.rbSchedule);
@@ -141,10 +143,20 @@ namespace SUBAY.Forms_Reports
             this.rbSummary.Text = "Enrollment Summary (Term)";
             this.rbSummary.UseVisualStyleBackColor = true;
             this.rbSummary.CheckedChanged += new System.EventHandler(this.ReportType_CheckedChanged);
+            this.rbTranscript.AutoSize = true;
+            this.rbTranscript.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.rbTranscript.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.rbTranscript.Location = new System.Drawing.Point(22, 244);
+            this.rbTranscript.Name = "rbTranscript";
+            this.rbTranscript.Size = new System.Drawing.Size(220, 23);
+            this.rbTranscript.TabIndex = 14;
+            this.rbTranscript.Text = "Transcript of Records (TOR)";
+            this.rbTranscript.UseVisualStyleBackColor = true;
+            this.rbTranscript.CheckedChanged += new System.EventHandler(this.ReportType_CheckedChanged);
             this.lblParam.AutoSize = true;
             this.lblParam.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
             this.lblParam.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
-            this.lblParam.Location = new System.Drawing.Point(18, 254);
+            this.lblParam.Location = new System.Drawing.Point(18, 282);
             this.lblParam.Name = "lblParam";
             this.lblParam.Size = new System.Drawing.Size(160, 17);
             this.lblParam.TabIndex = 8;
@@ -153,7 +165,7 @@ namespace SUBAY.Forms_Reports
             this.cboParam.DropDownWidth = 480;
             this.cboParam.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.cboParam.FormattingEnabled = true;
-            this.cboParam.Location = new System.Drawing.Point(20, 276);
+            this.cboParam.Location = new System.Drawing.Point(20, 304);
             this.cboParam.Name = "cboParam";
             this.cboParam.Size = new System.Drawing.Size(260, 25);
             this.cboParam.TabIndex = 9;
@@ -163,7 +175,7 @@ namespace SUBAY.Forms_Reports
             this.btnGenerate.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnGenerate.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnGenerate.ForeColor = System.Drawing.Color.White;
-            this.btnGenerate.Location = new System.Drawing.Point(20, 318);
+            this.btnGenerate.Location = new System.Drawing.Point(20, 346);
             this.btnGenerate.Name = "btnGenerate";
             this.btnGenerate.Size = new System.Drawing.Size(260, 38);
             this.btnGenerate.TabIndex = 10;
@@ -176,7 +188,7 @@ namespace SUBAY.Forms_Reports
             this.btnPreview.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnPreview.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnPreview.ForeColor = System.Drawing.Color.White;
-            this.btnPreview.Location = new System.Drawing.Point(20, 364);
+            this.btnPreview.Location = new System.Drawing.Point(20, 392);
             this.btnPreview.Name = "btnPreview";
             this.btnPreview.Size = new System.Drawing.Size(260, 38);
             this.btnPreview.TabIndex = 11;
@@ -190,7 +202,7 @@ namespace SUBAY.Forms_Reports
             this.btnPrint.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnPrint.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.btnPrint.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.btnPrint.Location = new System.Drawing.Point(20, 410);
+            this.btnPrint.Location = new System.Drawing.Point(20, 438);
             this.btnPrint.Name = "btnPrint";
             this.btnPrint.Size = new System.Drawing.Size(260, 38);
             this.btnPrint.TabIndex = 12;
@@ -199,7 +211,7 @@ namespace SUBAY.Forms_Reports
             this.btnPrint.Click += new System.EventHandler(this.btnPrint_Click);
             this.lblHint.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             this.lblHint.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblHint.Location = new System.Drawing.Point(18, 458);
+            this.lblHint.Location = new System.Drawing.Point(18, 486);
             this.lblHint.Name = "lblHint";
             this.lblHint.Size = new System.Drawing.Size(262, 48);
             this.lblHint.TabIndex = 13;
@@ -278,6 +290,7 @@ namespace SUBAY.Forms_Reports
         private System.Windows.Forms.RadioButton rbSchedule;
         private System.Windows.Forms.RadioButton rbTeachingLoad;
         private System.Windows.Forms.RadioButton rbSummary;
+        private System.Windows.Forms.RadioButton rbTranscript;
         private System.Windows.Forms.Label lblParam;
         private System.Windows.Forms.ComboBox cboParam;
         private System.Windows.Forms.Button btnGenerate;

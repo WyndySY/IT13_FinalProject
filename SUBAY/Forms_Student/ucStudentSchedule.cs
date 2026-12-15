@@ -12,67 +12,19 @@ namespace SUBAY.Forms_Student
     /// <summary>
     /// Read-only view of the logged-in student's enrolled subjects, block/sections, and schedules.
     /// </summary>
-    public class ucStudentSchedule : UserControl
+    public partial class ucStudentSchedule : UserControl
     {
-        private Panel pnlTop;
-        private Panel pnlGap;
-        private Panel pnlGrid;
-        private Label lblTitle;
-        private Label lblInfo;
         private ComboBox cboFilterSY;
         private ComboBox cboFilterSem;
-        private DataGridView dgvSchedule;
 
         public ucStudentSchedule()
         {
-            InitializeUi();
+            InitializeComponent();
         }
 
-        private void InitializeUi()
+        private void dgvSchedule_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
         {
-            BackColor = AppTheme.ContentBack;
-            Size = new Size(914, 581);
-
-            pnlTop = new Panel { Dock = DockStyle.Top, Height = 74, BackColor = Color.White };
-            lblTitle = new Label
-            {
-                Text = "My Subjects & Schedule",
-                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
-                ForeColor = AppTheme.TextDark,
-                Location = new Point(18, 12),
-                AutoSize = true
-            };
-            lblInfo = new Label
-            {
-                Text = "Loading enrolled subjects...",
-                Font = new Font("Segoe UI", 9.5F),
-                ForeColor = AppTheme.TextMuted,
-                Location = new Point(18, 40),
-                AutoSize = true
-            };
-            pnlTop.Controls.Add(lblTitle);
-            pnlTop.Controls.Add(lblInfo);
-
-            pnlGap = new Panel { Dock = DockStyle.Top, Height = 16, BackColor = AppTheme.ContentBack };
-
-            pnlGrid = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(16) };
-            dgvSchedule = new DataGridView
-            {
-                Dock = DockStyle.Fill,
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                RowHeadersVisible = false
-            };
-            dgvSchedule.DataBindingComplete += (s, e) => dgvSchedule.ClearSelection();
-            pnlGrid.Controls.Add(dgvSchedule);
-
-            Controls.Add(pnlGrid);
-            Controls.Add(pnlGap);
-            Controls.Add(pnlTop);
-
-            Load += ucStudentSchedule_Load;
+            dgvSchedule.ClearSelection();
         }
 
         private void ucStudentSchedule_Load(object sender, EventArgs e)
