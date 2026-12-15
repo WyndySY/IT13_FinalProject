@@ -11,70 +11,21 @@ namespace SUBAY.Forms_Student
     /// <summary>
     /// Read-only view of the logged-in student's grades and General Weighted Average (GWA).
     /// </summary>
-    public class ucStudentGrades : UserControl
+    public partial class ucStudentGrades : UserControl
     {
         private const decimal PassingGrade = 75m;
 
-        private Panel pnlTop;
-        private Panel pnlGap;
-        private Panel pnlGrid;
-        private Label lblTitle;
-        private Label lblSummary;
         private ComboBox cboFilterSY;
         private ComboBox cboFilterSem;
-        private DataGridView dgvGrades;
 
         public ucStudentGrades()
         {
-            InitializeUi();
+            InitializeComponent();
         }
 
-        private void InitializeUi()
+        private void dgvGrades_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
         {
-            BackColor = AppTheme.ContentBack;
-            Size = new Size(914, 581);
-
-            pnlTop = new Panel { Dock = DockStyle.Top, Height = 74, BackColor = Color.White };
-            lblTitle = new Label
-            {
-                Text = "My Grades",
-                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
-                ForeColor = AppTheme.TextDark,
-                Location = new Point(18, 12),
-                AutoSize = true
-            };
-            lblSummary = new Label
-            {
-                Text = "Loading grade records...",
-                Font = new Font("Segoe UI", 9.5F),
-                ForeColor = AppTheme.TextMuted,
-                Location = new Point(18, 40),
-                AutoSize = true
-            };
-            pnlTop.Controls.Add(lblTitle);
-            pnlTop.Controls.Add(lblSummary);
-
-            pnlGap = new Panel { Dock = DockStyle.Top, Height = 16, BackColor = AppTheme.ContentBack };
-
-            pnlGrid = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(16) };
-            dgvGrades = new DataGridView
-            {
-                Dock = DockStyle.Fill,
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                RowHeadersVisible = false
-            };
-            dgvGrades.DataBindingComplete += (s, e) => dgvGrades.ClearSelection();
-            dgvGrades.CellFormatting += dgvGrades_CellFormatting;
-            pnlGrid.Controls.Add(dgvGrades);
-
-            Controls.Add(pnlGrid);
-            Controls.Add(pnlGap);
-            Controls.Add(pnlTop);
-
-            Load += ucStudentGrades_Load;
+            dgvGrades.ClearSelection();
         }
 
         private void ucStudentGrades_Load(object sender, EventArgs e)
