@@ -49,6 +49,30 @@ namespace SUBAY.Forms_Core
                     Color.FromArgb(147, 51, 234), Color.FromArgb(243, 232, 255),
                     "Weighted GWA");
             }
+            else if (CurrentUser.IsInstructor)
+            {
+                lblStudentsTitle.Text = "Handled Subjects";
+                lblInstructorsTitle.Text = "My Students";
+                lblProgramsTitle.Text = "Sections Handled";
+                lblEnrolledTitle.Text = "Classes Today";
+
+                StyleKpiCard(
+                    pnlCardStudents, pnlStudentsAccent, "subjects",
+                    Color.FromArgb(37, 99, 235), Color.FromArgb(219, 234, 254),
+                    "Active term");
+                StyleKpiCard(
+                    pnlCardInstructors, pnlInstructorsAccent, "students",
+                    Color.FromArgb(22, 163, 74), Color.FromArgb(220, 252, 231),
+                    "Enrolled in my classes");
+                StyleKpiCard(
+                    pnlCardPrograms, pnlProgramsAccent, "sections",
+                    Color.FromArgb(217, 119, 6), Color.FromArgb(254, 243, 199),
+                    "Blocks I teach");
+                StyleKpiCard(
+                    pnlCardEnrolled, pnlEnrolledAccent, "schedules",
+                    Color.FromArgb(147, 51, 234), Color.FromArgb(243, 232, 255),
+                    DateTime.Now.DayOfWeek.ToString());
+            }
             else
             {
                 StyleKpiCard(
@@ -82,6 +106,8 @@ namespace SUBAY.Forms_Core
             AppTheme.StyleGrid(dgvRecent);
             if (CurrentUser.IsStudent)
                 LoadStudentDashboard();
+            else if (CurrentUser.IsInstructor)
+                LoadInstructorDashboard();
             else
                 LoadDashboardData();
         }
@@ -198,7 +224,7 @@ namespace SUBAY.Forms_Core
                 "SELECT TOP 10 " +
                 "       s.StudentNo AS [Student No], " +
                 "       s.LastName + ', ' + s.FirstName AS [Full Name], " +
-                "       p.ProgramCode + ' - ' + p.ProgramName AS [Program], " +
+                "       p.ProgramCode AS [Program], " +
                 "       CAST(s.YearLevel AS VARCHAR(1)) + " +
                 "       CASE s.YearLevel WHEN 1 THEN 'st' WHEN 2 THEN 'nd' WHEN 3 THEN 'rd' ELSE 'th' END + ' Year' AS [Year Level], " +
                 "       s.AcademicStatus AS [Status], " +
@@ -213,11 +239,177 @@ namespace SUBAY.Forms_Core
             {
                 dgvRecent.Columns["Student No"].FillWeight = 85;
                 dgvRecent.Columns["Full Name"].FillWeight = 135;
-                dgvRecent.Columns["Program"].FillWeight = 190;
+                dgvRecent.Columns["Program"].FillWeight = 70;
                 dgvRecent.Columns["Year Level"].FillWeight = 75;
                 dgvRecent.Columns["Status"].FillWeight = 75;
                 dgvRecent.Columns["Date Registered"].FillWeight = 95;
             }
+
+            LoadInstructorList(sy, sem);
+        }
+
+        private void LoadInstructorList(string sy, string sem)
+        {
+            pnlInstWrap.Visible = true;
+            AppTheme.StyleCard(pnlInstList);
+            pnlInstList.Paint += (s, ev) =>
+            {
+                int y = lblInstListTitle.Bottom + 6;
+                using (Pen div = new Pen(AppTheme.CardBorder, 1F))
+                    ev.Graphics.DrawLine(div, 16, y, pnlInstList.ClientSize.Width - 16, y);
+            };
+            AppTheme.StyleGrid(dgvInstList);
+            dgvInstList.DataBindingComplete += (s, ev) => dgvInstList.ClearSelection();
+
+            pnlRecentWrap.Resize += (s, ev) => SizeInstructorCard();
+            SizeInstructorCard();
+
+            dgvInstList.DataSource = DatabaseHelper.ExecuteQuery(
+                "SELECT i.EmployeeNo AS [Employee No], " +
+                "       i.LastName + ', ' + i.FirstName AS [Full Name], " +
+                "       i.Department, " +
+                "       (SELECT COUNT(*) FROM ClassSchedules cs " +
+                "          INNER JOIN Sections sec ON cs.SectionID = sec.SectionID " +
+                "          WHERE cs.InstructorID = i.InstructorID AND sec.SchoolYear = @SY AND sec.Semester = @Sem) AS [Classes This Term], " +
+                "       (SELECT COUNT(DISTINCT e.StudentID) FROM ClassSchedules cs " +
+                "          INNER JOIN Sections sec         ON cs.SectionID = sec.SectionID " +
+                "          INNER JOIN EnrollmentDetails ed ON ed.ScheduleID = cs.ScheduleID " +
+                "          INNER JOIN Enrollments e        ON ed.EnrollmentID = e.EnrollmentID " +
+                "          WHERE cs.InstructorID = i.InstructorID AND sec.SchoolYear = @SY AND sec.Semester = @Sem " +
+                "            AND e.EnrollmentStatus = 'Enrolled') AS [Students], " +
+                "       i.Status " +
+                "FROM Instructors i " +
+                "ORDER BY CASE WHEN i.Status = 'Active' THEN 0 ELSE 1 END, i.LastName, i.FirstName",
+                new[]
+                {
+                    new SqlParameter("@SY", sy),
+                    new SqlParameter("@Sem", sem)
+                });
+
+            foreach (string col in new[] { "Classes This Term", "Students" })
+                if (dgvInstList.Columns.Contains(col))
+                    dgvInstList.Columns[col].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+        }
+
+        private void SizeInstructorCard()
+        {
+            pnlInstWrap.Height = Math.Max(AppTheme.ScaleForScreen(this, 220), (int)(pnlRecentWrap.ClientSize.Height * 0.45));
+        }
+
+        private void LoadInstructorDashboard()
+        {
+            ShowTermBadge();
+            lblRecentTitle.Text = "My Handled Classes";
+
+            if (!CurrentUser.InstructorID.HasValue)
+            {
+                lblSubtitle.Text = "Your account is not linked to an Instructor profile yet. Contact the Administrator.";
+                lblStudentsValue.Text = "0";
+                lblInstructorsValue.Text = "0";
+                lblProgramsValue.Text = "0";
+                lblEnrolledValue.Text = "0";
+                dgvRecent.DataSource = null;
+                return;
+            }
+
+            lblSubtitle.Text = "Here are the classes you are handling this term.";
+
+            SqlParameter[] Params()
+            {
+                return new[]
+                {
+                    new SqlParameter("@InstructorID", CurrentUser.InstructorID.Value),
+                    new SqlParameter("@SY", ActiveTerm.SchoolYear),
+                    new SqlParameter("@Sem", ActiveTerm.Semester)
+                };
+            }
+
+            const string myClasses =
+                "FROM ClassSchedules cs " +
+                "INNER JOIN Sections sec ON cs.SectionID = sec.SectionID " +
+                "WHERE cs.InstructorID = @InstructorID AND sec.SchoolYear = @SY AND sec.Semester = @Sem ";
+
+            lblStudentsValue.Text = ScalarCount("SELECT COUNT(DISTINCT cs.SubjectID) " + myClasses, Params());
+            lblProgramsValue.Text = ScalarCount("SELECT COUNT(DISTINCT cs.SectionID) " + myClasses, Params());
+            lblInstructorsValue.Text = ScalarCount(
+                "SELECT COUNT(DISTINCT e.StudentID) " +
+                "FROM ClassSchedules cs " +
+                "INNER JOIN Sections sec         ON cs.SectionID = sec.SectionID " +
+                "INNER JOIN EnrollmentDetails ed ON ed.ScheduleID = cs.ScheduleID " +
+                "INNER JOIN Enrollments e        ON ed.EnrollmentID = e.EnrollmentID " +
+                "WHERE cs.InstructorID = @InstructorID AND sec.SchoolYear = @SY AND sec.Semester = @Sem " +
+                "  AND e.EnrollmentStatus = 'Enrolled'", Params());
+
+            SqlParameter[] todayParams = Params();
+            Array.Resize(ref todayParams, todayParams.Length + 1);
+            todayParams[todayParams.Length - 1] = new SqlParameter("@Today", DateTime.Now.DayOfWeek.ToString());
+            lblEnrolledValue.Text = ScalarCount("SELECT COUNT(*) " + myClasses + "AND cs.DayOfWeek = @Today", todayParams);
+
+            string query =
+                "SELECT cs.ScheduleID, " +
+                "       sub.SubjectCode AS [Code], " +
+                "       sub.SubjectTitle AS [Subject Title], " +
+                "       p.ProgramCode + ' ' + sec.SectionName AS [Section], " +
+                "       cs.DayOfWeek AS [Day], " +
+                "       FORMAT(CAST(cs.TimeStart AS DATETIME), 'hh:mm tt') + ' - ' + " +
+                "       FORMAT(CAST(cs.TimeEnd AS DATETIME), 'hh:mm tt') AS [Time], " +
+                "       cs.Room, " +
+                "       (SELECT COUNT(DISTINCT e.StudentID) " +
+                "          FROM EnrollmentDetails ed " +
+                "          INNER JOIN Enrollments e ON ed.EnrollmentID = e.EnrollmentID " +
+                "          WHERE ed.ScheduleID = cs.ScheduleID AND e.EnrollmentStatus = 'Enrolled') AS [Enrolled Students] " +
+                "FROM ClassSchedules cs " +
+                "INNER JOIN Sections sec ON cs.SectionID = sec.SectionID " +
+                "INNER JOIN Programs p   ON sec.ProgramID = p.ProgramID " +
+                "INNER JOIN Subjects sub ON cs.SubjectID = sub.SubjectID " +
+                "WHERE cs.InstructorID = @InstructorID AND sec.SchoolYear = @SY AND sec.Semester = @Sem " +
+                "ORDER BY sub.SubjectCode, " +
+                "         CASE cs.DayOfWeek WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3 " +
+                "                           WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 WHEN 'Saturday' THEN 6 ELSE 7 END, " +
+                "         cs.TimeStart";
+
+            dgvRecent.DataSource = DatabaseHelper.ExecuteQuery(query, Params());
+            if (dgvRecent.Columns.Contains("Enrolled Students"))
+                dgvRecent.Columns["Enrolled Students"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            if (dgvRecent.Columns.Contains("ScheduleID"))
+                dgvRecent.Columns["ScheduleID"].Visible = false;
+
+            lblRecentTitle.Text = "My Handled Classes  (click a subject to open its class list)";
+            dgvRecent.CellFormatting += InstructorGrid_CellFormatting;
+            dgvRecent.CellMouseMove += InstructorGrid_CellMouseMove;
+            dgvRecent.CellClick += InstructorGrid_CellClick;
+        }
+
+        private Font linkFont;
+
+        private bool IsSubjectCell(int columnIndex, int rowIndex)
+        {
+            if (rowIndex < 0 || columnIndex < 0) return false;
+            string name = dgvRecent.Columns[columnIndex].Name;
+            return name == "Code" || name == "Subject Title";
+        }
+
+        private void InstructorGrid_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (!IsSubjectCell(e.ColumnIndex, e.RowIndex)) return;
+            e.CellStyle.ForeColor = AppTheme.Accent;
+            e.CellStyle.SelectionForeColor = AppTheme.Accent;
+            if (linkFont == null)
+                linkFont = new Font(dgvRecent.DefaultCellStyle.Font, FontStyle.Underline);
+            e.CellStyle.Font = linkFont;
+        }
+
+        private void InstructorGrid_CellMouseMove(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            dgvRecent.Cursor = IsSubjectCell(e.ColumnIndex, e.RowIndex) ? Cursors.Hand : Cursors.Default;
+        }
+
+        private void InstructorGrid_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (!IsSubjectCell(e.ColumnIndex, e.RowIndex)) return;
+            int scheduleId = Convert.ToInt32(dgvRecent.Rows[e.RowIndex].Cells["ScheduleID"].Value);
+            using (frmClassList dlg = new frmClassList(scheduleId))
+                dlg.ShowDialog(FindForm());
         }
 
         private void LoadStudentDashboard()
@@ -256,15 +448,14 @@ namespace SUBAY.Forms_Core
             }
 
             string classesQuery =
-                "SELECT sub.SubjectCode AS [Subject Code], " +
+                "SELECT DISTINCT e.SchoolYear AS [S.Y.], " +
+                "       e.Semester, " +
+                "       cp.ProgramCode + ' ' + sec.SectionName AS [Block / Section], " +
+                "       sub.SubjectCode AS [Subject Code], " +
                 "       sub.SubjectTitle AS [Subject Title], " +
                 "       sub.Units, " +
-                "       cp.ProgramCode + ' ' + sec.SectionName AS [Block / Section], " +
-                "       cs.DayOfWeek AS [Day], " +
-                "       FORMAT(CAST(cs.TimeStart AS DATETIME), 'hh:mm tt') + ' - ' + " +
-                "       FORMAT(CAST(cs.TimeEnd AS DATETIME), 'hh:mm tt') AS [Time], " +
-                "       cs.Room, " +
-                "       i.LastName + ', ' + i.FirstName AS [Instructor] " +
+                "       i.LastName + ', ' + i.FirstName AS [Instructor], " +
+                "       e.EnrollmentStatus AS [Status] " +
                 "FROM Enrollments e " +
                 "INNER JOIN EnrollmentDetails ed ON e.EnrollmentID = ed.EnrollmentID " +
                 "INNER JOIN ClassSchedules cs    ON ed.ScheduleID = cs.ScheduleID " +
@@ -273,7 +464,7 @@ namespace SUBAY.Forms_Core
                 "INNER JOIN Subjects sub         ON cs.SubjectID = sub.SubjectID " +
                 "INNER JOIN Instructors i        ON cs.InstructorID = i.InstructorID " +
                 "WHERE e.StudentID = @StudentID AND e.SchoolYear = @SY AND e.Semester = @Sem " +
-                "ORDER BY sub.SubjectCode, cs.DayOfWeek, cs.TimeStart";
+                "ORDER BY [Subject Code]";
 
             DataTable classes = DatabaseHelper.ExecuteQuery(classesQuery, new[]
             {
@@ -283,17 +474,6 @@ namespace SUBAY.Forms_Core
             });
 
             dgvRecent.DataSource = classes;
-            if (dgvRecent.Columns.Contains("Subject Code"))
-            {
-                dgvRecent.Columns["Subject Code"].FillWeight = 78;
-                dgvRecent.Columns["Subject Title"].FillWeight = 150;
-                dgvRecent.Columns["Units"].FillWeight = 45;
-                dgvRecent.Columns["Block / Section"].FillWeight = 85;
-                dgvRecent.Columns["Day"].FillWeight = 70;
-                dgvRecent.Columns["Time"].FillWeight = 115;
-                dgvRecent.Columns["Room"].FillWeight = 65;
-                dgvRecent.Columns["Instructor"].FillWeight = 105;
-            }
 
             DataTable loadStats = DatabaseHelper.ExecuteQuery(
                 "SELECT COUNT(DISTINCT sub.SubjectID) AS SubjCount, ISNULL(SUM(DISTINCT_UNITS.Units), 0) AS TotalUnits " +

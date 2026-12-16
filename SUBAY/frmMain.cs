@@ -449,7 +449,7 @@ namespace SUBAY
                     AppTheme.FontNormal,
                     new Rectangle(50, 0, btn.Width - 58, btn.Height),
                     fg,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             }
             else
             {
@@ -490,7 +490,7 @@ namespace SUBAY
                     textFont,
                     new Rectangle(50, 0, btn.Width - 58, btn.Height),
                     textColor,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             }
 
             g.SmoothingMode = prevMode;

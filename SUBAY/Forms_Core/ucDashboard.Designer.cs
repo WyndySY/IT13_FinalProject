@@ -43,6 +43,10 @@ namespace SUBAY.Forms_Core
             this.dgvRecent = new System.Windows.Forms.DataGridView();
             this.lblRecentBadge = new System.Windows.Forms.Label();
             this.lblRecentTitle = new System.Windows.Forms.Label();
+            this.pnlInstWrap = new System.Windows.Forms.Panel();
+            this.pnlInstList = new System.Windows.Forms.Panel();
+            this.dgvInstList = new System.Windows.Forms.DataGridView();
+            this.lblInstListTitle = new System.Windows.Forms.Label();
             this.pnlTop.SuspendLayout();
             this.tlpCards.SuspendLayout();
             this.pnlCardStudents.SuspendLayout();
@@ -50,6 +54,9 @@ namespace SUBAY.Forms_Core
             this.pnlCardPrograms.SuspendLayout();
             this.pnlCardEnrolled.SuspendLayout();
             this.pnlRecentWrap.SuspendLayout();
+            this.pnlInstWrap.SuspendLayout();
+            this.pnlInstList.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvInstList)).BeginInit();
             this.pnlRecent.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvRecent)).BeginInit();
             this.SuspendLayout();
@@ -231,6 +238,37 @@ namespace SUBAY.Forms_Core
             this.pnlEnrolledAccent.Size = new System.Drawing.Size(6, 110);
             this.pnlEnrolledAccent.TabIndex = 0;
             this.pnlRecentWrap.Controls.Add(this.pnlRecent);
+            this.pnlRecentWrap.Controls.Add(this.pnlInstWrap);
+            this.pnlInstWrap.Controls.Add(this.pnlInstList);
+            this.pnlInstWrap.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlInstWrap.Location = new System.Drawing.Point(0, 207);
+            this.pnlInstWrap.Name = "pnlInstWrap";
+            this.pnlInstWrap.Padding = new System.Windows.Forms.Padding(0, 20, 0, 0);
+            this.pnlInstWrap.Size = new System.Drawing.Size(914, 180);
+            this.pnlInstWrap.TabIndex = 1;
+            this.pnlInstWrap.Visible = false;
+            this.pnlInstList.BackColor = System.Drawing.Color.White;
+            this.pnlInstList.Controls.Add(this.dgvInstList);
+            this.pnlInstList.Controls.Add(this.lblInstListTitle);
+            this.pnlInstList.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlInstList.Location = new System.Drawing.Point(0, 20);
+            this.pnlInstList.Name = "pnlInstList";
+            this.pnlInstList.Padding = new System.Windows.Forms.Padding(16);
+            this.pnlInstList.Size = new System.Drawing.Size(914, 160);
+            this.pnlInstList.TabIndex = 0;
+            this.dgvInstList.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvInstList.Location = new System.Drawing.Point(16, 50);
+            this.dgvInstList.Name = "dgvInstList";
+            this.dgvInstList.Size = new System.Drawing.Size(882, 94);
+            this.dgvInstList.TabIndex = 1;
+            this.lblInstListTitle.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblInstListTitle.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
+            this.lblInstListTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
+            this.lblInstListTitle.Location = new System.Drawing.Point(16, 16);
+            this.lblInstListTitle.Name = "lblInstListTitle";
+            this.lblInstListTitle.Size = new System.Drawing.Size(882, 34);
+            this.lblInstListTitle.TabIndex = 0;
+            this.lblInstListTitle.Text = "Instructors";
             this.pnlRecentWrap.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlRecentWrap.Location = new System.Drawing.Point(0, 194);
             this.pnlRecentWrap.Name = "pnlRecentWrap";
@@ -292,6 +330,9 @@ namespace SUBAY.Forms_Core
             this.pnlCardEnrolled.ResumeLayout(false);
             this.pnlCardEnrolled.PerformLayout();
             this.pnlRecentWrap.ResumeLayout(false);
+            this.pnlInstWrap.ResumeLayout(false);
+            this.pnlInstList.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvInstList)).EndInit();
             this.pnlRecent.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvRecent)).EndInit();
             this.ResumeLayout(false);
@@ -325,5 +366,9 @@ namespace SUBAY.Forms_Core
         private System.Windows.Forms.Label lblRecentTitle;
         private System.Windows.Forms.Label lblRecentBadge;
         private System.Windows.Forms.DataGridView dgvRecent;
+        private System.Windows.Forms.Panel pnlInstWrap;
+        private System.Windows.Forms.Panel pnlInstList;
+        private System.Windows.Forms.DataGridView dgvInstList;
+        private System.Windows.Forms.Label lblInstListTitle;
     }
 }
