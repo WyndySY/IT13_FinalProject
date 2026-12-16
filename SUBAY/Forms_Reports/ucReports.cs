@@ -96,6 +96,21 @@ namespace SUBAY.Forms_Reports
                 rbClassAttendance.Visible = true;
                 rbTeachingLoad.Checked = true;
             }
+            else
+            {
+                int row = rbGrades.Top - rbCOR.Top;
+                int lastRowTop = rbTranscript.Top;
+                foreach (Control c in pnlOptions.Controls)
+                    if (c.Top > lastRowTop)
+                        c.Top += row * 2;
+
+                rbClassGrades.Text = "Class Grade Sheet (per Subject)";
+                rbClassAttendance.Text = "Attendance Report (per Subject)";
+                rbClassGrades.Top = rbTranscript.Top + row;
+                rbClassAttendance.Top = rbTranscript.Top + row * 2;
+                rbClassGrades.Visible = true;
+                rbClassAttendance.Visible = true;
+            }
         }
 
         private void ReportType_CheckedChanged(object sender, EventArgs e)
@@ -111,17 +126,19 @@ namespace SUBAY.Forms_Reports
 
             if (rbClassList.Checked || rbClassGrades.Checked || rbClassAttendance.Checked)
             {
-                lblParam.Text = "2. Choose your class";
-                int instId = CurrentUser.InstructorID ?? -1;
+                lblParam.Text = CurrentUser.IsInstructor ? "2. Choose your class" : "2. Choose a class";
+                int instId = CurrentUser.IsInstructor ? (CurrentUser.InstructorID ?? -1) : 0;
                 choices = DatabaseHelper.ExecuteQuery(
                     "SELECT cs.ScheduleID AS ID, " +
                     "       sub.SubjectCode + ' - ' + p.ProgramCode + ' ' + sec.SectionName + ' (' + cs.DayOfWeek + ' ' + " +
-                    "       FORMAT(CAST(cs.TimeStart AS DATETIME), 'hh:mm tt') + ', ' + sec.SchoolYear + ' ' + sec.Semester + ')' AS Display " +
+                    "       FORMAT(CAST(cs.TimeStart AS DATETIME), 'hh:mm tt') + ', ' + sec.SchoolYear + ' ' + sec.Semester + ')' + " +
+                    "       CASE WHEN @InstID = 0 THEN ' - ' + i.LastName ELSE '' END AS Display " +
                     "FROM ClassSchedules cs " +
                     "INNER JOIN Sections sec ON cs.SectionID = sec.SectionID " +
                     "INNER JOIN Programs p   ON sec.ProgramID = p.ProgramID " +
                     "INNER JOIN Subjects sub ON cs.SubjectID = sub.SubjectID " +
-                    "WHERE cs.InstructorID = @InstID " +
+                    "INNER JOIN Instructors i ON cs.InstructorID = i.InstructorID " +
+                    "WHERE (@InstID = 0 OR cs.InstructorID = @InstID) " +
                     "ORDER BY sec.SchoolYear DESC, sec.Semester, sub.SubjectCode, cs.TimeStart",
                     new[] { new SqlParameter("@InstID", instId) });
             }

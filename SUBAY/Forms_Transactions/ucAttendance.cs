@@ -117,7 +117,7 @@ namespace SUBAY.Forms_Transactions
 
         private void LoadClassDropdown()
         {
-            if (CurrentUser.IsInstructor && !CurrentUser.InstructorID.HasValue)
+            if (!CurrentUser.IsInstructor || !CurrentUser.InstructorID.HasValue)
             {
                 cboClass.DataSource = null;
                 cboClass.Items.Clear();
@@ -129,8 +129,7 @@ namespace SUBAY.Forms_Transactions
                 ? cboFilterSchoolYear.SelectedItem.ToString() : "";
             string filterSem = cboFilterSemester != null && cboFilterSemester.SelectedIndex > 0
                 ? cboFilterSemester.SelectedItem.ToString() : "";
-            int instructorId = CurrentUser.IsInstructor && CurrentUser.InstructorID.HasValue
-                ? CurrentUser.InstructorID.Value : 0;
+            int instructorId = CurrentUser.InstructorID.Value;
 
             DataTable classes = DatabaseHelper.ExecuteQuery(
                 "SELECT cs.ScheduleID, cs.DayOfWeek, " +
@@ -144,7 +143,7 @@ namespace SUBAY.Forms_Transactions
                 "INNER JOIN Subjects sub  ON cs.SubjectID = sub.SubjectID " +
                 "WHERE (@SchoolYear = '' OR sec.SchoolYear = @SchoolYear) " +
                 "  AND (@Semester = '' OR sec.Semester = @Semester) " +
-                "  AND (@InstructorID = 0 OR cs.InstructorID = @InstructorID) " +
+                "  AND cs.InstructorID = @InstructorID " +
                 "ORDER BY sec.SchoolYear DESC, sec.Semester, sub.SubjectCode, p.ProgramCode, sec.SectionName, " +
                 "         CASE cs.DayOfWeek WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3 " +
                 "                           WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 ELSE 6 END, cs.TimeStart",
