@@ -23,6 +23,7 @@ namespace SUBAY
         {
             InitializeComponent();
             Icon = BrandAssets.GetAppIcon();
+            Shown += (s, e) => Icon = BrandAssets.GetAppIcon();
         }
 
         private void frmMain_Load(object sender, EventArgs e)
@@ -238,7 +239,6 @@ namespace SUBAY
             }
 
             bool records = CurrentUser.IsAdmin || CurrentUser.IsRegistrar;
-            bool classroom = CurrentUser.IsAdmin || CurrentUser.IsInstructor;
 
             lblSecAcademic.Visible = records;
             btnStudents.Visible = records;
@@ -247,11 +247,11 @@ namespace SUBAY
             btnSubjects.Visible = records;
             btnSections.Visible = records;
 
-            lblSecTransactions.Visible = records || classroom;
+            lblSecTransactions.Visible = records || CurrentUser.IsInstructor;
             btnSchedules.Visible = records;
             btnEnrollment.Visible = records;
-            btnAttendance.Visible = classroom;
-            btnGrades.Visible = classroom;
+            btnAttendance.Visible = CurrentUser.IsInstructor;
+            btnGrades.Visible = CurrentUser.IsInstructor;
 
             btnUsers.Visible = CurrentUser.IsAdmin;
 
@@ -349,10 +349,14 @@ namespace SUBAY
                 ShowScreen(CurrentUser.IsStudent ? (UserControl)new ucStudentSchedule() : new ucClassSchedules());
             else if (clicked == btnEnrollment)
                 ShowScreen(new ucEnrollment());
-            else if (clicked == btnAttendance)
-                ShowScreen(CurrentUser.IsStudent ? (UserControl)new ucStudentAttendance() : new ucAttendance());
-            else if (clicked == btnGrades)
-                ShowScreen(CurrentUser.IsStudent ? (UserControl)new ucStudentGrades() : new ucGrades());
+            else if (clicked == btnAttendance && CurrentUser.IsStudent)
+                ShowScreen(new ucStudentAttendance());
+            else if (clicked == btnAttendance && CurrentUser.IsInstructor)
+                ShowScreen(new ucAttendance());
+            else if (clicked == btnGrades && CurrentUser.IsStudent)
+                ShowScreen(new ucStudentGrades());
+            else if (clicked == btnGrades && CurrentUser.IsInstructor)
+                ShowScreen(new ucGrades());
             else if (clicked == btnReports && !CurrentUser.IsStudent)
                 ShowScreen(new ucReports());
             else if (clicked == btnUsers && CurrentUser.IsAdmin)

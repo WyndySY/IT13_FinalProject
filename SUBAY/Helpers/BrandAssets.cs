@@ -9,7 +9,7 @@ namespace SUBAY.Helpers
     public static class BrandAssets
     {
         private static Image _logoImage;
-        private static Icon _appIcon;
+        private static byte[] _appIconBytes;
 
         public static Image GetLogoImage()
         {
@@ -39,25 +39,35 @@ namespace SUBAY.Helpers
 
         public static Icon GetAppIcon()
         {
-            if (_appIcon != null)
-                return _appIcon;
-
-            try
+            if (_appIconBytes == null)
             {
-                Assembly asm = Assembly.GetExecutingAssembly();
-                using (Stream stream = asm.GetManifestResourceStream("SUBAY.Assets.subay.ico"))
+                try
                 {
-                    if (stream != null)
+                    Assembly asm = Assembly.GetExecutingAssembly();
+                    using (Stream stream = asm.GetManifestResourceStream("SUBAY.Assets.subay.ico"))
                     {
-                        _appIcon = new Icon(stream);
+                        if (stream != null)
+                        {
+                            using (MemoryStream ms = new MemoryStream())
+                            {
+                                stream.CopyTo(ms);
+                                _appIconBytes = ms.ToArray();
+                            }
+                        }
                     }
                 }
-            }
-            catch
-            {
+                catch
+                {
+                }
             }
 
-            return _appIcon;
+            if (_appIconBytes == null)
+                return null;
+
+            using (MemoryStream ms = new MemoryStream(_appIconBytes))
+            {
+                return new Icon(ms);
+            }
         }
 
         public static void DrawNavIcon(Graphics g, string iconKey, Rectangle bounds, Color color)
