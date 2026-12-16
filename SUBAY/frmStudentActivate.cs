@@ -17,11 +17,11 @@ namespace SUBAY
         public frmStudentActivate()
         {
             InitializeComponent();
+            Icon = BrandAssets.GetAppIcon();
         }
 
         private void frmStudentActivate_Load(object sender, EventArgs e)
         {
-            Icon = BrandAssets.GetAppIcon();
             AppTheme.EnableDoubleBuffer(this);
 
             dtpBirthDate.MaxDate = DateTime.Today;

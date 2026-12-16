@@ -22,11 +22,11 @@ namespace SUBAY
         public frmMain()
         {
             InitializeComponent();
+            Icon = BrandAssets.GetAppIcon();
         }
 
         private void frmMain_Load(object sender, EventArgs e)
         {
-            Icon = BrandAssets.GetAppIcon();
             picSidebarLogo.Image = BrandAssets.GetLogoImage();
 
             AppTheme.EnableDoubleBuffer(pnlSidebar);

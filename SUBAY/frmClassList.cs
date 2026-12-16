@@ -14,12 +14,12 @@ namespace SUBAY
         public frmClassList(int scheduleId)
         {
             InitializeComponent();
+            Icon = BrandAssets.GetAppIcon();
             this.scheduleId = scheduleId;
         }
 
         private void frmClassList_Load(object sender, EventArgs e)
         {
-            Icon = BrandAssets.GetAppIcon();
             AppTheme.StyleGrid(dgvStudents);
             AppTheme.StyleButton(btnClose, AppTheme.Accent, AppTheme.AccentHover);
 
