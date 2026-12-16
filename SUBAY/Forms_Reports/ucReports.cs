@@ -72,8 +72,29 @@ namespace SUBAY.Forms_Reports
         {
             if (CurrentUser.IsInstructor)
             {
+                RadioButton[] adminOnly = { rbCOR, rbGrades, rbRoster, rbSchedule, rbSummary, rbTranscript };
+                foreach (RadioButton rb in adminOnly)
+                    rb.Visible = false;
+
+                int lastRowTop = rbTranscript.Top;
+                int shift = rbTranscript.Top - rbSchedule.Top;
+                foreach (Control c in pnlOptions.Controls)
+                    if (c.Top > lastRowTop)
+                        c.Top -= shift;
+
+                rbTeachingLoad.Text = "My Teaching Load";
+                rbClassList.Text = "Class List (per Subject)";
+                rbClassGrades.Text = "Class Grade Sheet (per Subject)";
+                rbClassAttendance.Text = "Attendance Report (per Subject)";
+                rbClassAttendance.Top = rbSchedule.Top;
+                rbClassGrades.Top = rbRoster.Top;
+                rbClassList.Top = rbGrades.Top;
+                rbTeachingLoad.Top = rbCOR.Top;
+
+                rbClassList.Visible = true;
+                rbClassGrades.Visible = true;
+                rbClassAttendance.Visible = true;
                 rbTeachingLoad.Checked = true;
-                rbTranscript.Visible = false;
             }
         }
 
@@ -88,7 +109,23 @@ namespace SUBAY.Forms_Reports
         {
             DataTable choices;
 
-            if (rbCOR.Checked || rbGrades.Checked)
+            if (rbClassList.Checked || rbClassGrades.Checked || rbClassAttendance.Checked)
+            {
+                lblParam.Text = "2. Choose your class";
+                int instId = CurrentUser.InstructorID ?? -1;
+                choices = DatabaseHelper.ExecuteQuery(
+                    "SELECT cs.ScheduleID AS ID, " +
+                    "       sub.SubjectCode + ' - ' + p.ProgramCode + ' ' + sec.SectionName + ' (' + cs.DayOfWeek + ' ' + " +
+                    "       FORMAT(CAST(cs.TimeStart AS DATETIME), 'hh:mm tt') + ', ' + sec.SchoolYear + ' ' + sec.Semester + ')' AS Display " +
+                    "FROM ClassSchedules cs " +
+                    "INNER JOIN Sections sec ON cs.SectionID = sec.SectionID " +
+                    "INNER JOIN Programs p   ON sec.ProgramID = p.ProgramID " +
+                    "INNER JOIN Subjects sub ON cs.SubjectID = sub.SubjectID " +
+                    "WHERE cs.InstructorID = @InstID " +
+                    "ORDER BY sec.SchoolYear DESC, sec.Semester, sub.SubjectCode, cs.TimeStart",
+                    new[] { new SqlParameter("@InstID", instId) });
+            }
+            else if (rbCOR.Checked || rbGrades.Checked)
             {
                 lblParam.Text = "2. Choose a student (enrollment)";
                 choices = DatabaseHelper.ExecuteQuery(
@@ -165,7 +202,10 @@ namespace SUBAY.Forms_Reports
 
             try
             {
-                if (rbCOR.Checked) BuildCOR(Convert.ToInt32(value));
+                if (rbClassList.Checked) BuildClassList(Convert.ToInt32(value));
+                else if (rbClassGrades.Checked) BuildClassGrades(Convert.ToInt32(value));
+                else if (rbClassAttendance.Checked) BuildClassAttendance(Convert.ToInt32(value));
+                else if (rbCOR.Checked) BuildCOR(Convert.ToInt32(value));
                 else if (rbGrades.Checked) BuildGradeReport(Convert.ToInt32(value));
                 else if (rbRoster.Checked) BuildRoster(Convert.ToInt32(value));
                 else if (rbSchedule.Checked) BuildSchedule(Convert.ToInt32(value));
@@ -487,6 +527,174 @@ namespace SUBAY.Forms_Reports
             return ShowCrystalReport("rptTeachingLoad.rpt", rows, reportTitle, string.Join("\n", info), footer);
         }
 
+        private List<string> AddClassInfo(int scheduleId)
+        {
+            List<string> info = new List<string>();
+            DataTable header = DatabaseHelper.ExecuteQuery(
+                "SELECT sub.SubjectCode, sub.SubjectTitle, sub.Units, p.ProgramCode + ' ' + sec.SectionName AS Section, " +
+                "       cs.DayOfWeek, FORMAT(CAST(cs.TimeStart AS DATETIME), 'hh:mm tt') + ' - ' + " +
+                "       FORMAT(CAST(cs.TimeEnd AS DATETIME), 'hh:mm tt') AS ClassTime, cs.Room, " +
+                "       i.LastName + ', ' + i.FirstName AS Instructor, sec.SchoolYear, sec.Semester " +
+                "FROM ClassSchedules cs " +
+                "INNER JOIN Sections sec    ON cs.SectionID = sec.SectionID " +
+                "INNER JOIN Programs p      ON sec.ProgramID = p.ProgramID " +
+                "INNER JOIN Subjects sub    ON cs.SubjectID = sub.SubjectID " +
+                "INNER JOIN Instructors i   ON cs.InstructorID = i.InstructorID " +
+                "WHERE cs.ScheduleID = @ID",
+                new[] { new SqlParameter("@ID", scheduleId) });
+            if (header.Rows.Count == 0) return info;
+
+            DataRow r = header.Rows[0];
+            info.Add("Subject:  " + r["SubjectCode"] + " - " + r["SubjectTitle"] + "  (" + Convert.ToDecimal(r["Units"]).ToString("0.0") + " units)" +
+                     "          Section:  " + r["Section"]);
+            info.Add("Schedule:  " + r["DayOfWeek"] + "  " + r["ClassTime"] + "          Room:  " + r["Room"] +
+                     "          Instructor:  " + r["Instructor"]);
+            info.Add("School Year:  " + r["SchoolYear"] + "          Semester:  " + r["Semester"]);
+            return info;
+        }
+
+        private const string ClassStudentsFrom =
+            "FROM EnrollmentDetails d " +
+            "INNER JOIN Enrollments e ON d.EnrollmentID = e.EnrollmentID " +
+            "INNER JOIN Students s    ON e.StudentID = s.StudentID " +
+            "WHERE d.ScheduleID = @ID ";
+
+        private const string StudentNameSql =
+            "s.LastName + ', ' + s.FirstName + ISNULL(' ' + LEFT(NULLIF(s.MiddleName, ''), 1) + '.', '')";
+
+        public ReportDocument BuildClassList(int scheduleId)
+        {
+            reportTitle = "Class List";
+            List<string> info = AddClassInfo(scheduleId);
+
+            DataTable raw = DatabaseHelper.ExecuteQuery(
+                "SELECT s.StudentNo, " + StudentNameSql + " AS StudentName, s.Gender, " +
+                "       CAST(s.YearLevel AS VARCHAR(5)) AS YearLevel, s.ContactNo, e.EnrollmentStatus AS Status " +
+                ClassStudentsFrom +
+                "ORDER BY s.LastName, s.FirstName",
+                new[] { new SqlParameter("@ID", scheduleId) });
+
+            DataTable rows = CreateSchema("RowNo", "StudentNo", "StudentName", "Gender", "YearLevel", "ContactNo", "Status");
+            int male = 0, female = 0, enrolled = 0, num = 1;
+            foreach (DataRow r in raw.Rows)
+            {
+                string g = r["Gender"].ToString();
+                string st = r["Status"].ToString();
+                if (g == "Male") male++;
+                else if (g == "Female") female++;
+                if (st == "Enrolled") enrolled++;
+                rows.Rows.Add((num++).ToString(), r["StudentNo"].ToString(), r["StudentName"].ToString(),
+                    g, r["YearLevel"].ToString(), r["ContactNo"].ToString(), st);
+            }
+
+            string footer = "Total: " + rows.Rows.Count + " student(s)   (Male " + male + ", Female " + female +
+                            ")      |      Currently enrolled: " + enrolled;
+
+            return ShowCrystalReport("rptClassList.rpt", rows, reportTitle, string.Join("\n", info), footer);
+        }
+
+        public ReportDocument BuildClassGrades(int scheduleId)
+        {
+            reportTitle = "Class Grade Sheet";
+            List<string> info = AddClassInfo(scheduleId);
+
+            DataTable raw = DatabaseHelper.ExecuteQuery(
+                "SELECT s.StudentNo, " + StudentNameSql + " AS StudentName, s.YearLevel, " +
+                "       g.Prelim, g.Midterm, g.Finals, g.FinalGrade, ISNULL(g.Remarks, 'No grade yet') AS Remarks " +
+                "FROM EnrollmentDetails d " +
+                "INNER JOIN Enrollments e ON d.EnrollmentID = e.EnrollmentID " +
+                "INNER JOIN Students s    ON e.StudentID = s.StudentID " +
+                "LEFT JOIN Grades g       ON g.DetailID = d.DetailID " +
+                "WHERE d.ScheduleID = @ID " +
+                "ORDER BY s.LastName, s.FirstName",
+                new[] { new SqlParameter("@ID", scheduleId) });
+
+            DataTable rows = CreateSchema("Code", "SubjectTitle", "Units", "Prelim", "Midterm", "Finals", "FinalGrade", "Remarks");
+            int passed = 0, failed = 0, inc = 0, graded = 0;
+            decimal sum = 0;
+            foreach (DataRow r in raw.Rows)
+            {
+                string remarks = r["Remarks"].ToString();
+                if (remarks == "Passed") passed++;
+                else if (remarks == "Failed") failed++;
+                else if (remarks == "INC") inc++;
+                if (r["FinalGrade"] != DBNull.Value)
+                {
+                    sum += Convert.ToDecimal(r["FinalGrade"]);
+                    graded++;
+                }
+
+                rows.Rows.Add(r["StudentNo"].ToString(), r["StudentName"].ToString(), r["YearLevel"].ToString(),
+                    FmtDec(r["Prelim"]), FmtDec(r["Midterm"]), FmtDec(r["Finals"]), FmtDec(r["FinalGrade"]), remarks);
+            }
+
+            string footer = rows.Rows.Count + " student(s)      |      Passed " + passed + ",  Failed " + failed + ",  INC " + inc +
+                            "      |      Class average: " + (graded == 0 ? "-" : (sum / graded).ToString("0.00"));
+
+            var headers = new Dictionary<string, string>
+            {
+                { "Text2", "Student No" },
+                { "Text3", "Student Name" },
+                { "Text4", "Year" }
+            };
+            return ShowCrystalReport("rptGradeReport.rpt", rows, reportTitle, string.Join("\n", info), footer, headers);
+        }
+
+        public ReportDocument BuildClassAttendance(int scheduleId)
+        {
+            reportTitle = "Class Attendance Report";
+            List<string> info = AddClassInfo(scheduleId);
+
+            DataTable raw = DatabaseHelper.ExecuteQuery(
+                "SELECT " + StudentNameSql + " AS StudentName, " +
+                "       SUM(CASE WHEN a.Status = 'Present' THEN 1 ELSE 0 END) AS Present, " +
+                "       SUM(CASE WHEN a.Status = 'Late'    THEN 1 ELSE 0 END) AS Late, " +
+                "       SUM(CASE WHEN a.Status = 'Absent'  THEN 1 ELSE 0 END) AS Absent, " +
+                "       SUM(CASE WHEN a.Status = 'Excused' THEN 1 ELSE 0 END) AS Excused, " +
+                "       COUNT(a.AttendanceID) AS Meetings " +
+                "FROM EnrollmentDetails d " +
+                "INNER JOIN Enrollments e ON d.EnrollmentID = e.EnrollmentID " +
+                "INNER JOIN Students s    ON e.StudentID = s.StudentID " +
+                "LEFT JOIN Attendance a   ON a.DetailID = d.DetailID " +
+                "WHERE d.ScheduleID = @ID " +
+                "GROUP BY d.DetailID, s.LastName, s.FirstName, s.MiddleName " +
+                "ORDER BY s.LastName, s.FirstName",
+                new[] { new SqlParameter("@ID", scheduleId) });
+
+            DataTable rows = CreateSchema("Section", "YearLevel", "Capacity", "Enrolled", "Dropped", "Completed", "SlotsLeft");
+            foreach (DataRow r in raw.Rows)
+            {
+                int present = Convert.ToInt32(r["Present"]);
+                int late = Convert.ToInt32(r["Late"]);
+                int meetings = Convert.ToInt32(r["Meetings"]);
+                string rate = meetings == 0 ? "-" : Math.Round(100.0 * (present + late) / meetings).ToString("0") + "%";
+
+                rows.Rows.Add(r["StudentName"].ToString(), present.ToString(), late.ToString(),
+                    r["Absent"].ToString(), r["Excused"].ToString(), meetings.ToString(), rate);
+            }
+
+            object days = DatabaseHelper.ExecuteScalar(
+                "SELECT COUNT(DISTINCT a.AttendanceDate) FROM Attendance a " +
+                "INNER JOIN EnrollmentDetails d ON a.DetailID = d.DetailID WHERE d.ScheduleID = @ID",
+                new[] { new SqlParameter("@ID", scheduleId) });
+
+            string footer = rows.Rows.Count + " student(s)      |      Class meetings recorded: " +
+                            (days == null || days == DBNull.Value ? "0" : days.ToString()) +
+                            "      |      Rate = (Present + Late) / Meetings";
+
+            var headers = new Dictionary<string, string>
+            {
+                { "Text2", "Student" },
+                { "Text3", "Present" },
+                { "Text4", "Late" },
+                { "Text5", "Absent" },
+                { "Text6", "Excused" },
+                { "Text7", "Meetings" },
+                { "Text8", "Rate" }
+            };
+            return ShowCrystalReport("rptEnrollmentSummary.rpt", rows, reportTitle, string.Join("\n", info), footer, headers);
+        }
+
         public ReportDocument BuildSummary(string schoolYear, string semester)
         {
             reportTitle = "Enrollment Summary";
@@ -540,7 +748,8 @@ namespace SUBAY.Forms_Reports
             return ShowCrystalReport("rptEnrollmentSummary.rpt", rows, reportTitle, headerInfo, footer);
         }
 
-        private ReportDocument ShowCrystalReport(string rptFileName, DataTable rows, string title, string headerInfo, string footerInfo)
+        private ReportDocument ShowCrystalReport(string rptFileName, DataTable rows, string title, string headerInfo, string footerInfo,
+            Dictionary<string, string> columnHeaders = null)
         {
             if (currentReport != null)
             {
@@ -551,6 +760,16 @@ namespace SUBAY.Forms_Reports
             }
 
             currentReport = CrystalReportHelper.BuildReport(rptFileName, rows, title, headerInfo, footerInfo);
+
+            if (columnHeaders != null)
+            {
+                foreach (KeyValuePair<string, string> h in columnHeaders)
+                {
+                    TextObject label = currentReport.ReportDefinition.ReportObjects[h.Key] as TextObject;
+                    if (label != null)
+                        label.Text = h.Value;
+                }
+            }
 
             if (crvReport != null)
             {
