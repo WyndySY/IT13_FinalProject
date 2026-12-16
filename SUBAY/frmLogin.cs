@@ -14,11 +14,11 @@ namespace SUBAY
         public frmLogin()
         {
             InitializeComponent();
+            Icon = BrandAssets.GetAppIcon();
         }
 
         private void frmLogin_Load(object sender, EventArgs e)
         {
-            Icon = BrandAssets.GetAppIcon();
             AppTheme.EnableDoubleBuffer(this);
             AppTheme.EnableDoubleBuffer(pnlBrand);
 
